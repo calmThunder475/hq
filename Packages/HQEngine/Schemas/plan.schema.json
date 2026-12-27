@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hq:plan",
+  "title": "HQ goal plan",
+  "description": "The CEO's plan for one goal. The Swift validator (HQModel.PlanValidator) is authoritative; this schema mirrors its structural rules. Meaning (unknown roles, cycles, phases per size) is checked only in Swift.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["size", "ui", "tasks"],
+  "properties": {
+    "size": { "enum": ["S", "M", "L"], "description": "S: one build task, plan-eng-review only. M: every phase (Design only with ui). L: every phase, and the plan waits for Approve plan." },
+    "ui": { "type": "boolean", "description": "Whether the goal has a user interface. It decides the Design phase." },
+    "touches_sensitive": { "type": "boolean", "description": "Whether the goal touches secrets, sign-in or personal data. The Security engineer then joins Test. Missing means false." },
+    "after_goal": { "type": "string", "minLength": 1, "description": "The id of the goal whose merged work this one builds on, or none. HQ waits until that goal is merged and starts from its files." },
+    "tasks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/task" } }
+  },
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "title", "instructions", "depends_on", "done_when", "size", "phase", "touches"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" },
+        "role": { "type": "string", "minLength": 1, "description": "A role slug, for example backend-developer." },
+        "title": { "type": "string", "minLength": 1 },
+        "instructions": { "type": "string", "minLength": 1 },
+        "depends_on": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "done_when": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/doneWhen" } },
+        "size": { "enum": ["S", "M", "L"] },
+        "phase": { "enum": ["think", "plan", "design", "build", "review", "test", "ship", "reflect"] },
+        "skill": { "type": "string", "minLength": 1 },
+        "touches": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Path globs relative to the worktree. Empty means unknown, which serialises the task against every other task." }
+      }
+    },
+    "doneWhen": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string", "minLength": 1 },
+        "file": { "type": "string", "minLength": 1 },
+        "review": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

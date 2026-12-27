@@ -1,0 +1,55 @@
+#!/bin/zsh
+# Force-quits HQ in the middle of a small live goal, opens it again and waits for the goal to finish (definition of
+# done 6). Everything happens in a fresh folder under /private/tmp; HQ's real data isn't touched, apart from reading
+# the stored self-test result. It uses subscription quota (one small goal), so it needs --confirm-quota.
+# If the goal asks for something, the script says so: answer it in the Inbox of the window that opened.
+# Usage: scripts/live-restart --confirm-quota path/to/HQ.app
+set -eu
+if [[ "${1:-}" != --confirm-quota || ! -x "${2:-}/Contents/MacOS/HQ" ]]; then
+  echo "usage: scripts/live-restart --confirm-quota path/to/HQ.app (runs one small goal on your subscription)"
+  exit 64
+fi
+app=$2/Contents/MacOS/HQ
+root=$(mktemp -d /private/tmp/hq-restart-XXXXXX)
+db=$root/d/hq.sqlite
+pid=
+trap '[[ -n $pid ]] && kill $pid 2>/dev/null; echo "Files are in $root"' EXIT
+export HQ_DATA_ROOT=$root/d HQ_WORK_ROOT=$root/w HQ_NO_NOTIFICATIONS=1 HQ_DEFAULTS_SUITE=local.hq.live-restart
+
+open_hq() { "$app" >>$root/app.log 2>&1 & pid=$!; }
+ask() { sqlite3 -readonly -cmd ".timeout 3000" "$db" "$1" 2>/dev/null || true; }
+wait_for() {  # seconds, what, query: until the query answers something
+  local end=$((SECONDS + $1))
+  local told=
+  while ((SECONDS < end)); do
+    [[ -n $(ask "$3") ]] && return 0
+    local card=$(ask "SELECT id || ': ' || summary FROM approvals WHERE goal_id = 'live-restart' AND state = 'pending'
+      UNION SELECT id || ': ' || question FROM questions WHERE goal_id = 'live-restart' AND state = 'pending'")
+    if [[ -n $card && $card != $told ]]; then echo "Waiting for an answer in HQ's Inbox: $card"; told=$card; fi
+    sleep 1
+  done
+  echo "Gave up waiting for $2:"
+  ask "SELECT id, state FROM goals; SELECT id, state, blocked_reason FROM tasks; SELECT question FROM questions"
+  return 1
+}
+
+mkdir -p $root/d/canary
+cp "$HOME/Library/Application Support/HQ/canary/"*.json $root/d/canary/
+open_hq
+wait_for 60 "HQ to open" "SELECT 1 FROM events WHERE kind = 'engine.recovered'"
+kill -9 $pid; wait $pid 2>/dev/null || true
+# A goal given just before HQ was closed: the next launch starts it by itself.
+now=$(date -u '+%Y-%m-%d %H:%M:%S.000')
+sqlite3 "$db" "INSERT INTO goals (id, title, prompt, project, workspace_kind, state, created_at, updated_at)
+  VALUES ('live-restart', 'Write hello.txt', 'Create a file named hello.txt containing exactly the line: hello from HQ.
+  Nothing else. This is a small goal: one build task.', 'default', 'none', 'planning', '$now', '$now')"
+open_hq
+wait_for 300 "a build run" "SELECT 1 FROM sessions WHERE goal_id = 'live-restart' AND purpose = 'work' AND state = 'running' AND cli_session_id IS NOT NULL"
+child=$(ask "SELECT pid FROM sessions WHERE goal_id = 'live-restart' AND state = 'running' LIMIT 1")
+echo "Force-quitting HQ while run $child works."
+kill -9 $pid; wait $pid 2>/dev/null || true
+open_hq
+wait_for 900 "the goal to finish" "SELECT 1 FROM goals WHERE id = 'live-restart' AND state = 'ready_to_merge'"
+ask "SELECT purpose, resumed, state FROM sessions WHERE goal_id = 'live-restart' ORDER BY rowid"
+[[ $(ask "SELECT COUNT(*) FROM sessions WHERE goal_id = 'live-restart' AND resumed = 1") -ge 1 ]] || { echo "No session was resumed."; exit 1; }
+echo "The goal finished after the force quit."

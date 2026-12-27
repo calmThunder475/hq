@@ -1,0 +1,11 @@
+{
+  "id": "research-git-worktrees",
+  "kind": "research",
+  "size": "S",
+  "smoke": false,
+  "title": "Git worktrees for parallel work",
+  "prompt": "Write docs/git-worktrees.md: how git worktrees work, common commands, pitfalls (locked branches, submodules), and cleanup, citing the git documentation.",
+  "expect": [
+    "docs/git-worktrees.md"
+  ]
+}

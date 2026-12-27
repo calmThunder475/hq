@@ -1,0 +1,11 @@
+{
+  "id": "research-local-llm-options",
+  "kind": "research",
+  "size": "M",
+  "smoke": false,
+  "title": "Running models locally on a Mac",
+  "prompt": "Write docs/local-models.md comparing three ways to run open-weight language models on an Apple-silicon Mac (for example llama.cpp, MLX and Ollama): installation, supported formats, performance notes and licences, with sources and dates. Mark anything unverified.",
+  "expect": [
+    "docs/local-models.md"
+  ]
+}

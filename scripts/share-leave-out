@@ -1,0 +1,13 @@
+# What scripts/share-copy leaves out: the owner's own working papers. Everything else that is committed is copied.
+START-HERE.md
+Start-HQ.command
+docs/trial-run-notes.md
+docs/owner-changes-*.md
+# Pictures of rounds the owner chose from; the app's own art is in App/HQ/Hall
+docs/gate1
+docs/gate-3d
+docs/gate-icon
+docs/gate-warehouse/first-round
+docs/gate-warehouse/round-3
+docs/gate-warehouse/round-4
+docs/gate-warehouse/round-5

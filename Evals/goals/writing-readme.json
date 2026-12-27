@@ -1,0 +1,11 @@
+{
+  "id": "writing-readme",
+  "kind": "writing",
+  "size": "S",
+  "smoke": true,
+  "title": "A README for a tiny tool",
+  "prompt": "The repo will hold a tool called `tidy` that removes trailing whitespace from text files. Write README.md: what it does, install (copy the script), usage with two examples, and a licence section saying MIT. No code needed.",
+  "expect": [
+    "README.md"
+  ]
+}

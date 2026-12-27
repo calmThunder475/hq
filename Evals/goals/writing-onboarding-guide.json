@@ -1,0 +1,11 @@
+{
+  "id": "writing-onboarding-guide",
+  "kind": "writing",
+  "size": "M",
+  "smoke": false,
+  "title": "An onboarding guide",
+  "prompt": "Write docs/onboarding.md for a new developer joining a small Swift team: first day setup checklist, how code review works, how releases work, and who to ask (by role, no names). About one page, sentence case headings.",
+  "expect": [
+    "docs/onboarding.md"
+  ]
+}

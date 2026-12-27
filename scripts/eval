@@ -1,0 +1,9 @@
+#!/bin/zsh
+# Runs HQ's eval set on the real Claude CLI: scripts/eval --smoke|--full [--compare] [--confirm-quota].
+# It prints the expected quota first and runs nothing without --confirm-quota. Results go to Evals/results/<date>/.
+set -euo pipefail
+root=${0:A:h:h}
+swift build --package-path "$root/Packages/HQEngine" --product hq-eval >/dev/null
+swift build --package-path "$root/Packages/HQEngine" --product hq-hook-dev >/dev/null
+bin=$(swift build --package-path "$root/Packages/HQEngine" --show-bin-path)
+HQ_EVAL=1 exec "$bin/hq-eval" --repo "$root" "$@"

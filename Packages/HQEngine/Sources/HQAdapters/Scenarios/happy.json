@@ -1,0 +1,564 @@
+{
+  "name": "happy",
+  "summary": "Plan, work, a passing review and QA on every task.",
+  "derived_from": [
+    "run1-sandbox/stream.jsonl",
+    "run8-gstack-phase/stream.jsonl"
+  ],
+  "runs": [
+    {
+      "match": {
+        "purpose": "plan"
+      },
+      "steps": [
+        {
+          "at_ms": 0,
+          "event": {
+            "type": "system",
+            "subtype": "hook_started",
+            "hook_name": "SessionStart:startup",
+            "hook_event": "SessionStart",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 40,
+          "event": {
+            "type": "system",
+            "subtype": "hook_response",
+            "hook_name": "SessionStart:startup",
+            "hook_event": "SessionStart",
+            "exit_code": 0,
+            "outcome": "success",
+            "stdout": "{}\n",
+            "stderr": "",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 50,
+          "event": {
+            "type": "system",
+            "subtype": "init",
+            "cwd": "{{cwd}}",
+            "session_id": "{{session_id}}",
+            "tools": [
+              "Read",
+              "Grep",
+              "Glob"
+            ],
+            "mcp_servers": [],
+            "model": "claude-sonnet-5-5",
+            "permissionMode": "dontAsk",
+            "sandbox_enabled": true
+          }
+        },
+        {
+          "at_ms": 250,
+          "event": {
+            "type": "system",
+            "subtype": "thinking_tokens",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 550,
+          "event": {
+            "type": "assistant",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Here's the plan.\n\n```json\n{\n  \"size\": \"S\",\n  \"ui\": false,\n  \"tasks\": [\n    {\n      \"id\": \"t1\",\n      \"role\": \"tech-lead\",\n      \"title\": \"Lock the plan\",\n      \"instructions\": \"Review the goal for architecture and tests.\",\n      \"depends_on\": [],\n      \"done_when\": [\n        {\n          \"review\": \"plan-eng-review finished with no open questions\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"plan\",\n      \"skill\": \"plan-eng-review\",\n      \"touches\": [\n        \"docs/plan.md\"\n      ]\n    },\n    {\n      \"id\": \"t2\",\n      \"role\": \"backend-developer\",\n      \"title\": \"Build it\",\n      \"instructions\": \"Make the change the goal asks for, with tests.\",\n      \"depends_on\": [\n        \"t1\"\n      ],\n      \"done_when\": [\n        {\n          \"file\": \"work/t2.txt\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"build\",\n      \"touches\": [\n        \"work/**\"\n      ]\n    },\n    {\n      \"id\": \"t3\",\n      \"role\": \"tech-lead\",\n      \"title\": \"Review the goal diff\",\n      \"instructions\": \"Review the whole goal branch.\",\n      \"depends_on\": [\n        \"t2\"\n      ],\n      \"done_when\": [\n        {\n          \"review\": \"no open review comments\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"review\",\n      \"skill\": \"review\",\n      \"touches\": []\n    },\n    {\n      \"id\": \"t4\",\n      \"role\": \"qa-engineer\",\n      \"title\": \"Test the goal\",\n      \"instructions\": \"Check every done_when and run the checks.\",\n      \"depends_on\": [\n        \"t3\"\n      ],\n      \"done_when\": [\n        {\n          \"review\": \"QA passed\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"test\",\n      \"skill\": \"build-check\",\n      \"touches\": []\n    },\n    {\n      \"id\": \"t5\",\n      \"role\": \"ceo\",\n      \"title\": \"Ship to the goal branch\",\n      \"instructions\": \"Prepare the goal branch and the Report; never push.\",\n      \"depends_on\": [\n        \"t4\"\n      ],\n      \"done_when\": [\n        {\n          \"review\": \"Report written\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"ship\",\n      \"skill\": \"gstack-ship\",\n      \"touches\": []\n    }\n  ]\n}\n```"
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 570,
+          "event": {
+            "type": "rate_limit_event",
+            "rate_limit_info": {
+              "status": "allowed",
+              "resetsAt": 1800018000,
+              "rateLimitType": "five_hour"
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 600,
+          "event": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false,
+            "num_turns": 1,
+            "session_id": "{{session_id}}",
+            "usage": {
+              "input_tokens": 900,
+              "output_tokens": 700,
+              "cache_creation_input_tokens": 3000,
+              "cache_read_input_tokens": 10000
+            },
+            "result": "Here's the plan.\n\n```json\n{\n  \"size\": \"S\",\n  \"ui\": false,\n  \"tasks\": [\n    {\n      \"id\": \"t1\",\n      \"role\": \"tech-lead\",\n      \"title\": \"Lock the plan\",\n      \"instructions\": \"Review the goal for architecture and tests.\",\n      \"depends_on\": [],\n      \"done_when\": [\n        {\n          \"review\": \"plan-eng-review finished with no open questions\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"plan\",\n      \"skill\": \"plan-eng-review\",\n      \"touches\": [\n        \"docs/plan.md\"\n      ]\n    },\n    {\n      \"id\": \"t2\",\n      \"role\": \"backend-developer\",\n      \"title\": \"Build it\",\n      \"instructions\": \"Make the change the goal asks for, with tests.\",\n      \"depends_on\": [\n        \"t1\"\n      ],\n      \"done_when\": [\n        {\n          \"file\": \"work/t2.txt\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"build\",\n      \"touches\": [\n        \"work/**\"\n      ]\n    },\n    {\n      \"id\": \"t3\",\n      \"role\": \"tech-lead\",\n      \"title\": \"Review the goal diff\",\n      \"instructions\": \"Review the whole goal branch.\",\n      \"depends_on\": [\n        \"t2\"\n      ],\n      \"done_when\": [\n        {\n          \"review\": \"no open review comments\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"review\",\n      \"skill\": \"review\",\n      \"touches\": []\n    },\n    {\n      \"id\": \"t4\",\n      \"role\": \"qa-engineer\",\n      \"title\": \"Test the goal\",\n      \"instructions\": \"Check every done_when and run the checks.\",\n      \"depends_on\": [\n        \"t3\"\n      ],\n      \"done_when\": [\n        {\n          \"review\": \"QA passed\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"test\",\n      \"skill\": \"build-check\",\n      \"touches\": []\n    },\n    {\n      \"id\": \"t5\",\n      \"role\": \"ceo\",\n      \"title\": \"Ship to the goal branch\",\n      \"instructions\": \"Prepare the goal branch and the Report; never push.\",\n      \"depends_on\": [\n        \"t4\"\n      ],\n      \"done_when\": [\n        {\n          \"review\": \"Report written\"\n        }\n      ],\n      \"size\": \"S\",\n      \"phase\": \"ship\",\n      \"skill\": \"gstack-ship\",\n      \"touches\": []\n    }\n  ]\n}\n```"
+          }
+        }
+      ]
+    },
+    {
+      "match": {
+        "purpose": "work"
+      },
+      "steps": [
+        {
+          "at_ms": 0,
+          "event": {
+            "type": "system",
+            "subtype": "hook_started",
+            "hook_name": "SessionStart:startup",
+            "hook_event": "SessionStart",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 40,
+          "event": {
+            "type": "system",
+            "subtype": "hook_response",
+            "hook_name": "SessionStart:startup",
+            "hook_event": "SessionStart",
+            "exit_code": 0,
+            "outcome": "success",
+            "stdout": "{}\n",
+            "stderr": "",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 50,
+          "event": {
+            "type": "system",
+            "subtype": "init",
+            "cwd": "{{cwd}}",
+            "session_id": "{{session_id}}",
+            "tools": [
+              "Read",
+              "Grep",
+              "Glob",
+              "Edit",
+              "Write",
+              "Bash"
+            ],
+            "mcp_servers": [],
+            "model": "claude-sonnet-5-5",
+            "permissionMode": "dontAsk",
+            "sandbox_enabled": true
+          }
+        },
+        {
+          "at_ms": 250,
+          "event": {
+            "type": "system",
+            "subtype": "thinking_tokens",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 550,
+          "event": {
+            "type": "assistant",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "tool_use",
+                  "id": "toolu_w1",
+                  "name": "Write",
+                  "input": {
+                    "file_path": "{{cwd}}/work/{{task}}.txt",
+                    "content": "done by {{task}}\n"
+                  }
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 650,
+          "write": {
+            "path": "work/{{task}}.txt",
+            "text": "done by {{task}}\n"
+          }
+        },
+        {
+          "at_ms": 670,
+          "event": {
+            "type": "user",
+            "message": {
+              "role": "user",
+              "content": [
+                {
+                  "type": "tool_result",
+                  "tool_use_id": "toolu_w1",
+                  "content": "File created successfully",
+                  "is_error": false
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 690,
+          "event": {
+            "type": "rate_limit_event",
+            "rate_limit_info": {
+              "status": "allowed",
+              "resetsAt": 1800018000,
+              "rateLimitType": "five_hour"
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 890,
+          "event": {
+            "type": "assistant",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "tool_use",
+                  "id": "toolu_w2",
+                  "name": "Bash",
+                  "input": {
+                    "command": "git add -A && git commit -m '{{task}}: done'"
+                  }
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 940,
+          "commit": "{{task}}: done"
+        },
+        {
+          "at_ms": 960,
+          "event": {
+            "type": "user",
+            "message": {
+              "role": "user",
+              "content": [
+                {
+                  "type": "tool_result",
+                  "tool_use_id": "toolu_w2",
+                  "content": "[hq/branch] {{task}}: done",
+                  "is_error": false
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 1160,
+          "event": {
+            "type": "assistant",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote work/{{task}}.txt and committed it."
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 1190,
+          "event": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false,
+            "num_turns": 3,
+            "session_id": "{{session_id}}",
+            "usage": {
+              "input_tokens": 1200,
+              "output_tokens": 300,
+              "cache_creation_input_tokens": 4000,
+              "cache_read_input_tokens": 20000
+            },
+            "result": "Wrote work/{{task}}.txt and committed it."
+          }
+        }
+      ]
+    },
+    {
+      "match": {
+        "purpose": "review"
+      },
+      "steps": [
+        {
+          "at_ms": 0,
+          "event": {
+            "type": "system",
+            "subtype": "hook_started",
+            "hook_name": "SessionStart:startup",
+            "hook_event": "SessionStart",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 40,
+          "event": {
+            "type": "system",
+            "subtype": "hook_response",
+            "hook_name": "SessionStart:startup",
+            "hook_event": "SessionStart",
+            "exit_code": 0,
+            "outcome": "success",
+            "stdout": "{}\n",
+            "stderr": "",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 50,
+          "event": {
+            "type": "system",
+            "subtype": "init",
+            "cwd": "{{cwd}}",
+            "session_id": "{{session_id}}",
+            "tools": [
+              "Read",
+              "Grep",
+              "Glob"
+            ],
+            "mcp_servers": [],
+            "model": "claude-sonnet-5-5",
+            "permissionMode": "dontAsk",
+            "sandbox_enabled": true
+          }
+        },
+        {
+          "at_ms": 250,
+          "event": {
+            "type": "system",
+            "subtype": "thinking_tokens",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 450,
+          "event": {
+            "type": "assistant",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "tool_use",
+                  "id": "toolu_r1",
+                  "name": "Read",
+                  "input": {
+                    "file_path": "{{cwd}}/work/{{task}}.txt"
+                  }
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 500,
+          "event": {
+            "type": "user",
+            "message": {
+              "role": "user",
+              "content": [
+                {
+                  "type": "tool_result",
+                  "tool_use_id": "toolu_r1",
+                  "content": "1\tdone by {{task}}",
+                  "is_error": false
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 700,
+          "event": {
+            "type": "assistant",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Reviewed the branch.\n\n```hq-verdict\n{\"verdict\": \"pass\", \"notes\": \"The diff does what the task asks and the tests cover it.\"}\n```"
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 730,
+          "event": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false,
+            "num_turns": 2,
+            "session_id": "{{session_id}}",
+            "usage": {
+              "input_tokens": 700,
+              "output_tokens": 150,
+              "cache_creation_input_tokens": 2000,
+              "cache_read_input_tokens": 9000
+            },
+            "result": "Reviewed the branch.\n\n```hq-verdict\n{\"verdict\": \"pass\", \"notes\": \"The diff does what the task asks and the tests cover it.\"}\n```"
+          }
+        }
+      ]
+    },
+    {
+      "match": {
+        "purpose": "qa"
+      },
+      "steps": [
+        {
+          "at_ms": 0,
+          "event": {
+            "type": "system",
+            "subtype": "hook_started",
+            "hook_name": "SessionStart:startup",
+            "hook_event": "SessionStart",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 40,
+          "event": {
+            "type": "system",
+            "subtype": "hook_response",
+            "hook_name": "SessionStart:startup",
+            "hook_event": "SessionStart",
+            "exit_code": 0,
+            "outcome": "success",
+            "stdout": "{}\n",
+            "stderr": "",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 50,
+          "event": {
+            "type": "system",
+            "subtype": "init",
+            "cwd": "{{cwd}}",
+            "session_id": "{{session_id}}",
+            "tools": [
+              "Read",
+              "Grep",
+              "Glob",
+              "Edit",
+              "Write",
+              "Bash"
+            ],
+            "mcp_servers": [],
+            "model": "claude-sonnet-5-5",
+            "permissionMode": "dontAsk",
+            "sandbox_enabled": true
+          }
+        },
+        {
+          "at_ms": 250,
+          "event": {
+            "type": "system",
+            "subtype": "thinking_tokens",
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 450,
+          "event": {
+            "type": "assistant",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "tool_use",
+                  "id": "toolu_q1",
+                  "name": "Bash",
+                  "input": {
+                    "command": "test -f work/{{task}}.txt && cat work/{{task}}.txt"
+                  }
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 530,
+          "event": {
+            "type": "user",
+            "message": {
+              "role": "user",
+              "content": [
+                {
+                  "type": "tool_result",
+                  "tool_use_id": "toolu_q1",
+                  "content": "done by {{task}}",
+                  "is_error": false
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 730,
+          "event": {
+            "type": "assistant",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Checked the task.\n\n```hq-verdict\n{\"verdict\": \"pass\", \"notes\": \"Every done_when item passes.\"}\n```"
+                }
+              ]
+            },
+            "session_id": "{{session_id}}"
+          }
+        },
+        {
+          "at_ms": 760,
+          "event": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false,
+            "num_turns": 2,
+            "session_id": "{{session_id}}",
+            "usage": {
+              "input_tokens": 800,
+              "output_tokens": 160,
+              "cache_creation_input_tokens": 2000,
+              "cache_read_input_tokens": 9000
+            },
+            "result": "Checked the task.\n\n```hq-verdict\n{\"verdict\": \"pass\", \"notes\": \"Every done_when item passes.\"}\n```"
+          }
+        }
+      ]
+    }
+  ]
+}

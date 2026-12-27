@@ -1,0 +1,11 @@
+{
+  "id": "writing-blog-draft",
+  "kind": "writing",
+  "size": "S",
+  "smoke": false,
+  "title": "A blog post draft",
+  "prompt": "Draft docs/blog-pixel-office.md, a 400-word blog post introducing a pixel-art office app where AI agents work as employees, for a developer audience. It's a draft for the owner; don't publish anything.",
+  "expect": [
+    "docs/blog-pixel-office.md"
+  ]
+}

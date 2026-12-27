@@ -1,0 +1,11 @@
+{
+  "id": "code-markdown-toc",
+  "kind": "code",
+  "size": "S",
+  "smoke": false,
+  "title": "A Markdown table of contents",
+  "prompt": "Write toc.py that prints a nested Markdown table of contents for the headings of a Markdown file, with GitHub-style anchor links. Include unit tests.",
+  "expect": [
+    "toc.py"
+  ]
+}

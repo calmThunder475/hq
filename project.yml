@@ -1,0 +1,152 @@
+name: HQ
+options:
+  bundleIdPrefix: local.hq
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ARCHS: arm64
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    SDKROOT: macosx
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+packages:
+  HQEngine:
+    path: Packages/HQEngine
+  HQScene:
+    path: Packages/HQScene
+targets:
+  HQ:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/HQ
+        excludes:
+          - Hall
+      # The office's models, made by Art/blender/app/export.py; read as they are, never compiled.
+      - path: App/HQ/Hall
+        type: folder
+        buildPhase: resources
+      # The role cards and handbook, copied to the data folder on first launch (the owner edits that copy).
+      - path: Staff
+        type: folder
+        buildPhase: resources
+      - path: Company
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: HQEngine
+        product: HQGit
+      - package: HQEngine
+        product: HQModel
+      - package: HQEngine
+        product: HQBuilding
+      - package: HQScene
+        product: HQScene
+      - package: HQEngine
+        product: HQRuntime
+      - package: HQEngine
+        product: HQCompany
+      - package: HQEngine
+        product: HQOrchestrator
+      - package: HQEngine
+        product: HQCanary
+      - target: hq-hook
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+    postBuildScripts:
+      # Which HQ this is, for Settings → General and About: the commit from git's own log, then the time.
+      - name: Write Build.txt
+        script: |
+          git="$SRCROOT/.git"
+          [ -f "$git" ] && git=$(sed "s/^gitdir: //" "$git")  # a separate work folder
+          commit=$(tail -n 1 "$git/logs/HEAD" 2>/dev/null | cut -d " " -f 2 | cut -c 1-7)
+          printf '%s\n%s\n' "$commit" "$(date +%s)" > "$SCRIPT_OUTPUT_FILE_0"
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/.git/logs/HEAD
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Build.txt
+    settings:
+      base:
+        # Tests pass HQ_ID_SUFFIX=.test: launching a UI test quits a running app with the same identifier.
+        PRODUCT_BUNDLE_IDENTIFIER: local.hq.HQ$(HQ_ID_SUFFIX)
+        PRODUCT_NAME: HQ
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: HQ
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSHumanReadableCopyright: "For your own use, on your own Mac."
+        CODE_SIGN_ENTITLEMENTS: App/HQ/HQ.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  hq-hook:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Tools/hq-hook
+    dependencies:
+      - package: HQEngine
+        product: HQHookKit
+    settings:
+      base:
+        PRODUCT_NAME: hq-hook
+        PRODUCT_BUNDLE_IDENTIFIER: local.hq.hook
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
+  HQTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: App/HQTests
+    dependencies:
+      - target: HQ
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: local.hq.HQTests
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/HQ.app/Contents/MacOS/HQ"
+  HQUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: App/HQUITests
+    dependencies:
+      - target: HQ
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: local.hq.HQUITests
+        TEST_TARGET_NAME: HQ
+schemes:
+  HQ:
+    build:
+      targets:
+        HQ: all
+        hq-hook: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - HQTests
+        - HQUITests
+        - package: HQEngine/HQModelTests
+        - package: HQEngine/HQBuildingTests
+        - package: HQScene/HQSceneTests
+        - package: HQEngine/HQRuntimeTests

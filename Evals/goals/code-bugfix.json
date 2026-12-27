@@ -1,0 +1,11 @@
+{
+  "id": "code-bugfix",
+  "kind": "code",
+  "size": "S",
+  "smoke": false,
+  "title": "Fix an off-by-one bug",
+  "prompt": "Create paginate.py with a function paginate(items, page, size) that returns the items of a 1-based page, write tests for the first, middle, last and an out-of-range page, and make sure the last page includes the final item.",
+  "expect": [
+    "paginate.py"
+  ]
+}

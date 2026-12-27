@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# scripts/tests/share-test: tries scripts/share-check and scripts/share-copy on small made-up repositories in a temporary
+# folder. The details it looks for are made up too.
+set -uo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+homes="/Users"  # written apart, so the check of HQ itself finds no home here
+base="$(mktemp -d /private/tmp/hq-share-test.XXXXXX)"
+export HQ_SHARE_DETAILS="$base/details" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=HQ GIT_COMMITTER_NAME=HQ GIT_AUTHOR_EMAIL=hq@localhost GIT_COMMITTER_EMAIL=hq@localhost
+printf '%s\n' "$homes/zofia" zofia Zofia Kow 'Zofia Kow' zofia.kow@example.org "Zofia's MacBook" Atlantis > "$HQ_SHARE_DETAILS"
+failed=0
+check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got '$2', want '$3'"; failed=1; fi; }
+says() { if [[ "$2" == *"$3"* ]]; then echo "ok   $1"; else echo "FAIL $1: got '$2', want '$3'"; failed=1; fi; }
+key="sk-ant-api03-$(printf 'q7Rk2ZpX9vLm4TnB8wYc')"
+
+fresh() { # name: a small HQ that is fit to share, with the scripts
+  repo="$base/$1"
+  mkdir -p "$repo/scripts/lib" "$repo/App/Art" "$repo/docs"
+  cp "$here/share-check" "$here/share-copy" "$repo/scripts/"; cp "$here/lib/common.sh" "$repo/scripts/lib/"
+  printf 'docs/mine-*.md\n' > "$repo/scripts/share-leave-out"
+  printf '# Licences\n\n## Libraries\n\n| Library | Licence |\n|---|---|\n| GRDB.swift 7 | MIT |\n\n## Assets\n\n| Asset | Where | Licence |\n|---|---|---|\n| Art | `App/Art` | made for HQ |\n| Bought | `App/Bought` | one seat, not for sharing |\n' > "$repo/LICENSES.md"
+  printf 'A test key: sk-ant-api03-abcdefghijklmnopqrstuvwxyz\nHome: /Users/me/HQ, kowtow, know-how\n' > "$repo/docs/notes.md"
+  printf 'x\0y' > "$repo/App/Art/hall.png"
+  printf 'Private/\n' > "$repo/.gitignore"
+  git -C "$repo" init -q -b main; keep
+}
+keep() { git -C "$repo" add -A && git -C "$repo" commit -q -m "${1:-A step}"; }
+found() { "$repo/scripts/share-check" "$@" 2>&1; }
+# what is written, the words expected; it must be found, and never be repeated
+finds() {
+  fresh "case-$RANDOM$RANDOM"; printf '%s\n' "$2" >> "$repo/docs/notes.md"; keep
+  local out; out="$(found)"; says "$1" "$out" "docs/notes.md: $3"
+  [[ "$out" != *"$2"* ]] || { echo "FAIL $1: it repeats the detail"; failed=1; }
+}
+
+fresh clean; found >/dev/null; check "a clean repository passes" "$?" 0
+says "and says the licence is open" "$(found)" "no LICENSE file"
+finds "a home path" "see $homes/zofia/HQ" "a detail"
+finds "another person's home" "see $homes/pat/HQ" "somebody's home folder"
+finds "the name" "Kow said yes" "a detail"
+finds "the email" "ZOFIA.KOW@example.org" "a detail"
+finds "the city" "it is noon in atlantis" "a detail"
+finds "a key" "$key" "a key-shaped string"
+
+fresh history; printf '%s\n' "$key" > "$repo/docs/old.md"; keep; rm "$repo/docs/old.md"; keep
+found >/dev/null; check "a key only in the history fails" "$?" 1
+says "and says where" "$(found)" "docs/old.md (an earlier version): a key-shaped string"
+found --files-only >/dev/null; check "the files alone are fine" "$?" 0
+fresh message; git -C "$repo" commit -q --allow-empty -m "Zofia asked for it"
+says "a name in a message" "$(found)" "in its message"
+fresh author; GIT_AUTHOR_NAME="Zofia Kow" git -C "$repo" commit -q --allow-empty -m "A step"
+says "a name as the author" "$(found)" "as its author"
+says "an author the owner chose" "$(GIT_COMMITTER_NAME="Zofia Kow" git -C "$repo" commit -q --amend --allow-empty --no-edit --author "Zofia Kow <hq@localhost>"; found --author "Zofia Kow <hq@localhost>")" "Fit to share"
+
+fresh licence; printf 'Copyright (c) 2026 Zofia Kow\n' > "$repo/LICENSE"; keep
+says "a name in the licence nobody chose" "$(found)" "LICENSE: a detail"
+printf '%s\n' Handle99 > "$base/handle"
+printf 'Copyright (c) 2026 Handle99\n' > "$repo/LICENSE"; keep
+says "a public name is fine" "$(HQ_SHARE_DETAILS="$base/handle" found --author "Handle99 <h@example.org>")" "Fit to share"
+says "but not without being chosen" "$(HQ_SHARE_DETAILS="$base/handle" found)" "LICENSE: a detail"
+printf 'Write to zofia.kow@example.org\n' >> "$repo/docs/notes.md"; keep
+says "the chosen address stays out of files" "$(found --author "Zofia Kow <zofia.kow@example.org>")" "docs/notes.md: a detail"
+
+fresh asset; printf 'x\0' > "$repo/App/car.usdc"; keep; says "art without a licence" "$(found)" "App/car.usdc: no licence"
+fresh bought; mkdir "$repo/App/Bought"; printf 'x\0' > "$repo/App/Bought/a.png"; keep
+says "art that can't be shared" "$(found)" "App/Bought/a.png: no licence"
+fresh library; printf '.package(url: "https://example.org/a/Other.git", from: "1.0.0")\n' > "$repo/Package.swift"; keep
+says "a library without a licence" "$(found)" "it uses Other"
+fresh screen; printf 'x\0' > "$repo/App/Art/Screenshot 1.png"; keep; says "a screenshot" "$(found)" "keeps private"
+fresh private; mkdir "$repo/Private"; printf 'z\0z' > "$repo/Private/a.png"; cp "$repo/Private/a.png" "$repo/App/Art/b.png"; keep
+says "a copy of a private picture" "$(found)" "App/Art/b.png: a picture or file the owner keeps private"
+fresh data; printf 'x' > "$repo/docs/hq.sqlite"; keep; says "a database" "$(found)" "data that belongs on"
+
+fresh log; printf 'x' > "$repo/docs/hq.log"; mkdir -p "$repo/Tests/Fixtures"; printf 'x' > "$repo/Tests/Fixtures/run.log"; keep
+check "a log, but not a recorded one in the tests" "$(found | grep -c '\.log')" 1
+
+fresh source; printf '%s\n' "$key" > "$repo/docs/old.md"; keep; rm "$repo/docs/old.md"; echo Zofia > "$repo/docs/mine-1.md"; keep "Zofia's step"
+before="$(git -C "$repo" rev-parse HEAD)$(git -C "$repo" status --porcelain)"
+says "a copy is fit to share" "$("$repo/scripts/share-copy" "$base/copy" --author "Someone <s@example.org>" 2>&1)" "Fit to share"
+check "it has one commit" "$(git -C "$base/copy" log --format='%an <%ae> %cn <%ce>')" "Someone <s@example.org> Someone <s@example.org>"
+check "in no place's time zone" "$(git -C "$base/copy" log --format=%ad --date=format:%z)" "+0000"
+check "what is left out isn't there" "$(ls "$base/copy/docs")" notes.md
+check "it has no remote" "$(git -C "$base/copy" remote)" ""
+check "the source is as it was" "$(git -C "$repo" rev-parse HEAD)$(git -C "$repo" status --porcelain)" "$before"
+mkdir "$repo/Private"; printf 'y\0y' > "$repo/Private/a.png"; cp "$repo/Private/a.png" "$repo/App/Art/c.png"; keep
+says "a copy is checked against the source's private files" "$("$repo/scripts/share-copy" "$base/copy2" 2>&1)" "App/Art/c.png: a picture or file"
+says "a folder that exists is left alone" "$("$repo/scripts/share-copy" "$base/copy" 2>&1)" HQ-SHARE-003
+says "an odd author" "$("$repo/scripts/share-copy" "$base/other" --author Zofia 2>&1)" HQ-USAGE-001
+says "not a repository" "$("$here/share-check" "$base" 2>&1)" HQ-SHARE-002
+echo "Left for a look: $base"
+exit "$failed"

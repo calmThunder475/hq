@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""scripts/share-check: is everything git keeps here fit to share? Looks at the tracked files and the whole history for the
+owner's details, key-shaped strings, data and screenshots, and art or libraries whose licence doesn't allow sharing.
+
+The owner's details are read from this Mac when it runs (and from Private/details.txt, one per line, when it exists here or beside the script).
+They are never printed or kept."""
+import argparse, hashlib, os, re, subprocess, sys
+
+ASSETS = (".png", ".jpg", ".jpeg", ".gif", ".heic", ".tiff", ".svg", ".icns", ".pdf", ".usdc", ".usda", ".usdz", ".blend",
+          ".glb", ".gltf", ".obj", ".fbx", ".hdr", ".exr", ".ttf", ".otf", ".ttc", ".woff", ".woff2", ".wav", ".mp3",
+          ".m4a", ".caf", ".aiff", ".mov", ".mp4")
+# A recorded log in the tests is a fixture; its text is checked like every other.
+DATA = re.compile(r"\.(sqlite|sqlite-wal|sqlite-shm|db|zip|dmg|app|p12|pem|mobileprovision|keychain-db)$|(^|/)\.env($|\.)"
+                  r"|^(?!.*Tests/Fixtures/).*\.log$|(^|/)(Private|_to_delete|HQ\.xcodeproj|\.build|DerivedData)/", re.I)
+KEYS = re.compile(
+    r"sk-ant-[A-Za-z0-9_-]{16,}|\bsk-[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}"
+    r"|\bAKIA[0-9A-Z]{16}\b|\bxox[abprs]-[A-Za-z0-9-]{10,}|\bAIza[0-9A-Za-z_-]{35}\b"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----\s*[A-Za-z0-9+/=]{40}")
+# A made-up key in a test is the alphabet, or one character over and over.
+MADE_UP = re.compile(r"abcdefgh|(.)\1{7}", re.I)
+NEUTRAL_HOMES = {"hq-owner", "me", "x", "someone", "you", "owner", "Shared"}
+MAY_SHARE = {"MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "ISC", "Zlib", "CC0", "made for HQ"}
+
+
+def run(*command, cwd=None):
+    done = subprocess.run(command, cwd=cwd, capture_output=True)
+    return done.stdout if done.returncode == 0 else b""
+
+
+def said(*command, cwd=None):
+    return run(*command, cwd=cwd).decode("utf-8", "replace").strip()
+
+
+def private_places(root):
+    """The checked folder's, and the one beside this script: a copy has none of its own."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    return {os.path.realpath(os.path.join(place, "Private")) for place in (root, here)}
+
+
+def owner_details(root, author):
+    """(what it is, the text): the kind is what gets printed. The name in `author` is public, as in LICENSE; its address isn't."""
+    if "HQ_SHARE_DETAILS" in os.environ:  # tests bring their own
+        source, found = os.environ["HQ_SHARE_DETAILS"], []
+    else:
+        home, name = os.path.expanduser("~"), said("id", "-F")
+        found = [("the home folder", home), ("the user name", said("whoami")), ("the owner's name", name)]
+        found += [("part of the owner's name", part) for part in name.split()]
+        for key, kind in (("user.name", "the git name"), ("user.email", "the email address")):
+            found.append((kind, said("git", "config", key, cwd=root)))
+        for key in ("ComputerName", "LocalHostName", "HostName"):
+            found.append(("this Mac's name", said("scutil", "--get", key)))
+        zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
+        if "/" in zone:
+            found.append(("the owner's city", zone.split("/")[-1].replace("_", " ")))
+            found.append(("the owner's time zone", zone))
+        source = None
+    public = (author or "").split(" <")[0]
+    lists = [source] if source else [os.path.join(place, "details.txt") for place in private_places(root)]
+    for path in filter(os.path.exists, lists):
+        with open(path, encoding="utf-8") as lines:
+            found += [("a detail on the private list", line.strip()) for line in lines]
+    return {(kind, text) for kind, text in found if len(text) >= 3 and text != public}
+
+
+def matchers(details):
+    """Short ones must stand alone in text, or half the dictionary would match; long ones count anywhere, in pictures too."""
+    whole, anywhere = [], []
+    for kind, text in details:
+        if len(text) >= 9 or "/" in text:
+            anywhere.append((kind, re.compile(re.escape(text).encode(), re.I)))
+        else:
+            forms = {text, text.capitalize()} if len(text) < 5 else None
+            body = "|".join(map(re.escape, forms)) if forms else re.escape(text)
+            pattern = r"(?<![A-Za-z0-9+/=_-])(?:" + body + r")(?![A-Za-z0-9+/=_-])"
+            if "@" not in text:
+                # In a home path it counts whatever is around it.
+                pattern += "|/(?:Users|home)/" + re.escape(text) + r"\b"
+            whole.append((kind, re.compile(pattern.encode(), 0 if forms else re.I)))
+    return whole, anywhere
+
+
+def problems_in(data, whole, anywhere):
+    is_text = b"\0" not in data[:8000]
+    for kind, pattern in anywhere + (whole if is_text else []):
+        if pattern.search(data):
+            yield kind
+    if not is_text:
+        return
+    text = data.decode("utf-8", "replace")
+    if any(not MADE_UP.search(match.group(0)) for match in KEYS.finditer(text)):
+        yield "a key-shaped string"
+    homes = set(re.findall(r"/Users/([A-Za-z0-9._-]+)", text)) - NEUTRAL_HOMES
+    if any(re.search(r"[A-Za-z0-9]", home) for home in homes):
+        yield "somebody's home folder"
+
+
+def is_screenshot(name, data):
+    """By its name, or by the note macOS writes in the pictures it takes."""
+    return name.lower().endswith(ASSETS) and (
+        bool(re.search(r"screen ?shot|screen recording", os.path.basename(name), re.I))
+        or re.search(rb"<exif:UserComment>.{0,200}Screenshot", data, re.S) is not None)
+
+
+def licence_rows(text, heading):
+    part = text.split("## " + heading, 1)
+    rows = part[1].split("\n## ", 1)[0].splitlines() if len(part) == 2 else []
+    return [[cell.strip() for cell in row.strip().strip("|").split("|")] for row in rows if row.startswith("|")][2:]
+
+
+def licence_problems(root, files):
+    try:
+        with open(os.path.join(root, "LICENSES.md"), encoding="utf-8") as page:
+            text = page.read()
+    except OSError:
+        yield "LICENSES.md", "it is missing"
+        return
+    shareable = []
+    for row in licence_rows(text, "Assets"):
+        if len(row) < 3:
+            continue
+        paths = re.findall(r"`([^`]+)`", row[1])
+        if any(row[2].startswith(licence) for licence in MAY_SHARE):
+            shareable += paths
+    for name in files:
+        if name.lower().endswith(ASSETS) and not any(name == path or name.startswith(path.rstrip("/") + "/") for path in shareable):
+            yield name, "no licence in LICENSES.md that allows sharing it"
+    libraries = " ".join(row[0] for row in licence_rows(text, "Libraries")
+                         if len(row) > 1 and any(row[1].startswith(licence) for licence in MAY_SHARE))
+    for name in files:
+        if name.endswith("Package.swift"):
+            with open(os.path.join(root, name), encoding="utf-8") as manifest:
+                for library in re.findall(r"url:\s*\"[^\"]*/([^/\"]+?)(?:\.git)?\"", manifest.read()):
+                    if library.lower() not in libraries.lower():
+                        yield name, "it uses " + library + ", and LICENSES.md has no licence for it that allows sharing"
+
+
+def history_problems(root, whole, anywhere, author):
+    log = run("git", "log", "--all", "--format=%h%x00%an <%ae>%n%cn <%ce>%x00%B%x01", cwd=root)
+    for entry in log.split(b"\x01"):
+        parts = entry.strip(b"\n").split(b"\0")
+        if len(parts) != 3:
+            continue
+        people = {who for who in parts[1].splitlines() if who.decode("utf-8", "replace") != author}
+        for kind in list(problems_in(b"\n".join(people), whole, anywhere)):
+            yield "commit " + parts[0].decode(), kind + ", as its author"
+        for kind in problems_in(parts[2], whole, anywhere):
+            yield "commit " + parts[0].decode(), kind + ", in its message"
+    current = {line.split()[2] for line in said("git", "ls-tree", "-r", "HEAD", cwd=root).splitlines()}
+    names = {}
+    for line in said("git", "rev-list", "--objects", "--all", cwd=root).splitlines():
+        key, _, name = line.partition(" ")
+        if name and key not in current:
+            names[key] = name
+    reader = subprocess.Popen(["git", "cat-file", "--batch"], cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    for key, name in names.items():
+        reader.stdin.write(key.encode() + b"\n")
+        reader.stdin.flush()
+        _, kind, size = reader.stdout.readline().split()
+        data = reader.stdout.read(int(size) + 1)[:-1]
+        if kind != b"blob":
+            continue
+        for problem in problems_in(data, whole, anywhere):
+            yield name + " (an earlier version)", problem
+        if DATA.search(name) or is_screenshot(name, data):
+            yield name + " (an earlier version)", "data or a picture of a screen"
+    reader.stdin.close()
+    reader.wait()
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="scripts/share-check", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="Exit codes: 0 fit to share, 1 something was found, 2 usage error.")
+    parser.add_argument("folder", nargs="?", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    parser.add_argument("--author", help='the "Name <address>" the owner chose for the commits; it may appear there, and the name in files too')
+    parser.add_argument("--files-only", action="store_true", help="leave the history out")
+    options = parser.parse_args()
+    root = said("git", "rev-parse", "--show-toplevel", cwd=options.folder) if os.path.isdir(options.folder) else ""
+    if not root:
+        print("HQ-SHARE-002: that isn't a git repository.\nFix: name one.\nDocs: docs/errors.md#hq-share-002", file=sys.stderr)
+        return 1
+    whole, anywhere = matchers(owner_details(root, options.author))
+    files = [name for name in run("git", "ls-files", "-z", cwd=root).decode().split("\0") if name]
+    private = set()
+    for place in private_places(root):
+        for folder, _, names in os.walk(place):
+            for name in names:
+                with open(os.path.join(folder, name), "rb") as file:
+                    private.add(hashlib.sha256(file.read()).digest())
+    found = []
+    for name in files:
+        path = os.path.join(root, name)
+        data = os.readlink(path).encode() if os.path.islink(path) else open(path, "rb").read() if os.path.exists(path) else b""
+        found += [(name, kind) for kind in problems_in(name.encode() + b"\n", whole, anywhere)]
+        found += [(name, kind) for kind in problems_in(data, whole, anywhere)]
+        if DATA.search(name):
+            found.append((name, "data that belongs on the owner's Mac"))
+        if is_screenshot(name, data) or (data and hashlib.sha256(data).digest() in private):
+            found.append((name, "a picture or file the owner keeps private"))
+    found += licence_problems(root, files)
+    if not options.files_only:
+        found += history_problems(root, whole, anywhere, options.author)
+    for where, what in sorted(set(found)):
+        print("  " + where + ": " + what)
+    if found:
+        print("HQ-SHARE-001: " + str(len(set(found))) + " things here shouldn't be shared.\n"
+              "Fix: remove them; if they are only in the history, make a copy with scripts/share-copy.\n"
+              "Docs: docs/errors.md#hq-share-001", file=sys.stderr)
+        return 1
+    what = "tracked files" if options.files_only else "tracked files and the whole history"
+    print("Fit to share: " + str(len(files)) + " " + what + ".")
+    if "LICENSE" not in files:
+        print("Still open: there is no LICENSE file, so nobody else may use it yet.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

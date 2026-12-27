@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Lints staged Swift files with SwiftLint and checks them with swift-format, and refuses key-shaped strings in
+# staged test fixtures. Installed by scripts/bootstrap.
+set -uo pipefail
+key_pattern='(sk-ant-[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
+fixture_status=0
+while IFS= read -r -d '' f; do
+  if git show ":$f" | grep -Eq "$key_pattern"; then
+    printf 'HQ-LINT-002: %s holds a key-shaped string.\nFix: re-record it with scripts/record-fixtures (which redacts), or remove the value, then commit again.\nDocs: docs/errors.md#hq-lint-002\n' "$f" >&2
+    fixture_status=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z -- 'Packages/HQEngine/Tests/Fixtures/*')
+[ "$fixture_status" -ne 0 ] && exit 1
+files=()
+while IFS= read -r -d '' f; do files+=("$f"); done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.swift')
+[ "${#files[@]}" -eq 0 ] && exit 0
+
+status=0
+swiftlint lint --quiet --strict "${files[@]}" || status=1
+if xcrun --find swift-format >/dev/null 2>&1; then SF=(xcrun swift-format); else SF=(swift-format); fi
+"${SF[@]}" lint --strict "${files[@]}" || status=1
+if [ "$status" -ne 0 ]; then
+  printf 'HQ-LINT-001: lint failed on staged Swift files.\nFix: fix the lines above (swift-format format -i <file> fixes formatting), then commit again.\nDocs: docs/errors.md#hq-lint-001\n' >&2
+fi
+exit "$status"

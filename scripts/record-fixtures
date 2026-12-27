@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# scripts/record-fixtures: re-records the claude stream fixtures for the installed CLI version. It uses your Claude
+# subscription (two short haiku runs), runs only in HQ's scratch folder, writes only under
+# Packages/HQEngine/Tests/Fixtures/claude-<version>/, and refuses unless the canary passed for that version.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [ "${1:-}" != "--confirm" ]; then
+  echo "Usage: scripts/record-fixtures --confirm"
+  echo "Uses two short haiku runs on your Claude subscription. Run hq-canary run --confirm first."
+  exit 2
+fi
+swift build --package-path Packages/HQEngine --product hq-canary >/dev/null
+swift build --package-path Packages/HQEngine --product hq-hook-dev >/dev/null
+bin="$(swift build --package-path Packages/HQEngine --show-bin-path)"
+"$bin/hq-canary" record --confirm --fixtures "$PWD/Packages/HQEngine/Tests/Fixtures"

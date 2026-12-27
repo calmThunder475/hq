@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Draws HQ's icon (owner change 17, direction G): the company as a network of people in the shape of a house, the CEO's
+dot on top in amber. Writes AppIcon.icon (Icon Composer's format) and the menu bar image. Uses no fonts or other art.
+
+Usage: Art/icon/make-icon [app folder]   (default: App/HQ)"""
+import json, math, pathlib, sys
+
+LEFT, MID, RIGHT, TOP, EAVES, FLOOR = 258, 512, 766, 222, 446, 808
+CEO = (MID, TOP)
+CENTRE = (MID, (EAVES + FLOOR) // 2)
+PEOPLE = [(LEFT, EAVES), (RIGHT, EAVES), CENTRE, (LEFT, FLOOR), (MID, FLOOR), (RIGHT, FLOOR)]
+WALLS = [CEO, (RIGHT, EAVES), (RIGHT, FLOOR), (LEFT, FLOOR), (LEFT, EAVES), CEO]
+BRACES = [((LEFT, EAVES), (RIGHT, FLOOR)), ((RIGHT, EAVES), (LEFT, FLOOR))]
+WALL, BRACE, DOT, CHIEF = 52, 38, 68, 92
+
+
+def svg(body, size=1024, box="0 0 1024 1024"):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="{box}">{body}</svg>\n'
+
+
+def dot(at, radius, colour):
+    return f'<circle cx="{at[0]}" cy="{at[1]}" r="{radius}" fill="{colour}"/>'
+
+
+def bar(a, b, width, colour):
+    """One line as a filled shape: Xcode's flattened copy of the icon fills an outline, whatever its fill says."""
+    along = math.dist(a, b)
+    dx, dy = (b[1] - a[1]) / along * width / 2, (a[0] - b[0]) / along * width / 2
+    corners = [(a[0] + dx, a[1] + dy), (b[0] + dx, b[1] + dy), (b[0] - dx, b[1] - dy), (a[0] - dx, a[1] - dy)]
+    return f'<polygon points="{" ".join(f"{x:.2f},{y:.2f}" for x, y in corners)}" fill="{colour}"/>'
+
+
+def lines(colour, wall, brace):
+    """The dots cover every corner, so the lines need no joins."""
+    drawn = "".join(bar(a, b, wall, colour) for a, b in zip(WALLS, WALLS[1:]))
+    return drawn + "".join(bar(a, b, brace, colour) for a, b in (BRACES if brace else []))
+
+
+def colour(hexed):
+    parts = [int(hexed[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return "srgb:" + ",".join(f"{part:.5f}" for part in parts) + ",1.00000"
+
+
+def solid(light, dark, tinted):
+    pairs = [(None, light), ("dark", dark), ("tinted", tinted)]
+    return [({"appearance": mode} if mode else {}) | {"value": {"solid": colour(value)}} for mode, value in pairs]
+
+
+def tile(top, bottom):
+    return {"linear-gradient": [colour(top), colour(bottom)],
+            "orientation": {"start": {"x": 0.5, "y": 0}, "stop": {"x": 0.5, "y": 1}}}
+
+
+def layer(name, fills):
+    return {"image-name": f"{name}.svg", "name": name, "glass": False, "fill-specializations": fills}
+
+
+def main():
+    out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parents[2] / "App" / "HQ")
+    assets = out / "AppIcon.icon" / "Assets"
+    assets.mkdir(parents=True, exist_ok=True)
+    (assets / "lines.svg").write_text(svg(lines("#BFE3D3", WALL, BRACE)))
+    (assets / "people.svg").write_text(svg("".join(dot(at, DOT, "#FFFFFF") for at in PEOPLE)))
+    (assets / "ceo.svg").write_text(svg(dot(CEO, CHIEF, "#FFB23E")))
+    flat = {"shadow": {"kind": "none", "opacity": 0}, "translucency": {"enabled": False, "value": 0}, "specular": False}
+    icon = {
+        "fill-specializations": [
+            {"value": tile("#1B6A66", "#0C4244")},
+            {"appearance": "dark", "value": tile("#123F40", "#07191B")},
+        ],
+        "groups": [
+            {"layers": [layer("ceo", solid("#FFB23E", "#FFB23E", "#FFFFFF"))]} | flat,
+            {"layers": [layer("people", solid("#FFFFFF", "#EAF3EF", "#EDEDED"))]} | flat,
+            {"layers": [layer("lines", solid("#BFE3D3", "#7FB5A3", "#B4B4B4"))]} | flat,
+        ],
+        "supported-platforms": {"squares": ["macOS"]},
+    }
+    (out / "AppIcon.icon" / "icon.json").write_text(json.dumps(icon, indent=2) + "\n")
+    # The menu bar image is 18 points high: the outline and the dots only, cut close, in black for macOS to colour.
+    body = lines("#000000", 60, 0) + "".join(dot(at, 86, "#000000") for at in PEOPLE + [CEO])
+    (out / "Assets.xcassets" / "MenuBar.imageset" / "MenuBar.svg").write_text(svg(body, 18, "136 112 752 782"))
+
+
+main()

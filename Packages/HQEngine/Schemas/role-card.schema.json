@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hq:role-card",
+  "title": "HQ role card front matter",
+  "description": "The YAML front matter of Staff/roles/<role>.md, shown as JSON. HQModel.RoleCardParser is authoritative and also checks the body's required sections: Job, What good work looks like, How to hand work back, Work like a human developer, Fallback checklist. Full example: Staff/roles/backend-developer.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["role", "name", "department", "permissions", "lead", "brain", "model", "accessory", "phases"],
+  "properties": {
+    "role": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$" },
+    "name": { "type": "string", "minLength": 1 },
+    "department": { "enum": ["leadership", "product", "design", "engineering", "data", "business", "marketing-and-sales", "people-and-admin"] },
+    "permissions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["R", "D", "W", "T", "Web"] } },
+    "lead": { "type": "string", "minLength": 1, "description": "Role slug of the department lead who reviews this role and scores its drills." },
+    "brain": { "enum": ["claude-code", "codex", "gemini"], "description": "Only claude-code before gate 4." },
+    "model": { "type": "string", "minLength": 1 },
+    "accessory": { "type": "string", "minLength": 1, "description": "The sprite accessory for this role (DESIGN.md)." },
+    "tools": { "type": "array", "items": { "type": "string" }, "description": "Optional; may only narrow what the permissions allow." },
+    "skills": { "type": "array", "items": { "type": "string" } },
+    "phases": { "type": "array", "minItems": 1, "items": { "enum": ["think", "plan", "design", "build", "review", "test", "ship", "reflect"] } }
+  }
+}

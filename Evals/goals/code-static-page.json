@@ -1,0 +1,12 @@
+{
+  "id": "code-static-page",
+  "kind": "code",
+  "size": "M",
+  "smoke": false,
+  "title": "A one-page personal site",
+  "prompt": "Build a static one-page site (index.html and style.css, no frameworks or external requests) introducing a fictional bakery: name, opening hours, three products and a contact paragraph with no real contact details. It must pass an HTML validity check with python's html.parser (write the check script).",
+  "expect": [
+    "index.html",
+    "style.css"
+  ]
+}

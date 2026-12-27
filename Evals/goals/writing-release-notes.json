@@ -1,0 +1,11 @@
+{
+  "id": "writing-release-notes",
+  "kind": "writing",
+  "size": "S",
+  "smoke": false,
+  "title": "Release notes from a change list",
+  "prompt": "Write docs/release-notes-1.2.md for a fictional notes app version 1.2 from this change list: faster search, a dark-mode fix, iCloud sync off by default, removed the legacy export. Plain language, grouped into New, Fixed and Changed, under 200 words.",
+  "expect": [
+    "docs/release-notes-1.2.md"
+  ]
+}

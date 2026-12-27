@@ -1,0 +1,2 @@
+{"hooks": {"SessionStart": "not-a-list", "PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "SPIKE_OUT=/Users/hq-owner/HQ/work/spike/out5a /Users/hq-owner/Developer/hq/Spikes/claude-headless/spike-hook.sh"}]}]},
+ "sandbox": {"enabled": true, "failIfUnavailable": true}}

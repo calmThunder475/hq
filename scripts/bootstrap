@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# scripts/bootstrap: sets up this checkout to build HQ. Idempotent; safe to re-run.
+set -uo pipefail
+. "$(dirname "$0")/lib/common.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: scripts/bootstrap [--art] [--help]
+
+  [1/5] checks prerequisites (scripts/doctor --prereqs)
+  [2/5] installs xcodegen and swiftlint with Homebrew if missing (swift-format comes with Xcode)
+  [3/5] generates HQ.xcodeproj from project.yml (the project is not committed)
+  [4/5] installs the git pre-commit hook (lint on staged Swift files)
+  [5/5] resolves Swift packages
+
+  --art   also installs Blender, a large download that only changes to the 3D models need
+
+Exit codes: 0 done, 1 a step failed (it names the step and the command to re-run), 2 usage error.
+USAGE
+}
+
+ART=0
+for arg in "$@"; do
+  case "$arg" in
+    --art) ART=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) hq_usage_error "unknown option $arg" ;;
+  esac
+done
+
+cd "$HQ_REPO_ROOT" || exit 1
+
+step() { printf '[%s/5] %s\n' "$1" "$2"; }
+fail() { # step, command
+  hq_die "HQ-BOOT-00$1" "step $1 failed: $2" "fix the error above, then re-run: scripts/bootstrap"
+}
+
+step 1 "Checking prerequisites"
+scripts/doctor --prereqs || fail 1 "scripts/doctor --prereqs"
+
+step 2 "Installing build tools"
+for tool in xcodegen swiftlint; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    echo "      $tool already installed"
+  else
+    HOMEBREW_NO_AUTO_UPDATE=1 brew install "$tool" || fail 2 "brew install $tool"
+  fi
+done
+if [ "$ART" -eq 0 ]; then
+  :
+elif [ -d /Applications/Blender.app ] || command -v blender >/dev/null 2>&1; then
+  echo "      blender already installed"
+else
+  HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask blender || fail 2 "brew install --cask blender"
+fi
+xcrun --find swift-format >/dev/null 2>&1 || command -v swift-format >/dev/null 2>&1 \
+  || { HOMEBREW_NO_AUTO_UPDATE=1 brew install swift-format || fail 2 "brew install swift-format"; }
+
+step 3 "Generating HQ.xcodeproj"
+xcodegen generate --quiet || fail 3 "xcodegen generate"
+
+step 4 "Installing the pre-commit hook"
+hooks_dir="$(git rev-parse --git-path hooks)" || fail 4 "git rev-parse --git-path hooks"
+mkdir -p "$hooks_dir" && cp scripts/git-hooks/pre-commit "$hooks_dir/pre-commit" && chmod +x "$hooks_dir/pre-commit" \
+  || fail 4 "cp scripts/git-hooks/pre-commit $hooks_dir/pre-commit"
+
+step 5 "Resolving Swift packages"
+xcodebuild -resolvePackageDependencies -project HQ.xcodeproj -scheme HQ >/dev/null || fail 5 "xcodebuild -resolvePackageDependencies"
+
+echo "Done. Open HQ.xcodeproj and press ⌘R, or run:"
+echo "  xcodebuild -project HQ.xcodeproj -scheme HQ -sdk macosx -destination 'platform=macOS,arch=arm64' test"

@@ -1,0 +1,19 @@
+# Which roles use a tool, and the official sites its news may be read from in training.
+# HQ opens nothing else at night. A tool whose version HQ can see (swift, node, claude) also moves its roles to the
+# front of the next night when it changes.
+swift.roles: [mobile-developer]
+swift.domains: [swift.org, developer.apple.com]
+node.roles: [frontend-developer, backend-developer]
+node.domains: [nodejs.org]
+web.roles: [frontend-developer, ui-ux-designer]
+web.domains: [developer.mozilla.org, w3.org]
+sqlite.roles: [backend-developer, data-engineer]
+sqlite.domains: [sqlite.org, postgresql.org]
+python.roles: [ml-engineer, data-engineer]
+python.domains: [docs.python.org]
+security.roles: [security-engineer]
+security.domains: [owasp.org, cve.org]
+git.roles: [devops-engineer, tech-lead]
+git.domains: [git-scm.com]
+search.roles: [seo-specialist]
+search.domains: [developers.google.com]

@@ -1,0 +1,11 @@
+{
+  "id": "code-swift-package",
+  "kind": "code",
+  "size": "M",
+  "smoke": false,
+  "title": "A Swift string utilities package",
+  "prompt": "Create a Swift package named StringKit with a library target exposing `slugify(_:)` and `truncate(_:to:)` (adding an ellipsis), with Swift Testing tests that pass under `swift test`.",
+  "expect": [
+    "Package.swift"
+  ]
+}

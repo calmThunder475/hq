@@ -1,0 +1,4420 @@
+{
+ "roles": [
+  "ceo",
+  "product-manager",
+  "tech-lead",
+  "backend-developer",
+  "technical-writer",
+  "qa-engineer"
+ ],
+ "cases": [
+  {
+   "name": "valid example (M)",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": []
+  },
+  {
+   "name": "valid S goal",
+   "plan": {
+    "size": "S",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "tech-lead",
+      "title": "Plan",
+      "instructions": "Review the change.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "review": "no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "backend-developer",
+      "title": "Fix the bug",
+      "instructions": "Fix it.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "Sources/**"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "qa-engineer",
+      "title": "Test",
+      "instructions": "Run checks.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": []
+  },
+  {
+   "name": "root is not an object",
+   "plan": [
+    1,
+    2
+   ],
+   "structural": true,
+   "expect": [
+    "$"
+   ]
+  },
+  {
+   "name": "missing size",
+   "plan": {
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "size"
+   ]
+  },
+  {
+   "name": "size not S/M/L",
+   "plan": {
+    "size": "XL",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "size"
+   ]
+  },
+  {
+   "name": "ui not boolean",
+   "plan": {
+    "size": "M",
+    "ui": "no",
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "ui"
+   ]
+  },
+  {
+   "name": "no tasks",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": []
+   },
+   "structural": true,
+   "expect": [
+    "tasks"
+   ]
+  },
+  {
+   "name": "unknown top-level field",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ],
+    "notes": "x"
+   },
+   "structural": true,
+   "expect": [
+    "notes"
+   ]
+  },
+  {
+   "name": "task missing touches",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours"
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[0].touches"
+   ]
+  },
+  {
+   "name": "bad id",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "T 1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[0].id"
+   ]
+  },
+  {
+   "name": "unknown phase",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "deploy",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[0].phase"
+   ]
+  },
+  {
+   "name": "empty done_when",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[0].done_when"
+   ]
+  },
+  {
+   "name": "done_when item with two kinds",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "command": "a",
+        "file": "b"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[0].done_when[0]"
+   ]
+  },
+  {
+   "name": "done_when empty command",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "command": ""
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[0].done_when[0].command"
+   ]
+  },
+  {
+   "name": "depends_on not strings",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       1
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[1].depends_on[0]"
+   ]
+  },
+  {
+   "name": "unknown task field",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ],
+      "owner": "me"
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[0].owner"
+   ]
+  },
+  {
+   "name": "empty skill",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[0].skill"
+   ]
+  },
+  {
+   "name": "empty title",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": true,
+   "expect": [
+    "tasks[0].title"
+   ]
+  },
+  {
+   "name": "unknown dependency",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t9"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks[2].depends_on[0]"
+   ]
+  },
+  {
+   "name": "unhired role",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "astronaut",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks[0].role"
+   ]
+  },
+  {
+   "name": "duplicate id",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks[3].id",
+    "tasks[4].depends_on[1]"
+   ]
+  },
+  {
+   "name": "cycle",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t3"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks[2].depends_on"
+   ]
+  },
+  {
+   "name": "depends on a later phase",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [
+       "t3"
+      ],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks[0].depends_on[0]"
+   ]
+  },
+  {
+   "name": "self dependency",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t3"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks[2].depends_on[0]"
+   ]
+  },
+  {
+   "name": "S goal with Think",
+   "plan": {
+    "size": "S",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t0",
+      "role": "product-manager",
+      "title": "Think",
+      "instructions": "x",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "a.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "touches": [
+       "a.md"
+      ]
+     },
+     {
+      "id": "t1",
+      "role": "tech-lead",
+      "title": "Plan",
+      "instructions": "Review the change.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "review": "no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "backend-developer",
+      "title": "Fix the bug",
+      "instructions": "Fix it.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "Sources/**"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "qa-engineer",
+      "title": "Test",
+      "instructions": "Run checks.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks[0].phase"
+   ]
+  },
+  {
+   "name": "S goal with two builds",
+   "plan": {
+    "size": "S",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "tech-lead",
+      "title": "Plan",
+      "instructions": "Review the change.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "review": "no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "backend-developer",
+      "title": "Fix the bug",
+      "instructions": "Fix it.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "Sources/**"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "qa-engineer",
+      "title": "Test",
+      "instructions": "Run checks.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "touches": []
+     },
+     {
+      "id": "t4",
+      "role": "backend-developer",
+      "title": "More",
+      "instructions": "x",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "Other/**"
+      ]
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks"
+   ]
+  },
+  {
+   "name": "S goal plan uses autoplan",
+   "plan": {
+    "size": "S",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "tech-lead",
+      "title": "Plan",
+      "instructions": "Review the change.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "review": "no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "autoplan",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "backend-developer",
+      "title": "Fix the bug",
+      "instructions": "Fix it.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "Sources/**"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "qa-engineer",
+      "title": "Test",
+      "instructions": "Run checks.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks[0].skill"
+   ]
+  },
+  {
+   "name": "M goal without reflect",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks"
+   ]
+  },
+  {
+   "name": "design task when ui is false",
+   "plan": {
+    "size": "M",
+    "ui": false,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "tech-lead",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "design",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks[3].phase"
+   ]
+  },
+  {
+   "name": "M goal with ui but no design",
+   "plan": {
+    "size": "M",
+    "ui": true,
+    "tasks": [
+     {
+      "id": "t1",
+      "role": "product-manager",
+      "title": "Write the design doc",
+      "instructions": "Run office-hours on the goal and write the design doc.",
+      "depends_on": [],
+      "done_when": [
+       {
+        "file": "docs/design.md"
+       }
+      ],
+      "size": "S",
+      "phase": "think",
+      "skill": "office-hours",
+      "touches": [
+       "docs/design.md"
+      ]
+     },
+     {
+      "id": "t2",
+      "role": "tech-lead",
+      "title": "Lock the plan",
+      "instructions": "Review the design doc for architecture and tests.",
+      "depends_on": [
+       "t1"
+      ],
+      "done_when": [
+       {
+        "review": "plan-eng-review finished with no open questions"
+       }
+      ],
+      "size": "S",
+      "phase": "plan",
+      "skill": "plan-eng-review",
+      "touches": [
+       "docs/plan.md"
+      ]
+     },
+     {
+      "id": "t3",
+      "role": "backend-developer",
+      "title": "Add CSV export",
+      "instructions": "Add an export command that writes the report as CSV.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "file": "Sources/Export/CSVExporter.swift"
+       }
+      ],
+      "size": "M",
+      "phase": "build",
+      "touches": [
+       "Sources/Export/**",
+       "Tests/ExportTests/**"
+      ]
+     },
+     {
+      "id": "t4",
+      "role": "technical-writer",
+      "title": "Document the export",
+      "instructions": "Add a README section on the export command.",
+      "depends_on": [
+       "t2"
+      ],
+      "done_when": [
+       {
+        "file": "README.md"
+       }
+      ],
+      "size": "S",
+      "phase": "build",
+      "touches": [
+       "README.md"
+      ]
+     },
+     {
+      "id": "t5",
+      "role": "tech-lead",
+      "title": "Review the goal diff",
+      "instructions": "Review the whole goal branch.",
+      "depends_on": [
+       "t3",
+       "t4"
+      ],
+      "done_when": [
+       {
+        "review": "no open review comments"
+       }
+      ],
+      "size": "S",
+      "phase": "review",
+      "skill": "review",
+      "touches": []
+     },
+     {
+      "id": "t6",
+      "role": "qa-engineer",
+      "title": "Test the export",
+      "instructions": "Run the full suite, lint and build; try the export on a sample.",
+      "depends_on": [
+       "t5"
+      ],
+      "done_when": [
+       {
+        "command": "swift test"
+       },
+       {
+        "command": "swift build"
+       }
+      ],
+      "size": "S",
+      "phase": "test",
+      "skill": "build-check",
+      "touches": [
+       "Tests/**"
+      ]
+     },
+     {
+      "id": "t7",
+      "role": "ceo",
+      "title": "Ship to the goal branch",
+      "instructions": "Prepare the goal branch and the Report; never push.",
+      "depends_on": [
+       "t6"
+      ],
+      "done_when": [
+       {
+        "review": "Report written"
+       }
+      ],
+      "size": "S",
+      "phase": "ship",
+      "skill": "gstack-ship",
+      "touches": []
+     },
+     {
+      "id": "t8",
+      "role": "ceo",
+      "title": "Retro",
+      "instructions": "Write lessons into staff notes.",
+      "depends_on": [
+       "t7"
+      ],
+      "done_when": [
+       {
+        "review": "lessons recorded"
+       }
+      ],
+      "size": "S",
+      "phase": "reflect",
+      "skill": "retro",
+      "touches": []
+     }
+    ]
+   },
+   "structural": false,
+   "expect": [
+    "tasks"
+   ]
+  }
+ ]
+}

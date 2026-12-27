@@ -1,0 +1,11 @@
+{
+  "id": "code-todo-cli",
+  "kind": "code",
+  "size": "M",
+  "smoke": false,
+  "title": "A to-do list CLI",
+  "prompt": "Write todo.py, a command-line to-do list stored in todo.json in the current folder: `add <text>`, `list`, `done <n>`, `remove <n>`. Include tests that use a temporary folder, and usage help.",
+  "expect": [
+    "todo.py"
+  ]
+}

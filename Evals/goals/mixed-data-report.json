@@ -1,0 +1,12 @@
+{
+  "id": "mixed-data-report",
+  "kind": "mixed",
+  "size": "M",
+  "smoke": false,
+  "title": "A small data report",
+  "prompt": "Create data/sales.csv with 24 months of made-up monthly sales for three products (clearly labelled as made up), write report.py that computes each product's total, best month and growth, and write docs/sales-report.md with the results and a short reading of them.",
+  "expect": [
+    "report.py",
+    "docs/sales-report.md"
+  ]
+}

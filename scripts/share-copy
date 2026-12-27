@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# scripts/share-copy: makes a clean copy of HQ to share, in a new folder with a history of its own (one commit). This
+# repository isn't changed, and nothing is pushed.
+set -uo pipefail
+. "$(dirname "$0")/lib/common.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: scripts/share-copy <new folder> [--author "Name <address>"] [--help]
+
+  Copies what is committed here, without the files named in scripts/share-leave-out, makes one commit there and runs
+  scripts/share-check on it. The folder must not exist yet.
+
+  --author   who made the commit, as everybody will see it (default: HQ <hq@localhost>)
+
+Exit codes: 0 done and fit to share, 1 failure, 2 usage error.
+USAGE
+}
+
+to="" author="HQ <hq@localhost>"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    --author) [ $# -gt 1 ] || hq_usage_error "--author needs a name and an address"; author="$2"; shift ;;
+    -*) hq_usage_error "unknown option $1" ;;
+    *) [ -z "$to" ] || hq_usage_error "one folder only"; to="$1" ;;
+  esac
+  shift
+done
+[ -n "$to" ] || hq_usage_error "name the new folder"
+[[ "$author" =~ ^[^\<\>]+\ \<[^\<\>\ ]+@[^\<\>\ ]+\>$ ]] || hq_usage_error "write the author as Name <address>"
+[ ! -e "$to" ] || hq_die HQ-SHARE-003 "$to is already there." "name a folder that doesn't exist; nothing was changed."
+
+leave=()
+while IFS= read -r line; do
+  case "$line" in ''|'#'*) ;; *) leave+=(":(exclude,top)$line") ;; esac
+done < "$HQ_REPO_ROOT/scripts/share-leave-out"
+mkdir -p "$to" && to="$(cd "$to" && pwd)" || hq_die HQ-SHARE-003 "$to can't be made." "check the folder above it."
+git -C "$HQ_REPO_ROOT" archive HEAD -- . "${leave[@]}" | tar -x -C "$to" \
+  || hq_die HQ-SHARE-004 "the copy failed." "look at the message above; this repository is as it was."
+
+name="${author%% <*}" address="${author##*<}"; address="${address%>}"
+export GIT_AUTHOR_NAME="$name" GIT_COMMITTER_NAME="$name" GIT_AUTHOR_EMAIL="$address" GIT_COMMITTER_EMAIL="$address"
+# In UTC: a commit's time zone says where its author lives.
+export TZ=UTC
+git -C "$to" init -q -b main && git -C "$to" add -A \
+  && git -C "$to" -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m "HQ: a Mac app where a small company of AI agents works for you" \
+  || hq_die HQ-SHARE-004 "the commit failed." "look at the message above; this repository is as it was."
+echo "Copied to $to, one commit by $author."
+exec "$HQ_REPO_ROOT/scripts/share-check" "$to" --author "$author"

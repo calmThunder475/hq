@@ -1,0 +1,12 @@
+{
+  "id": "mixed-cli-with-docs",
+  "kind": "mixed",
+  "size": "M",
+  "smoke": true,
+  "title": "A unit converter with docs",
+  "prompt": "Build convert.py, a command-line unit converter for length (m, km, mi, ft) and temperature (C, F, K), with tests that pass under `python3 -m unittest`, a README with usage examples, and docs/accuracy.md noting the conversion factors and their sources.",
+  "expect": [
+    "convert.py",
+    "README.md"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "mixed-landing-page-copy",
+  "kind": "mixed",
+  "size": "M",
+  "smoke": false,
+  "title": "A landing page with researched copy",
+  "prompt": "Research what makes a clear landing page for a developer tool (cite sources in docs/landing-research.md), then build landing.html (no external requests) for a fictional CLI called `quickdiff` using those findings.",
+  "expect": [
+    "landing.html",
+    "docs/landing-research.md"
+  ]
+}

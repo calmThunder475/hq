@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# scripts/install: builds Release and installs HQ.app in /Applications, keeping the previous build in
+# ~/HQ/releases/ (gate 1, Q3: instead of Sparkle until there's a Developer ID).
+set -uo pipefail
+. "$(dirname "$0")/lib/common.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: scripts/install [--dry-run | --back] [--help]
+
+  Builds HQ (Release, ad hoc signed, hardened runtime), moves the current /Applications/HQ.app to
+  ~/HQ/releases/<date>/, and puts the new build in its place. An HQ that is running is never replaced.
+
+  --dry-run   build and print what would change, change nothing
+  --back      put the newest kept build back, and keep the one it replaces
+  --help      show this help
+
+Exit codes: 0 done, 1 failure, 2 usage error.
+USAGE
+}
+
+DRY=0 BACK=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY=1 ;;
+    --back) BACK=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) hq_usage_error "unknown option $arg" ;;
+  esac
+done
+[ $((DRY + BACK)) -lt 2 ] || hq_usage_error "--dry-run and --back don't go together"
+
+# scripts/tests/install-test names its own folder and a stand-in app.
+apps="${HQ_APPLICATIONS:-/Applications}"
+installed="$apps/HQ.app"
+releases="$HQ_WORK_ROOT/releases"
+
+not_running() {
+  # Read whole first: grep -q would end ps early, and pipefail would call that "not running".
+  local all; all="$(ps -axo comm=)"
+  grep -qxF "$installed/Contents/MacOS/HQ" <<<"$all" || return 0
+  hq_die HQ-INSTALL-002 "HQ is running." "press Pause everyone, quit HQ, then re-run scripts/install."
+}
+
+not_running
+if [ "$BACK" -eq 1 ]; then
+  # Folder names are dates, so the last one is the newest.
+  new="$(find "$releases" -maxdepth 2 -name HQ.app -type d 2>/dev/null | sort | tail -1)"
+  [ -n "$new" ] || hq_die HQ-INSTALL-007 "there is no earlier build in $releases." "nothing was changed."
+elif [ -n "${HQ_BUILT_APP:-}" ]; then
+  new="$HQ_BUILT_APP"
+else
+  cd "$HQ_REPO_ROOT" || exit 1
+  [ -d HQ.xcodeproj ] || hq_die HQ-INSTALL-001 "HQ.xcodeproj is missing." "run scripts/bootstrap first."
+  derived="$HQ_REPO_ROOT/.build/install"
+  xcodebuild -project HQ.xcodeproj -scheme HQ -configuration Release -sdk macosx \
+    -destination 'platform=macOS,arch=arm64' -derivedDataPath "$derived" build >/dev/null \
+    || hq_die HQ-INSTALL-003 "the Release build failed." "run the same xcodebuild command without >/dev/null to see the error."
+  new="$derived/Build/Products/Release/HQ.app"
+fi
+codesign --verify --deep --strict "$new" 2>/dev/null \
+  || hq_die HQ-INSTALL-006 "the build in $new is damaged." "nothing was changed; re-run scripts/install."
+
+stamp="$(date +%Y%m%d-%H%M%S)"
+while [ -e "$releases/$stamp" ]; do sleep 1; stamp="$(date +%Y%m%d-%H%M%S)"; done
+keep="$releases/$stamp"
+if [ "$DRY" -eq 1 ]; then
+  echo "Would keep $installed in $keep (if present) and install $new"
+  exit 0
+fi
+
+# Copied beside the old one first: the swap itself is two renames, and a failure puts the old one back.
+next="$apps/.HQ-$stamp.app"
+trap '[ ! -d "$next" ] || rm -rf -- "$next"' EXIT
+ditto "$new" "$next" && codesign --verify --deep --strict "$next" 2>/dev/null \
+  || hq_die HQ-INSTALL-005 "copying to $apps failed." "check $apps is writable and the disk isn't full; HQ there is as it was."
+not_running
+kept=""
+if [ -d "$installed" ]; then
+  mkdir -p "$keep" && mv "$installed" "$keep/HQ.app" \
+    || hq_die HQ-INSTALL-004 "couldn't keep the previous build." "check $releases is writable; nothing was changed."
+  kept=" The previous build is in $keep."
+fi
+if ! mv "$next" "$installed"; then
+  [ -z "$kept" ] || mv "$keep/HQ.app" "$installed"
+  hq_die HQ-INSTALL-005 "putting HQ in $apps failed." "check $apps is writable; the previous build is back in its place."
+fi
+# What was put back is in use again, so the next --back goes one further.
+if [ "$BACK" -eq 1 ]; then mv "$new" "$(dirname "$new")/HQ-restored.app"; fi
+echo "Installed $installed.$kept"

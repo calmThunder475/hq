@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# scripts/reset: moves HQ's data folders to the Trash (never deletes them), after confirming.
+set -uo pipefail
+. "$(dirname "$0")/lib/common.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: scripts/reset [--yes] [--help]
+
+Moves these folders to the Trash, so HQ starts fresh (your own projects are never touched):
+  $HQ_DATA_ROOT   (default ~/Library/Application Support/HQ)
+  $HQ_WORK_ROOT   (default ~/HQ)
+
+  --yes    don't ask (needed when there is no terminal)
+  --help   show this help
+
+Exit codes: 0 done or nothing to do, 1 failure, 2 usage error or no terminal without --yes.
+USAGE
+}
+
+YES=0
+for arg in "$@"; do
+  case "$arg" in
+    --yes) YES=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) hq_usage_error "unknown option $arg" ;;
+  esac
+done
+
+targets=()
+for folder in "$HQ_DATA_ROOT" "$HQ_WORK_ROOT"; do
+  [ -e "$folder" ] && targets+=("$folder")
+done
+if [ "${#targets[@]}" -eq 0 ]; then echo "Nothing to reset."; exit 0; fi
+
+echo "These folders will be moved to the Trash:"
+printf '  %s\n' "${targets[@]}"
+
+if [ "$YES" -ne 1 ]; then
+  if ! hq_has_tty; then
+    printf 'HQ-RESET-001: no terminal to confirm in.\nFix: re-run with --yes.\nDocs: docs/errors.md#hq-reset-001\n' >&2
+    exit 2
+  fi
+  printf 'Move them to the Trash? [y/N] '
+  read -r answer
+  case "$answer" in y|Y|yes) ;; *) echo "Nothing changed."; exit 0 ;; esac
+fi
+
+/usr/bin/trash "${targets[@]}" || hq_die HQ-RESET-002 "moving to the Trash failed." "check the folders aren't open in another app, then re-run."
+echo "Moved to the Trash. HQ starts fresh next launch."

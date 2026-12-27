@@ -1,0 +1,11 @@
+{
+  "id": "research-swift-testing",
+  "kind": "research",
+  "size": "S",
+  "smoke": true,
+  "title": "Swift Testing vs XCTest",
+  "prompt": "Write docs/swift-testing-vs-xctest.md: a one-page comparison of Swift Testing and XCTest for a Mac app team (setup, parallelism, parameterized tests, UI testing, migration), with a source link for every claim.",
+  "expect": [
+    "docs/swift-testing-vs-xctest.md"
+  ]
+}

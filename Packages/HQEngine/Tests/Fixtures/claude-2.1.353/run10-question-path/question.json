@@ -1,0 +1,19 @@
+{
+  "question": "Which approach should I take for wc-lite: A (minimal viable, unit-tests count() only), B (adds a main(argv) entry point and subprocess CLI tests), or C (tests use system wc as an oracle)? Also confirm the defaults: unterminated last line counts as a line, chars are code points, non-UTF-8 input errors with exit 1.",
+  "options": [
+    {
+      "label": "A",
+      "detail": "Minimal viable: one wc_lite.py with count() and main(), unittest for the three plan cases. Effort S, risk Low."
+    },
+    {
+      "label": "B",
+      "detail": "Ideal architecture: Counts dataclass, main(argv), subprocess CLI tests for exit codes and stderr. Effort S-M, risk Low."
+    },
+    {
+      "label": "C",
+      "detail": "Lateral: tests compare counts against system wc on ASCII fixtures. Effort S, risk Med because it depends on the host wc."
+    }
+  ],
+  "recommended": "A",
+  "kind": "technical"
+}

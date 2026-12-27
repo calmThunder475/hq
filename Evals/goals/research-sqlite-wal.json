@@ -1,0 +1,11 @@
+{
+  "id": "research-sqlite-wal",
+  "kind": "research",
+  "size": "S",
+  "smoke": false,
+  "title": "SQLite WAL mode in brief",
+  "prompt": "Write docs/sqlite-wal.md explaining SQLite's WAL journal mode for an app developer: what it changes, when it helps, its limits, and checkpointing, citing the SQLite documentation for each point.",
+  "expect": [
+    "docs/sqlite-wal.md"
+  ]
+}

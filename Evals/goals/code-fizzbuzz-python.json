@@ -1,0 +1,12 @@
+{
+  "id": "code-fizzbuzz-python",
+  "kind": "code",
+  "size": "S",
+  "smoke": true,
+  "title": "FizzBuzz in Python with tests",
+  "prompt": "Write fizzbuzz.py with a function fizzbuzz(n) returning the FizzBuzz word for n, and test_fizzbuzz.py using unittest that covers 1, 3, 5, 15 and 16. `python3 -m unittest` must pass.",
+  "expect": [
+    "fizzbuzz.py",
+    "test_fizzbuzz.py"
+  ]
+}

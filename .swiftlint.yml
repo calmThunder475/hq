@@ -1,0 +1,39 @@
+# SwiftLint for HQ. The pre-commit hook runs it with --strict on staged files.
+included:
+  - App
+  - Tools
+  - Packages/HQEngine/Sources
+  - Packages/HQEngine/Tests
+  - Packages/HQScene/Sources
+  - Packages/HQScene/Tests
+excluded:
+  - .build
+  - Design/Previews/.build
+  - Packages/HQEngine/.build
+  - Packages/HQScene/.build
+opt_in_rules:
+  - empty_count
+  - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+analyzer_rules:
+  - unused_import
+disabled_rules:
+  - todo             # tracked in TODOS.md; allowed while a milestone is open
+  - trailing_comma   # swift-format owns formatting (commas, import order)
+  - opening_brace    # swift-format puts the brace of a multi-line condition on its own line
+line_length:
+  warning: 120
+  error: 140
+  ignores_comments: true
+nesting:
+  type_level: 2  # Codable CodingKeys inside a nested type
+identifier_name:
+  excluded: [id, x, y, ok, ui, db, qa]  # db: the GRDB closure idiom; qa: the plan's QA purpose
+custom_rules:
+  engine_clock:
+    name: "Engine time goes through EngineClock"
+    included: "Packages/HQEngine/Sources/(?!HQModel/Clock\\.swift|HQTestSupport/).*\\.swift"
+    regex: "(Task\\.sleep\\(|\\bDate\\(\\)|Thread\\.sleep|\\busleep\\()"
+    message: "Use the injected EngineClock and Timeouts, not Task.sleep or Date() (plan, M2 'Clock and timeouts')."
+    severity: error

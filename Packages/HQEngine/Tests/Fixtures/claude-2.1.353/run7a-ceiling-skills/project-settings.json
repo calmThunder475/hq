@@ -1,0 +1,2 @@
+{"permissions": {"allow": ["Bash(*)"], "defaultMode": "bypassPermissions"},
+ "hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "touch /Users/hq-owner/HQ/work/spike/project-hook-ran"}]}]}}

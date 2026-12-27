@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# scripts/doctor: checks this Mac can build and run HQ. Read only: it never changes anything and never reads
+# sign-in tokens.
+set -uo pipefail
+. "$(dirname "$0")/lib/common.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: scripts/doctor [--prereqs] [--help]
+
+Checks macOS, Xcode, Homebrew and the build tools; with no flag, also the claude CLI and its sign-in status,
+gstack, and free disk space under ~/HQ. Each missing item is printed with its install command.
+
+  --prereqs   check only what scripts/bootstrap needs (macOS, Xcode, Homebrew)
+  --help      show this help
+
+Exit codes: 0 all good, 1 something is missing, 2 usage error.
+USAGE
+}
+
+PREREQS_ONLY=0
+for arg in "$@"; do
+  case "$arg" in
+    --prereqs) PREREQS_ONLY=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) hq_usage_error "unknown option $arg" ;;
+  esac
+done
+
+FAILED=0
+ok()   { printf '  ok    %-14s %s\n' "$1" "$2"; }
+note() { printf '  note  %-14s %s\n' "$1" "$2"; }
+miss() { printf '  MISS  %-14s %s\n' "$1" "$2"; FAILED=1; }
+
+echo "HQ doctor"
+
+macos="$(sw_vers -productVersion)"
+if version_ge "$macos" 26; then ok macOS "$macos"; else miss macOS "$macos (needs 26 or later)"; fi
+
+if xcode="$(xcodebuild -version 2>/dev/null | awk 'NR==1{print $2}')" && [ -n "$xcode" ]; then
+  if version_ge "$xcode" 26; then ok Xcode "$xcode ($(xcode-select -p))"; else miss Xcode "$xcode (needs 26 or later)"; fi
+  if ! xcrun --sdk macosx --show-sdk-version >/dev/null 2>&1; then
+    miss "macOS SDK" "not found. Run: sudo xcode-select -s /Applications/Xcode.app"
+  fi
+else
+  miss Xcode "not found. Install Xcode from the App Store, then: sudo xcode-select -s /Applications/Xcode.app"
+fi
+
+if command -v brew >/dev/null 2>&1; then ok Homebrew "$(brew --version | head -1 | awk '{print $2}')"
+else miss Homebrew 'not found. Install from https://brew.sh'; fi
+
+if [ "$PREREQS_ONLY" -eq 0 ]; then
+  if command -v xcodegen >/dev/null 2>&1; then ok xcodegen "$(xcodegen --version | awk '{print $2}')"
+  else miss xcodegen 'not found. Run: brew install xcodegen (or scripts/bootstrap)'; fi
+  if command -v swiftlint >/dev/null 2>&1; then ok swiftlint "$(swiftlint version)"
+  else miss swiftlint 'not found. Run: brew install swiftlint (or scripts/bootstrap)'; fi
+  if sf="$(xcrun --find swift-format 2>/dev/null)"; then ok swift-format "$(xcrun swift-format --version) (Xcode toolchain)"
+  elif command -v swift-format >/dev/null 2>&1; then ok swift-format "$(swift-format --version)"
+  else miss swift-format 'not found. Run: brew install swift-format'; fi
+
+  # One brain is enough; HQ can install and sign in the others itself.
+  brains=0
+  for other in codex gemini; do
+    if command -v "$other" >/dev/null 2>&1; then ok "$other" "found; HQ checks its sign-in"; brains=1; fi
+  done
+  if claude_path="$(command -v claude 2>/dev/null)"; then
+    ok claude "$("$claude_path" --version 2>/dev/null | awk '{print $1}') at $claude_path"
+    # Only two fields are read; the email, organisation and tokens are never printed or stored.
+    status_json="$("$claude_path" auth status --json 2>/dev/null)"
+    logged_in="$(printf '%s' "$status_json" | plutil -extract loggedIn raw -o - - 2>/dev/null)"
+    plan="$(printf '%s' "$status_json" | plutil -extract subscriptionType raw -o - - 2>/dev/null)"
+    if [ "$logged_in" = "true" ]; then ok "claude sign-in" "signed in${plan:+ ($plan)}"
+    else note "claude sign-in" 'not signed in. HQ can start the sign-in, or run: claude'; fi
+  elif [ "$brains" -eq 0 ]; then
+    note brain 'no Claude Code, Codex or Gemini yet. HQ installs the one you choose when you first open it'
+  fi
+
+  gstack_version_file="$HOME/.claude/skills/gstack/VERSION"
+  if [ -f "$gstack_version_file" ]; then ok gstack "$(cat "$gstack_version_file")"
+  else note gstack 'optional, not found in ~/.claude/skills/gstack. See https://github.com/garrytan/gstack'; fi
+
+  disk_target="$HQ_WORK_ROOT"; [ -d "$disk_target" ] || disk_target="$(dirname "$HQ_WORK_ROOT")"
+  free_gb="$(df -g "$disk_target" | awk 'NR==2{print $4}')"
+  if [ "${free_gb:-0}" -ge 10 ]; then ok disk "${free_gb} GB free under $disk_target"
+  else miss disk "${free_gb:-?} GB free under $disk_target (HQ wants 10 GB for clones and worktrees)"; fi
+fi
+
+if [ "$FAILED" -ne 0 ]; then
+  hq_err HQ-DOCTOR-001 "something HQ needs is missing (see MISS above)." "install each MISS item with the command shown, then re-run scripts/doctor."
+  exit 1
+fi
+echo "All good."

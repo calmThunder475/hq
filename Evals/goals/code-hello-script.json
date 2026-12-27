@@ -1,0 +1,12 @@
+{
+  "id": "code-hello-script",
+  "kind": "code",
+  "size": "S",
+  "smoke": true,
+  "title": "A hello script",
+  "prompt": "Write hello.sh, a POSIX shell script that prints \"Hello from HQ\" and exits 0. Make it executable and add a test script test_hello.sh that checks the output.",
+  "expect": [
+    "hello.sh",
+    "test_hello.sh"
+  ]
+}

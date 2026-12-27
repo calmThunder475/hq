@@ -1,0 +1,14 @@
+{
+  "size": "M",
+  "ui": false,
+  "tasks": [
+    { "id": "t1", "role": "product-manager", "title": "Write the design doc", "instructions": "Run office-hours on the goal and write the design doc.", "depends_on": [], "done_when": [{ "file": "docs/design.md" }], "size": "S", "phase": "think", "skill": "office-hours", "touches": ["docs/design.md"] },
+    { "id": "t2", "role": "tech-lead", "title": "Lock the plan", "instructions": "Review the design doc for architecture and tests.", "depends_on": ["t1"], "done_when": [{ "review": "plan-eng-review finished with no open questions" }], "size": "S", "phase": "plan", "skill": "plan-eng-review", "touches": ["docs/plan.md"] },
+    { "id": "t3", "role": "backend-developer", "title": "Add CSV export", "instructions": "Add an export command that writes the report as CSV.", "depends_on": ["t2"], "done_when": [{ "command": "swift test" }, { "file": "Sources/Export/CSVExporter.swift" }], "size": "M", "phase": "build", "touches": ["Sources/Export/**", "Tests/ExportTests/**"] },
+    { "id": "t4", "role": "technical-writer", "title": "Document the export", "instructions": "Add a README section on the export command.", "depends_on": ["t2"], "done_when": [{ "file": "README.md" }], "size": "S", "phase": "build", "touches": ["README.md"] },
+    { "id": "t5", "role": "tech-lead", "title": "Review the goal diff", "instructions": "Review the whole goal branch.", "depends_on": ["t3", "t4"], "done_when": [{ "review": "no open review comments" }], "size": "S", "phase": "review", "skill": "review", "touches": [] },
+    { "id": "t6", "role": "qa-engineer", "title": "Test the export", "instructions": "Run the full suite, lint and build; try the export on a sample.", "depends_on": ["t5"], "done_when": [{ "command": "swift test" }, { "command": "swift build" }], "size": "S", "phase": "test", "skill": "build-check", "touches": ["Tests/**"] },
+    { "id": "t7", "role": "ceo", "title": "Ship to the goal branch", "instructions": "Prepare the goal branch and the Report; never push.", "depends_on": ["t6"], "done_when": [{ "review": "Report written" }], "size": "S", "phase": "ship", "skill": "gstack-ship", "touches": [] },
+    { "id": "t8", "role": "ceo", "title": "Retro", "instructions": "Write lessons into staff notes.", "depends_on": ["t7"], "done_when": [{ "review": "lessons recorded" }], "size": "S", "phase": "reflect", "skill": "retro", "touches": [] }
+  ]
+}

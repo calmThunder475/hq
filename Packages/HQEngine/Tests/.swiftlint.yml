@@ -1,0 +1,6 @@
+# Tests may force-unwrap and force-try fixtures they own; a failure there is a test failure.
+disabled_rules:
+  - force_try
+  - force_unwrapping
+  - cyclomatic_complexity
+  - function_body_length

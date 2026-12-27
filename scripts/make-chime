@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Makes the shipped chime (App/HQ/Chime.wav): one soft bell, made for HQ from sine waves."""
+import math
+import struct
+import wave
+from pathlib import Path
+
+RATE, LONG = 44100, 1.9
+PARTS = [(1.0, 1.0, 1.0), (2.0, 0.42, 0.7), (2.76, 0.3, 0.45), (5.4, 0.12, 0.2)]  # pitch, strength, how long it rings
+
+
+def sample(i):
+    t = i / RATE
+    bell = sum(a * math.exp(-t / (0.55 * ring)) * math.sin(2 * math.pi * 587.33 * f * t) for f, a, ring in PARTS)
+    return bell * min(1, t / 0.004) * min(1, (LONG - t) / 0.1) * 0.32
+
+
+out = Path(__file__).resolve().parents[1] / "App/HQ/Chime.wav"
+with wave.open(str(out), "wb") as file:
+    file.setnchannels(1), file.setsampwidth(2), file.setframerate(RATE)
+    file.writeframes(b"".join(struct.pack("<h", int(sample(i) * 32767)) for i in range(int(RATE * LONG))))
+print(out)

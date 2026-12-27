@@ -1,0 +1,12 @@
+{
+  "id": "mixed-config-checker",
+  "kind": "mixed",
+  "size": "M",
+  "smoke": false,
+  "title": "A JSON config checker",
+  "prompt": "Write a small Python tool check_config.py that validates a JSON config file against these rules: `name` is a non-empty string, `port` is an integer from 1 to 65535, `tags` is a list of strings. Print each problem on its own line and exit 1 if there are any. Include tests and a README section on usage.",
+  "expect": [
+    "check_config.py",
+    "README.md"
+  ]
+}

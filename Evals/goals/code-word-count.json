@@ -1,0 +1,11 @@
+{
+  "id": "code-word-count",
+  "kind": "code",
+  "size": "S",
+  "smoke": false,
+  "title": "A word counter",
+  "prompt": "Write wc.py: read a text file given as the only argument and print the number of lines, words and characters, like `wc`. Include unit tests that pass with `python3 -m unittest`.",
+  "expect": [
+    "wc.py"
+  ]
+}

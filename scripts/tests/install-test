@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# scripts/tests/install-test: tries scripts/install with small stand-in apps in a temporary folder. Never touches
+# /Applications or ~/HQ, and builds nothing.
+set -uo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+base="$(mktemp -d /private/tmp/hq-install-test.XXXXXX)"
+export HQ_APPLICATIONS="$base/Applications" HQ_WORK_ROOT="$base/work"
+mkdir -p "$HQ_APPLICATIONS"
+failed=0
+check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got '$2', want '$3'"; failed=1; fi; }
+app() { # name: a signed stand-in that sleeps
+  local bundle="$base/$1/HQ.app/Contents"
+  mkdir -p "$bundle/MacOS" "$bundle/Resources"
+  cp "$base/stand-in" "$bundle/MacOS/HQ"
+  printf '%s' "$1" > "$bundle/Resources/name"
+  printf '<plist version="1.0"><dict><key>CFBundleExecutable</key><string>HQ</string><key>CFBundleIdentifier</key><string>local.hq.stand-in</string></dict></plist>' > "$bundle/Info.plist"
+  codesign --force -s - "$base/$1/HQ.app" 2>/dev/null
+}
+name() { cat "$HQ_APPLICATIONS/HQ.app/Contents/Resources/name" 2>/dev/null; }
+code() { "$@" 2>&1 | grep -o 'HQ-[A-Z]*-[0-9]*' | head -1; }
+install_app() { HQ_BUILT_APP="$base/$1/HQ.app" "$here/install"; }
+printf '#include <unistd.h>\nint main(void) { return (int)sleep(30); }\n' | cc -x c -o "$base/stand-in" -
+app one; app two; app three
+
+HQ_BUILT_APP="$base/one/HQ.app" "$here/install" --dry-run >/dev/null
+check "a dry run changes nothing" "$(ls "$HQ_APPLICATIONS")" ""
+install_app one >/dev/null; check "the first install" "$(name)" one
+check "nothing to go back to" "$(code "$here/install" --back)" HQ-INSTALL-007
+install_app two >/dev/null; check "an update" "$(name)" two
+check "the previous build is kept" "$(cat "$HQ_WORK_ROOT"/releases/*/HQ.app/Contents/Resources/name)" one
+
+"$HQ_APPLICATIONS/HQ.app/Contents/MacOS/HQ" & running=$!
+sleep 0.3
+check "a running HQ isn't replaced" "$(code install_app three)" HQ-INSTALL-002
+kill "$running"; wait "$running" 2>/dev/null
+
+printf 'x' >> "$base/three/HQ.app/Contents/Resources/name"
+check "a damaged build is refused" "$(code install_app three)" HQ-INSTALL-006
+check "HQ is still the update" "$(name)" two
+
+app three; chmod a-w "$HQ_WORK_ROOT/releases"
+check "no room for the old one" "$(code install_app three)" HQ-INSTALL-004
+chmod u+w "$HQ_WORK_ROOT/releases"; check "HQ is still there" "$(name)" two
+
+"$here/install" --back >/dev/null; check "back to the previous" "$(name)" one
+"$here/install" --back >/dev/null; check "and forward again" "$(name)" two
+check "bad options" "$(code "$here/install" --back --dry-run)" HQ-USAGE-001
+check "no copies left behind" "$(ls -A "$HQ_APPLICATIONS")" HQ.app
+echo "Left for a look: $base"
+exit "$failed"

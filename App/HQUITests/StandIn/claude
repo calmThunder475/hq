@@ -1,0 +1,9 @@
+#!/bin/sh
+# A stand-in `claude` for UI tests: a signed-in version HQ has never seen. It never talks to a model, so a
+# self-test on it takes a moment and fails.
+case "$*" in
+  *--version*) echo "9.9.9 (Claude Code)" ;;
+  auth*) echo '{"loggedIn":true}' ;;
+  *--input-format*) exit 1 ;;
+  *) sleep 3; exit 1 ;;
+esac
