@@ -8,7 +8,7 @@ usage() {
   cat <<'USAGE'
 Usage: scripts/install [--dry-run | --back] [--help]
 
-  Builds HQ (Release, ad hoc signed, hardened runtime), moves the current /Applications/HQ.app to
+  Makes HQ.xcodeproj anew from project.yml, builds HQ (Release, ad hoc signed, hardened runtime), moves the current /Applications/HQ.app to
   ~/HQ/releases/<date>/, and puts the new build in its place. An HQ that is running is never replaced.
 
   --dry-run   build and print what would change, change nothing
@@ -51,7 +51,12 @@ elif [ -n "${HQ_BUILT_APP:-}" ]; then
   new="$HQ_BUILT_APP"
 else
   cd "$HQ_REPO_ROOT" || exit 1
-  [ -d HQ.xcodeproj ] || hq_die HQ-INSTALL-001 "HQ.xcodeproj is missing." "run scripts/bootstrap first."
+  hq_make_project "$HQ_REPO_ROOT"
+  case $? in
+    0) ;;
+    2) hq_die HQ-INSTALL-001 "xcodegen is missing, so HQ.xcodeproj can't be brought up to date." "run scripts/bootstrap first." ;;
+    *) hq_die HQ-INSTALL-008 "HQ.xcodeproj couldn't be made from project.yml." "look at the message above; nothing was changed." ;;
+  esac
   derived="$HQ_REPO_ROOT/.build/install"
   xcodebuild -project HQ.xcodeproj -scheme HQ -configuration Release -sdk macosx \
     -destination 'platform=macOS,arch=arm64' -derivedDataPath "$derived" build >/dev/null \

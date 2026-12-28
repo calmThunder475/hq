@@ -40,7 +40,7 @@ A newer HQ has saved this data, and this older one doesn't know its format. Noth
 the newer version.
 
 ## hq-install-001
-`HQ.xcodeproj` is missing. Run `scripts/bootstrap`.
+`scripts/install` makes `HQ.xcodeproj` anew each time, and xcodegen for that is missing. Run `scripts/bootstrap`.
 
 ## hq-install-002
 The HQ in `/Applications` is running. Press **Pause everyone**, quit HQ, and re-run. An update never replaces HQ while it
@@ -60,6 +60,9 @@ The new build is damaged: its signature doesn't match its files. Nothing was cha
 
 ## hq-install-007
 `--back` found no earlier build in `~/HQ/releases/`. Nothing was changed.
+
+## hq-install-008
+`xcodegen generate` failed, usually a syntax error in `project.yml`; its message is above. Nothing was changed.
 
 ## hq-lint-001
 The pre-commit hook found SwiftLint or swift-format problems in staged files. `xcrun swift-format format -i <file>`

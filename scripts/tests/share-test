@@ -105,6 +105,23 @@ check "nothing was pushed" "$(git -C "$base/remote.git" rev-parse main)" "$one"
 check "its folder is clean" "$(git -C "$copy" status --porcelain)" ""
 two="$(git -C "$copy" rev-parse HEAD)"
 git -C "$repo" switch -q -c side; echo side > "$repo/docs/side.md"; keep; says "only main counts" "$(update)" "Nothing new"; git -C "$repo" switch -q main
+# A project is made from what is shared, in the copy too, and never becomes part of it.
+tools="$base/tools"; mkdir -p "$tools"
+cat > "$tools/xcodegen" <<'TOOL'
+#!/bin/sh
+[ -f App/Native.swift ] || { echo "Native.swift is missing" >&2; exit 1; }
+mkdir -p HQ.xcodeproj && ls App > HQ.xcodeproj/project.pbxproj
+TOOL
+chmod +x "$tools/xcodegen"; old_path="$PATH"; PATH="$tools:$PATH"
+printf 'HQ.xcodeproj/\n' >> "$repo/.gitignore"; touch "$repo/project.yml"; keep
+says "files that make no project aren't shared" "$(update)" "HQ-SHARE-004"
+check "and the copy is as it was before" "$(git -C "$copy" rev-parse HEAD)" "$two"
+touch "$repo/App/Native.swift"; keep; mkdir "$copy/HQ.xcodeproj"; echo Old.swift > "$copy/HQ.xcodeproj/project.pbxproj"
+printf 'HQ.xcodeproj/\n' >> "$copy/.git/info/exclude"
+says "with every file they are" "$(update)" "Ready to push (2 new)"
+says "the copy's old project is made anew" "$(cat "$copy/HQ.xcodeproj/project.pbxproj")" Native.swift
+check "and isn't in the commit" "$(git -C "$copy" ls-files HQ.xcodeproj)" ""
+PATH="$old_path"; git -C "$repo" rm -q project.yml; keep; update >/dev/null; two="$(git -C "$copy" rev-parse HEAD)"
 echo mine > "$copy/docs/mine.txt"; says "changes in the copy are kept" "$(update)" "HQ-SHARE-005"; rm "$copy/docs/mine.txt"
 printf '%s\n' "$key" > "$repo/docs/bad.md"; keep
 says "what isn't fit to share stops it" "$(update)" "docs/bad.md: a key-shaped string"

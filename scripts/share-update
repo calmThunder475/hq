@@ -10,7 +10,7 @@ Usage: scripts/share-update [folder] [--message "What is new"] [--author "Name <
 
   Takes what is committed on main here, without the files named in scripts/share-leave-out, and adds it to the shared copy as
   one commit. It is made and checked by scripts/share-check in a temporary folder first: the copy changes only if it is fit
-  to share.
+  to share and makes a project with xcodegen. HQ.xcodeproj in the copy is then made anew; it isn't part of the commit.
 
   folder      the shared copy (default: hq-share beside this repository)
   --message   the commit's message, as everybody will see it (default: HQ: update of <today>)
@@ -72,11 +72,23 @@ if git -C "$next" diff --cached --quiet; then
 else
   git -C "$next" -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m "$message" || failed "the commit failed."
 fi
+# HQ.xcodeproj isn't shared: whoever gets the copy makes it, so the shared files alone must be enough for that.
+project() { # folder
+  [ -f "$1/project.yml" ] || return 0
+  hq_make_project "$1"
+}
+project "$next"
+case $? in
+  0) ;;
+  2) failed "xcodegen is missing. Install it with scripts/bootstrap." ;;
+  *) failed "HQ.xcodeproj can't be made from the files that are shared." ;;
+esac
 "$HQ_REPO_ROOT/scripts/share-check" "$next" --author "$author" || {
   echo "The shared copy is as it was." >&2
   exit 1
 }
 git -C "$to" -c core.hooksPath=/dev/null pull -q --ff-only --no-tags "$next" main || failed "the copy couldn't take the new commit."
+project "$to" || echo "The commit is there, but HQ.xcodeproj in $to is old: run xcodegen generate there." >&2
 
 echo "$to: $(git -C "$to" log -1 --format='%h by %an: %s')"
 if git -C "$to" rev-parse -q --verify origin/main >/dev/null; then

@@ -4050,6 +4050,7 @@ Every rated pass is 8/10 or higher. The 3 open items belong to gate 1 and /desig
 | 480 | Owner change 22 | A walk starts 4 m further in, past the rug, looking at the first desks, the hub and the stair | Owner's answer | — | six starts were drawn; this one shows most of the office and no rug | nearer the reception |
 | 481 | Sharing | `scripts/share-update` adds main to the shared copy as one commit by the copy's own author. It is made and checked in a temporary clone, and the copy moves forward only when it is fit to share | Owner's answer | — | the copy is public now, so its history must never be rewritten | a new copy each time |
 | 482 | Sharing | The before and after pictures of change 22 stay out of the shared copy, like those of earlier rounds | Consistency | P5 | decision 456 | share them |
+| 483 | Install | `scripts/install` makes HQ.xcodeproj anew before every build. `scripts/share-update` makes one from the shared files before it accepts the commit, and then in the copy | Owner's answer | — | the project isn't in git, so after a merge it lacked `Native.swift` and the build failed with HQ-INSTALL-003 | only check that it exists |
 
 ### Eng review of the gate 1 changes: record (2026-12-19)
 

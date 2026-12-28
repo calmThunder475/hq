@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/tests/install-test: tries scripts/install with small stand-in apps in a temporary folder. Never touches
-# /Applications or ~/HQ, and builds nothing.
+# /Applications or ~/HQ, and builds nothing: xcodegen and xcodebuild are stand-ins too.
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 base="$(mktemp -d /private/tmp/hq-install-test.XXXXXX)"
@@ -46,5 +46,25 @@ chmod u+w "$HQ_WORK_ROOT/releases"; check "HQ is still there" "$(name)" two
 "$here/install" --back >/dev/null; check "and forward again" "$(name)" two
 check "bad options" "$(code "$here/install" --back --dry-run)" HQ-USAGE-001
 check "no copies left behind" "$(ls -A "$HQ_APPLICATIONS")" HQ.app
+# A small HQ whose project is older than its files: only a new project has Native.swift, and the build needs it.
+repo="$base/repo" tools="$base/tools"; mkdir -p "$repo/scripts/lib" "$repo/HQ.xcodeproj" "$tools"
+cp "$here/install" "$repo/scripts/"; cp "$here/lib/common.sh" "$repo/scripts/lib/"; app fresh
+touch "$repo/project.yml" "$repo/Native.swift"; echo Old.swift > "$repo/HQ.xcodeproj/project.pbxproj"
+cat > "$tools/xcodegen" <<'TOOL'
+#!/bin/sh
+[ ! -f broken ] || { echo "project.yml is wrong" >&2; exit 1; }
+mkdir -p HQ.xcodeproj && ls *.swift > HQ.xcodeproj/project.pbxproj
+TOOL
+cat > "$tools/xcodebuild" <<TOOL
+#!/bin/sh
+grep -q Native.swift HQ.xcodeproj/project.pbxproj || exit 65
+mkdir -p .build/install/Build/Products/Release && cp -R "$base/fresh/HQ.app" .build/install/Build/Products/Release/
+TOOL
+chmod +x "$tools/xcodegen" "$tools/xcodebuild"
+build() { PATH="$tools:$PATH" "$repo/scripts/install" "$@"; }
+build >/dev/null 2>&1; check "a stale project is made anew before the build" "$(name)" fresh
+rm -r "$repo/HQ.xcodeproj"; build --dry-run >/dev/null 2>&1; check "a missing one too" "$?" 0
+touch "$repo/broken"; check "a project that can't be made" "$(code build)" HQ-INSTALL-008
+check "changes nothing" "$(name)" fresh
 echo "Left for a look: $base"
 exit "$failed"

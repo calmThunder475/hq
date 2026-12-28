@@ -50,7 +50,7 @@ open HQ.xcodeproj        # then press ⌘R
 ```
 
 `HQ.xcodeproj` is generated from `project.yml` and is not committed; re-run `scripts/bootstrap` (or
-`xcodegen generate`) after pulling.
+`xcodegen generate`) after pulling. `scripts/install` does it by itself.
 
 ## Build and test from the terminal
 

@@ -22,6 +22,14 @@ hq_usage_error() { # message, usage text
   exit 2
 }
 
+# hq_make_project FOLDER: writes HQ.xcodeproj there anew from project.yml. It isn't in git, so after a pull or a merge the old
+# one lacks new files. 1: it failed (xcodegen's words are on stderr), 2: there is no xcodegen.
+hq_make_project() {
+  local tool; tool="$(command -v xcodegen || ls /opt/homebrew/bin/xcodegen /usr/local/bin/xcodegen 2>/dev/null | head -1)"
+  [ -n "$tool" ] || return 2
+  (cd "$1" && "$tool" generate --quiet) >&2 || return 1
+}
+
 hq_has_tty() { [ -t 0 ] && [ -t 1 ]; }
 
 # version_ge A B: true when version A >= B (dotted numbers).
