@@ -50,7 +50,7 @@ struct TrialListTests {
         let asked = OwnerItem(id: "a", kind: .question, goal: "g", role: "ceo", title: "Which one?")
         #expect(OfficeSnapshot().statusLine == "Office is quiet")
         #expect(OfficeSnapshot(goals: 1).statusLine == "1 goal under way")
-        #expect(OfficeSnapshot(working: 2, goals: 1, items: [asked]).statusLine == "2 working · 1 waiting")
+        #expect(OfficeSnapshot(working: 2, goals: 1, items: [asked]).statusLine == "2 working, 1 waiting")
         let rig = try OfficeRig()
         let now = Date(timeIntervalSince1970: 0)
         try rig.office.store.write { db in

@@ -8,7 +8,7 @@ struct FloorPlanTests {
     private var floors: [FloorPlan.Zone] { FloorPlan.zones }
 
     @Test func theLaneReachesEverything() {
-        for zone in floors { #expect(toLane(FloorPlan.outline(zone)) <= 1.75, "\(zone.id)") }
+        for zone in floors { #expect(toLane(FloorPlan.outline(zone)) <= FloorPlan.gap / 2 + 0.05, "\(zone.id)") }
         for place in [FloorPlan.Place.lift, .charging, .unpacking, .outbox] {
             #expect(toLane(place.outline) <= 1.75, "\(place)")
         }
@@ -137,20 +137,80 @@ struct FloorPlanTests {
         let area = (FloorPlan.east - FloorPlan.west) * FloorPlan.long
         #expect(area >= 1.5 * 30.2 * 40.8)
         #expect((area - 1.5 * 3.0.squareRoot() * FloorPlan.radius * FloorPlan.radius) / Double(Roster.all.count) >= 10)
-        #expect(FloorPlan.long.truncatingRemainder(dividingBy: FloorPlan.bay) < 1e-9 && FloorPlan.bay == 6.8)
+        #expect(FloorPlan.long.remainder(dividingBy: FloorPlan.bay).magnitude < 1e-9 && FloorPlan.bay == 6.8)
     }
 
-    @Test func mainWalkwaysAreThreeMetresWideAndFree() {
-        #expect(FloorPlan.walk >= 3)
-        let solid = Ways.hall(.opening())
-        for walk in FloorPlan.walks {
-            for (begin, finish) in zip(walk, walk.dropFirst()) {
+    // MARK: Owner change 22, a more spacious office
+
+    /// Before it the hall was 39.7 by 54.4 metres, and 53.7 wide with the wing; its roof rose from 8.8 to 12.6.
+    @Test func theHallIsAThirdLargerAndThreeStoreysHigh() {
+        #expect((FloorPlan.east - FloorPlan.west) * FloorPlan.long >= 1.3 * 39.7 * 54.4)
+        #expect((Wing.east - FloorPlan.west) * FloorPlan.long >= 1.3 * 53.7 * 54.4)
+        #expect(FloorPlan.valley >= 3 * 4.3 && FloorPlan.top > FloorPlan.peak)
+        #expect(Deck.level(2).height > FloorPlan.top && Deck.roof.height < FloorPlan.top)
+    }
+
+    /// Main aisles 4 m, side aisles 2.5 m, nothing on either; a hall that has grown carries them on as wide.
+    @Test(arguments: [0, 40]) func aislesAreWideAndFree(hires: Int) {
+        #expect(FloorPlan.walk >= 4 && FloorPlan.path >= 2.5 && FloorPlan.pass >= 3)
+        var building = Building.opening()
+        for index in 0..<hires {
+            building.hire(Worker(role: "frontend_developer", id: "t\(index)", temporary: true))
+        }
+        #expect(hires == 0 || building.rows > 0)
+        let solid = Ways.hall(building)
+        for (lines, wide) in [
+            (FloorPlan.walks(rows: building.rows), FloorPlan.walk),
+            (Array(FloorPlan.paths(rows: building.rows).dropFirst(2)), FloorPlan.path),
+        ] {
+            for (begin, finish) in lines.flatMap({ zip($0, $0.dropFirst()) }) {
                 for part in 0...60 {
                     let spot = begin.toward(finish, Double(part) / 60)
-                    #expect(!solid.contains { $0.covers(spot, margin: FloorPlan.walk / 2 - 0.1) }, "\(spot)")
+                    #expect(!solid.contains { $0.covers(spot, margin: wide / 2 - 0.1) }, "\(spot)")
                 }
             }
         }
+    }
+
+    @Test(arguments: 0...4) func nothingCrowdsTheHub(rows: Int) {
+        let hub = FloorPlan.outline(FloorPlan.zone("hub"))
+        for place in FloorPlan.Place.allCases where !place.upstairs { #expect(Shape.gap(hub, place.outline) >= 4) }
+        for cell in (1...4).prefix(rows).flatMap(FloorPlan.cells(row:)) {
+            #expect(Shape.gap(hub, FloorPlan.corners(of: cell)) >= 4)
+        }
+    }
+
+    @Test func theReceptionIsByTheDoorWithPeopleAndAdmin() {
+        let desk = FloorPlan.Place.reception
+        let nearest = floors.min {
+            Shape.gap(FloorPlan.outline($0), desk.outline) < Shape.gap(FloorPlan.outline($1), desk.outline)
+        }
+        #expect(nearest?.id == "people" && Building.opening().ways.isFree(FloorPlan.doorGreeter.point, .hall))
+        #expect(FloorPlan.doorGreeter.point.distance(to: desk.center) < 5)
+        // Whoever starts a walk stands free, a few steps from the door, with the office before them.
+        let start = FloorPlan.welcome, ahead = start.offset(0, 1).point - start.point
+        #expect(Building.opening().ways.isFree(start.point, .hall))
+        #expect(start.point.distance(to: FloorPlan.Place.door.center) < 8 && ahead.x > 0.3 && ahead.y > 0.3)
+    }
+
+    /// Two thirds of the outer lanes lie right beside an aisle; none lies on one, except where it crosses.
+    @Test(arguments: 0...4) func lanesRunAlongTheAisles(rows: Int) {
+        let aisles =
+            FloorPlan.walks(rows: rows).map { ($0, FloorPlan.walk) }
+            + FloorPlan.paths(rows: rows).map { ($0, FloorPlan.path) }
+        let marks = FloorPlan.crossings(rows: rows).map(\.point), lanes = FloorPlan.lanes(rows: rows)
+        var beside = 0, all = 0
+        for spot in lanes.flatMap(Ways.stepped) {
+            let clear = aisles.map { line, wide in
+                zip(line, line.dropFirst()).map { Shape.distance(spot, $0, $1) }.min()! - wide / 2
+            }.min()!
+            all += 1
+            if clear < 1.2 { beside += 1 }
+            if clear < FloorPlan.lane / 2 - 0.001 {
+                #expect(marks.contains { $0.distance(to: spot) < FloorPlan.walk / 2 + 1.6 }, "\(spot)")
+            }
+        }
+        #expect(Double(beside) > 0.4 * Double(all), "\(beside) of \(all)")
     }
 
     @Test(arguments: [0, 60]) func thereIsRoomBehindEveryChairAndDock(hires: Int) {

@@ -19,13 +19,13 @@ extension Camera {
                 stand(at: Spot((target + way * 3).ground, deck: deck(under: target)), world)
                 heading = turn
             } else {
-                stand(at: Spot(Point(-2.4, 0.9 + front)), world)
-                heading = -4 * .pi / 180
+                stand(at: FloorPlan.welcome, world)
+                heading = FloorPlan.welcome.facing * .pi / 180
             }
-            nod = 0.05
+            nod = 0.03
             ease()
         case (.overview, _):
-            let place = watching == nil ? Vec(0.5, 6.2, Float(-5 - front)) : target + Vec(0, 1.6, 0)
+            let place = watching == nil ? Vec(0.5, 7.4, Float(-5 - front)) : target + Vec(0, 1.6, 0)
             eye = world?.airs?.at(place)?.nearest(place, within: 14) ?? place
             looked = 10
             (heading, nod) = watching == nil ? (0, -0.3) : (turn, -0.2)
@@ -168,7 +168,9 @@ extension Camera {
             let scale = distance * 0.0011
             let right = Vec(Float(cos(turn)), 0, Float(-sin(turn))), back = Vec(Float(sin(turn)), 0, Float(cos(turn)))
             target -= right * Float(across * scale) + back * Float(along * scale)
-            target = simd_clamp(target, Vec(-21, 0, -61), Vec(Float(Wing.east) + 1, 30, Float(-front) + 2))
+            target = simd_clamp(
+                target, Vec(Float(FloorPlan.west) - 2, 0, Float(-FloorPlan.long)),
+                Vec(Float(Wing.east) + 1, 40, Float(-front) + 2))
         case .fly: shift(Vec(Float(-across * 0.012), Float(along * 0.012), 0), in: world)
         case .walk: drag(across, along, gently: world?.isGentle == true, inverted: world?.isInverted == true)
         }
@@ -178,7 +180,7 @@ extension Camera {
         switch view {
         case .overview:
             interrupt()
-            distance = max(5, min(125 - front, distance / max(0.2, factor)))
+            distance = max(5, min(150 - front, distance / max(0.2, factor)))
         case .fly: shift(Vec(0, 0, Float(max(-3, min(3, (factor - 1) * 9)))), in: world)
         case .walk: break
         }

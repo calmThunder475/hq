@@ -35,9 +35,9 @@ struct OpenInButtons: View {
 
     var body: some View {
         ForEach(editors) { editor in
-            Button("Open in \(editor.title)") { editor.open(folder) }.accessibilityIdentifier("open-\(editor)")
+            Button(editor.title) { editor.open(folder) }.accessibilityIdentifier("open-\(editor)")
         }
-        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+        Button("Finder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
             .accessibilityIdentifier("show-in-finder")
     }
 }

@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""scripts/native-check: does HQ draw its own boxes where macOS has them? Fails on a stroked rounded rectangle or a drop shadow
+in App/HQ (owner change 21). A line that really needs one says why: // native-check: <reason>"""
+import os, re, sys
+
+DRAWN = [
+    (re.compile(r"RoundedRectangle\([^)]*\)\s*\.(?:stroke|strokeBorder)\("), "a hand-drawn outline"),
+    (re.compile(r"\.shadow\("), "a hand-drawn shadow"),
+    (re.compile(r"\.border\("), "a hand-drawn border"),
+]
+NOTED = re.compile(r"//\s*native-check:\s*\S+")
+
+
+def problems(text):
+    lines = text.split("\n")
+    for drawn, what in DRAWN:
+        for match in drawn.finditer(text):
+            line = text.count("\n", 0, match.start())
+            if not any(NOTED.search(near) for near in lines[max(0, line - 1):line + 1]):
+                yield line + 1, what
+
+
+def main():
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print("Usage: scripts/native-check [folder]\n\n" + __doc__ + "\n\nExit codes: 0 fine, 1 something was found.")
+        return 0
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "App", "HQ")
+    found = 0
+    for place, _, names in sorted(os.walk(folder)):
+        for name in sorted(names):
+            if name.endswith(".swift"):
+                path = os.path.join(place, name)
+                with open(path, encoding="utf-8") as file:
+                    for line, what in sorted(problems(file.read())):
+                        print(os.path.relpath(path, folder) + ":" + str(line) + ": " + what)
+                        found += 1
+    if found:
+        print("HQ-LINT-003: HQ draws its own box here.\n"
+              "Fix: use GroupBox, a grouped Form, glassEffect or a system sheet, or add // native-check: and the reason.\n"
+              "Docs: docs/errors.md#hq-lint-003", file=sys.stderr)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -9,8 +9,7 @@ struct DecidedList: View {
 
     var body: some View {
         if decisions.isEmpty {
-            ContentUnavailableView("The CEO hasn't decided anything yet.", systemImage: "checklist")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            EmptyPage("The CEO hasn't decided anything yet.", "checklist")
         } else {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -41,9 +40,9 @@ struct DecisionRow: View {
             }
             Text(decision.question).font(Theme.body).lineLimit(4).textSelection(.enabled)
             if !decision.why.isEmpty { muted("Why: \(decision.why)") }
-            muted("Allowed by: \(decision.rule)")
             HStack {
-                muted(decision.about)
+                muted(decision.about).help("Allowed by: \(decision.rule)")
+                    .accessibilityHint("Allowed by: \(decision.rule)")
                 Spacer()
                 if decision.wasOverturned { muted("You overturned this") }
                 if decision.canOverturn {

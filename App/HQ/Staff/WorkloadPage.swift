@@ -57,7 +57,7 @@ struct WorkloadPage: View {
                 Text("The last 24 hours").font(Theme.section)
                 Text("Tasks at once, the most in each half hour").font(Theme.label).foregroundStyle(Theme.textMuted)
                 HStack(spacing: 12) {
-                    key("Working, above the line", Theme.fern)
+                    key("Working, above the line", Theme.accent)
                     key("Waiting for a free person or slot, below the line", Theme.textMuted)
                 }
             }
@@ -134,7 +134,7 @@ struct DepartmentLoad: View {
             .frame(width: 210, alignment: .leading)
             Chart {
                 ForEach(slices) { slice in
-                    bar(slice, 0, slice.working, Theme.fern)
+                    bar(slice, 0, slice.working, Theme.accent)
                     bar(slice, 0, -slice.ready, Theme.textMuted)
                 }
                 RuleMark(y: .value("Line", 0)).lineStyle(StrokeStyle(lineWidth: 1)).foregroundStyle(Theme.separator)
@@ -202,27 +202,23 @@ struct ProjectPicker: View {
         }
     }
 
+    /// Rows of a form.
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Picker("Project", selection: choice) {
-                    if projects.isEmpty { Text("General").tag(Project.general) }
-                    ForEach(projects) { Text($0.title).tag($0.name) }
-                    Divider()
-                    Text("New project…").tag(Self.new)
-                }
-                .fixedSize()
-                .accessibilityIdentifier("goal-project")
-                Spacer()
-                Text("Priority").fixedSize().font(Theme.body)
-                PriorityPicker(priority: $project.priority)
-                    .help("A project's priority decides its share of the working slots.")
-                    .accessibilityLabel("Priority of the project")
-            }
-            if isNew {
-                TextField("Project name", text: Binding(get: { project.name }, set: { rename($0) }))
-                    .textFieldStyle(.roundedBorder).accessibilityIdentifier("project-name")
-            }
+        Picker("Project", selection: choice) {
+            if projects.isEmpty { Text("General").tag(Project.general) }
+            ForEach(projects) { Text($0.title).tag($0.name) }
+            Divider()
+            Text("New project…").tag(Self.new)
+        }
+        .accessibilityIdentifier("goal-project")
+        if isNew {
+            TextField("Project name", text: Binding(get: { project.name }, set: { rename($0) }))
+                .accessibilityIdentifier("project-name")
+        }
+        LabeledContent("Priority") {
+            PriorityPicker(priority: $project.priority)
+                .help("A project's priority decides its share of the working slots.")
+                .accessibilityLabel("Priority of the project")
         }
     }
 

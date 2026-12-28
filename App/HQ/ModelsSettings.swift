@@ -12,7 +12,7 @@ struct ModelsSettings: View {
     var body: some View {
         Form {
             if let problem = model.modelsProblem {
-                Text(problem).font(Theme.body).foregroundStyle(Theme.brick).textSelection(.enabled)
+                Text(problem).font(Theme.body).foregroundStyle(Theme.trouble).textSelection(.enabled)
                     .accessibilityIdentifier("models-problem")
             }
             BrainsSection(model: model)
@@ -46,43 +46,43 @@ struct ModelsSettings: View {
         } header: {
             Text("Sizes of Claude Code's models")
         } footer: {
-            note("HQ picks a size for every run: Small for chores, Medium for everyday work, Large for the hard parts.")
+            note("HQ picks a size for every run, by how hard the work is.")
         }
     }
 
     private var floors: some View {
         Section {
-            ForEach(ModelsSettings.floorKinds, id: \.self) { kind in
-                Picker(ModelsSettings.name(kind), selection: floor(kind)) {
-                    Text("No floor").tag(ModelTier?.none)
-                    ForEach(ModelTier.allCases, id: \.self) { Text("At least \($0.name)").tag(ModelTier?.some($0)) }
+            DisclosureGroup("Floors") {
+                ForEach(ModelsSettings.floorKinds, id: \.self) { kind in
+                    Picker(ModelsSettings.name(kind), selection: floor(kind)) {
+                        Text("No floor").tag(ModelTier?.none)
+                        ForEach(ModelTier.allCases, id: \.self) {
+                            Text("At least \($0.name)").tag(ModelTier?.some($0))
+                        }
+                    }
                 }
             }
-        } header: {
-            Text("Floors")
         } footer: {
-            note("HQ never goes below a floor, even near your usage limit or against a pin.")
+            note("HQ never goes below a floor.")
         }
     }
 
     private var list: some View {
         Section {
-            ForEach(page.catalog.choices) { entry in
-                LabeledContent {
-                    Text(page.catalog.tier(of: entry.value)?.name ?? "Not sorted").font(Theme.label)
-                        .foregroundStyle(Theme.textMuted)
-                } label: {
-                    Text(entry.name).font(Theme.body)
-                    if let words = entry.description {
-                        Text(words).font(Theme.label).foregroundStyle(Theme.textMuted)
+            DisclosureGroup("What Claude Code offers\(page.catalog.cliVersion.map { " (\($0))" } ?? "")") {
+                ForEach(page.catalog.choices) { entry in
+                    LabeledContent {
+                        Text(page.catalog.tier(of: entry.value)?.name ?? "Not sorted").font(Theme.label)
+                            .foregroundStyle(Theme.textMuted)
+                    } label: {
+                        Text(entry.name).font(Theme.body)
+                        if let words = entry.description {
+                            Text(words).font(Theme.label).foregroundStyle(Theme.textMuted)
+                        }
                     }
                 }
+                Button("Read the list again") { model.readModels() }.help("Reading it uses no quota.")
             }
-            Button("Read the list again") { model.readModels() }
-        } header: {
-            Text("What Claude Code offers\(page.catalog.cliVersion.map { " (\($0))" } ?? "")")
-        } footer: {
-            note("Read from Claude Code when HQ starts. Reading it uses no quota.")
         }
     }
 
@@ -162,7 +162,7 @@ struct PinsSection: View {
         } header: {
             Text("Pins")
         } footer: {
-            Text("A pin wins over HQ's choice, but not over a floor. Pin one task from its row on the Task board.")
+            Text("A pin wins over HQ's choice, but not over a floor.")
                 .font(Theme.label).foregroundStyle(Theme.textMuted)
         }
     }
@@ -213,13 +213,10 @@ struct NoticeRow: View {
     let dismiss: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "info.circle.fill").foregroundStyle(Theme.info).accessibilityLabel("Notice")
-            Text(notice.text).font(Theme.body).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Button("Got it") { dismiss() }.controlSize(.small).accessibilityIdentifier("dismiss-notice")
+        InlineMessage(symbol: "info.circle.fill", tint: Theme.info, meaning: "Notice") {
+            Text(notice.text).fixedSize(horizontal: false, vertical: true)
+        } buttons: {
+            Button("Got it") { dismiss() }.accessibilityIdentifier("dismiss-notice")
         }
-        .padding(.vertical, 8)
-        .accessibilityElement(children: .contain)
     }
 }

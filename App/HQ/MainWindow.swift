@@ -110,6 +110,7 @@ struct OfficeCommands: View {
             Button("Save this view…") { model.nameView() }.keyboardShortcut("d")
             Button(hall.showsMap ? "Hide map (M)" : "Show map (M)") { hall.showsMap.toggle() }
             Button(hall.showsBadges ? "Hide badges (B)" : "Show badges (B)") { hall.toggleBadges() }
+            Toggle("Show place names", isOn: Bindable(model).preferences.showsPlaceNames)
             Button("Zoom in") { hall.zoom(1.25) }.keyboardShortcut("+")
             Button("Zoom out") { hall.zoom(0.8) }.keyboardShortcut("-")
             Button("Back to the overview") { hall.goHome() }.keyboardShortcut("0")
@@ -183,16 +184,17 @@ struct MessageStrip: View {
         if !isEmpty {
             VStack(spacing: 8) {
                 if let problem = model.launchProblem {
-                    Text(problem).font(Theme.body).foregroundStyle(Theme.brick)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    InlineMessage(symbol: "exclamationmark.triangle.fill", tint: Theme.brick, meaning: "Problem") {
+                        Text(problem).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    } buttons: {
+                    }
                 }
                 ForEach(model.banners) { BannerRow(banner: $0, model: model) }
                 if let result = model.selfTest { SelfTestResultRow(result: result) { model.selfTest = nil } }
                 if let notice = model.notice {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(notice).font(Theme.label).foregroundStyle(Theme.textMuted)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityIdentifier("notice")
+                    InlineMessage(symbol: "info.circle.fill", tint: Theme.info) {
+                        Text(notice).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("notice")
+                    } buttons: {
                         Button("Close", systemImage: "xmark") { model.notice = nil }
                             .labelStyle(.iconOnly).buttonStyle(.borderless).controlSize(.small)
                             .help("Close this message")

@@ -2,149 +2,132 @@ import HQBuilding
 import HQScene
 import SwiftUI
 
-/// The badges beside each floor and the marks over people's heads, in the app's own style. They never glow.
+/// The names over the picture (owner change 22): one badge for each department, the names of places when they're asked for,
+/// and tags over the heads of the few who need one. Small glass capsules that keep their size on screen.
 struct OfficeOverlay: View {
     let model: AppModel
-    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         GeometryReader { frame in
             // Every new picture moves them along with it.
             if model.hall.picture >= 0, let stage = model.hall.stage {
-                let overlay = stage.overlay(frame.size, badgesShown: model.hall.showsBadges)
-                ForEach(overlay.badges) { item in
-                    Group {
-                        if let badge = item.badge {
-                            ZoneBadgeView(
-                                badge: badge, name: item.name, building: stage.crowd.building, contrast: contrast)
-                        } else {
-                            ZoneNameView(name: item.name, contrast: contrast)
+                let overlay = stage.overlay(frame.size, model.hall.labels)
+                Group {
+                    // One container draws all the glass in one go. No spacing: labels that come close don't flow together.
+                    GlassEffectContainer(spacing: 0) {
+                        ZStack {
+                            ForEach(overlay.badges) { item in
+                                ZoneLabel(item: item, building: stage.crowd.building)
+                                    .glassEffect(.regular, in: .capsule).opacity(item.strength)
+                                    .position(x: item.frame.midX, y: item.frame.midY)
+                            }
+                            ForEach(overlay.tags.filter(\.isAside)) { item in
+                                Path { path in
+                                    path.move(to: CGPoint(x: item.frame.midX, y: item.frame.midY))
+                                    path.addLine(to: item.head)
+                                }
+                                .stroke(.secondary, lineWidth: 1)
+                            }
+                            ForEach(overlay.tags) { item in
+                                PersonTag(tag: item).glassEffect(.regular, in: .capsule).opacity(item.strength)
+                                    .position(x: item.frame.midX, y: item.frame.midY)
+                            }
                         }
                     }
-                    .position(x: item.frame.midX, y: item.frame.midY)
-                }
-                ForEach(overlay.marks.filter(\.isAside)) { item in
-                    Path { path in
-                        path.move(to: CGPoint(x: item.frame.midX, y: item.frame.midY))
-                        path.addLine(to: item.head)
+                    // Glass shifts the colours of what is on it, and orange has to stay orange: the signs lie over it all.
+                    ForEach(overlay.badges.filter { ($0.badge?.waiting ?? 0) > 0 }) { item in
+                        ZoneLabel(item: item, building: stage.crowd.building, isSign: true)
+                            .position(x: item.frame.midX, y: item.frame.midY)
                     }
-                    .stroke(.black.opacity(0.45), lineWidth: 1)
                 }
-                ForEach(overlay.marks) { item in
-                    MarkView(mark: item.sign.mark, size: item.frame.width, contrast: contrast)
-                        .position(x: item.frame.midX, y: item.frame.midY)
+                .allowsHitTesting(false)
+                ForEach(overlay.tags.filter { $0.needsYou || $0.mark == .stuck }) { item in
+                    sign(item).position(x: item.frame.midX, y: item.frame.midY)
                 }
             }
         }
     }
-}
 
-struct Hexagon: SwiftUI.Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            for corner in 0..<6 {
-                let angle = Double(corner) * .pi / 3 - .pi / 2
-                let point = CGPoint(
-                    x: rect.midX + cos(angle) * rect.width / 2, y: rect.midY + sin(angle) * rect.height / 2)
-                if corner == 0 { path.move(to: point) } else { path.addLine(to: point) }
+    /// The tag of someone who waits is a button: it opens what they brought.
+    @ViewBuilder private func sign(_ tag: Stage.Overlay.Tag) -> some View {
+        if tag.needsYou {
+            Button {
+                model.openWaiting(of: tag.id)
+            } label: {
+                PersonTag(tag: tag, isSign: true).contentShape(.capsule)
             }
-            path.closeSubpath()
+            .buttonStyle(.plain)
+            .help(tag.more > 0 ? "Open the Inbox" : "Open what they need from you")
+        } else {
+            PersonTag(tag: tag, isSign: true).allowsHitTesting(false)
         }
     }
 }
 
-/// A zone where nobody has a desk carries only its name.
-struct ZoneNameView: View {
-    let name: [String]
-    var contrast = ColorSchemeContrast.standard
-
-    var body: some View {
-        Text(name.joined(separator: ", "))
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(ZoneBadgeView.ink)
-            .padding(.horizontal, 7)
-            .frame(height: 20)
-            .background(.white, in: .rect(cornerRadius: 4))
-            .overlay(
-                RoundedRectangle(cornerRadius: 4)
-                    .stroke(contrast == .increased ? .black : .black.opacity(0.14), lineWidth: 1)
-            )
-            .fixedSize()
-    }
-}
-
-/// One plate for a zone: its icon and name, how many are busy there, and an amber part when some of them wait for the owner.
-struct ZoneBadgeView: View {
-    let badge: ZoneBadge
-    var name: [String] = []
+/// A department's symbol and name, how many work and how many wait for the owner. Zero isn't said. A place has only its name.
+struct ZoneLabel: View {
+    let item: Stage.Overlay.Badge
     let building: Building
-    var contrast = ColorSchemeContrast.standard
-
-    private var edge: Color { contrast == .increased ? .black : .black.opacity(0.14) }
+    /// Only its sign, in its place; otherwise all but the sign.
+    var isSign = false
 
     var body: some View {
-        HStack(spacing: -5) {
-            Image(systemName: OfficeWords.symbol(of: badge.id, in: building))
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(accent)
-                .frame(width: 34, height: 36)
-                .background(.white, in: Hexagon())
-                .overlay(Hexagon().stroke(edge, lineWidth: 1))
-                .zIndex(1)
-            HStack(spacing: 0) {
-                if !name.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) { ForEach(name, id: \.self) { Text($0) } }
-                        .foregroundStyle(Self.ink).padding(.leading, 9)
+        HStack(spacing: 0) {
+            if let badge = item.badge {
+                Image(systemName: OfficeWords.symbol(of: badge.id, in: building)).frame(width: 18)
+                    .padding(.trailing, 5).opacity(isSign ? 0 : 1)
+            }
+            Text(item.name).opacity(isSign ? 0 : 1)
+            if let badge = item.badge {
+                if badge.working > 0 {
+                    Text("\(badge.working) working").fontWeight(.regular).padding(.leading, 8).opacity(isSign ? 0 : 1)
                 }
-                Text("\(badge.busy)").foregroundStyle(name.isEmpty ? Self.ink : accent)
-                    .padding(.leading, 9).padding(.trailing, 7)
                 if badge.waiting > 0 {
-                    Text("! \(badge.waiting)").foregroundStyle(Self.ink)
-                        .padding(.horizontal, 6)
-                        .frame(maxHeight: .infinity)
-                        .background(Self.waiting)
+                    NeedsYouSymbol().frame(width: 15).padding(.leading, 8).padding(.trailing, 4).opacity(isSign ? 1 : 0)
+                    Text("\(badge.waiting) waiting").opacity(isSign ? 0 : 1)
                 }
             }
-            .font(.system(size: 11, weight: .semibold).monospacedDigit())
-            .frame(height: name.count > 1 ? 30 : 20)
-            .background(.white)
-            .clipShape(.rect(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(edge, lineWidth: 1))
         }
-        .fixedSize()
+        .font(.subheadline.weight(.semibold).monospacedDigit())
+        .lineLimit(1)
+        .frame(width: item.frame.width, height: item.frame.height)
     }
-
-    private var accent: Color { building.department(of: badge.id).map { Color(cgColor: $0.accent) } ?? Self.ink }
-
-    static let ink = Color(red: 0.118, green: 0.102, blue: 0.114)
-    /// DESIGN.md's sign-waiting, #FFAE2E.
-    static let waiting = Color(red: 1, green: 0.682, blue: 0.18)
 }
 
-/// A state over someone's head: never smaller than 18 points, never colour alone.
-struct MarkView: View {
-    let mark: Doing.Mark
-    let size: CGFloat
-    var contrast = ColorSchemeContrast.standard
+/// Over someone's head: "Needs you: Tech lead", a name, or a state alone. Never colour alone.
+struct PersonTag: View {
+    let tag: Stage.Overlay.Tag
+    /// Only the sign that has a colour of its own; otherwise all but that.
+    var isSign = false
 
     var body: some View {
-        content
-            .frame(width: size, height: size)
-            .background(mark == .waiting ? ZoneBadgeView.waiting : .white, in: .circle)
-            .overlay(Circle().stroke(contrast == .increased ? .black : .black.opacity(0.14), lineWidth: 1))
+        HStack(spacing: 4) {
+            if let mark = tag.mark { symbol(mark).frame(width: 15) }
+            if let name = tag.name {
+                Text(Stage.words(tag.mark, name, tag.more)).opacity(isSign ? 0 : 1)
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+        .lineLimit(1)
+        .frame(width: tag.frame.width, height: tag.frame.height)
     }
 
-    @ViewBuilder private var content: some View {
+    @ViewBuilder private func symbol(_ mark: Doing.Mark) -> some View {
         switch mark {
-        case .waiting:
-            Text("!").font(.system(size: size * 0.7, weight: .heavy)).foregroundStyle(ZoneBadgeView.ink)
-        case .stuck:
-            Image(systemName: "cloud.fill").font(.system(size: size * 0.5))
-                .foregroundStyle(Color(red: 0.94, green: 0.32, blue: 0.24))
-        case .asleep:
-            Image(systemName: "zzz").font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(ZoneBadgeView.ink)
-        case .unknown:
-            Text("?").font(.system(size: size * 0.65, weight: .bold)).foregroundStyle(.gray)
+        case .waiting: NeedsYouSymbol().opacity(isSign ? 1 : 0)
+        case .stuck: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red).opacity(isSign ? 1 : 0)
+        case .asleep: Image(systemName: "zzz").opacity(isSign ? 0 : 1)
+        case .unknown: Image(systemName: "questionmark").foregroundStyle(.secondary).opacity(isSign ? 0 : 1)
         }
+    }
+}
+
+extension AppModel {
+    /// What the "!" over someone's head opens: the very card they brought; the Inbox when there is none.
+    func openWaiting(of worker: String) {
+        let brought = hall.stage?.doing[worker]?.parcel ?? doing[worker]?.parcel
+        let mine = snapshot.items.first { $0.id == brought } ?? snapshot.items.first { Roster.key($0.role) == worker }
+        if let mine { return open(mine) }
+        openWaiting()
     }
 }

@@ -96,8 +96,8 @@ public struct Camera: Equatable, Sendable {
     static let eyes: Float = 1.65
     /// How far the camera keeps from the middle of anyone.
     static let apart = Float(Walker.apart)
-    static let away = Lens(eye: Vec(17.4, 63.5, 47.5), target: Vec(5.6, 1.0, -27), angle: 46)
-    static let balcony = Lens(eye: Vec(-16.0, 5.95, -15.4), target: Vec(4.5, 1.4, -31), angle: 74)
+    static let away = Lens(eye: Vec(24, 84, 54), target: Vec(9.6, 0, -30), angle: 46)
+    static let balcony = Lens(eye: Vec(-16.0, 6.65, -15.4), target: Vec(6.5, 1.4, -31), angle: 74)
 
     /// Opens on the balcony's view, then eases once to the overview; with Reduce Motion on the overview (R5).
     public init(opensOnBalcony: Bool = false) {
@@ -125,7 +125,7 @@ public struct Camera: Equatable, Sendable {
         func edges(_ lens: Lens, _ front: Double) -> (low: Double, high: Double) {
             let corners = [Point(FloorPlan.west, front), Point(FloorPlan.east, front), Point(Wing.east, 0)]
             let near = corners.compactMap { lens.project(Vec($0, 0), size)?.point.y }
-            let far = lens.project(Vec(Point(0, FloorPlan.long), 11), size)?.point.y ?? 0
+            let far = lens.project(Vec(Point(0, FloorPlan.long), FloorPlan.top), size)?.point.y ?? 0
             return (near.max() ?? .infinity, far)
         }
         let wanted = edges(away, 0)
@@ -146,7 +146,7 @@ public struct Camera: Equatable, Sendable {
     /// Where the camera wants to be.
     var goal: Lens {
         guard view == .overview else {
-            return Lens(eye: eye, target: eye + ahead, angle: view == .walk ? 81 : 72)
+            return Lens(eye: eye, target: eye + ahead, angle: view == .walk ? 88 : 74)
         }
         let flat = cos(tilt) * distance
         let way = Vec(Float(sin(turn) * flat), Float(sin(tilt) * distance), Float(cos(turn) * flat))
@@ -181,8 +181,10 @@ public struct Camera: Equatable, Sendable {
 
     func deck(under place: Vec) -> Deck { Self.deck(under: place, perks) }
     static func deck(under place: Vec, _ perks: Set<Perk>) -> Deck {
-        if place.ground.y > FloorPlan.long, place.y > 12 { return .roof }
-        if place.y > 13.5 { return .level(1 + Int((Double(place.y) + 0.4) / 14)) }
+        if place.ground.y > FloorPlan.long, place.y > Float(FloorPlan.top) - 1 { return .roof }
+        if place.y > Float(FloorPlan.storey) - 0.5 {
+            return .level(1 + Int((Double(place.y) + 0.4) / FloorPlan.storey))
+        }
         return place.y > Float(FloorPlan.deck) && Ways.isUpstairs(place.ground, 0, perks) ? .gallery : .hall
     }
 

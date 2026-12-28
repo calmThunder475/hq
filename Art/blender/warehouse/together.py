@@ -26,8 +26,8 @@ from toolbots import pad
 hive.BAY, hive.BAYS, hive.WEST, hive.EAST, hive.LONG, hive.EDGE, hive.BACK, hive.START = F.BAY, F.BAYS, F.WEST, F.EAST, F.LONG, F.EDGE, F.BACK, F.START
 hive.CELL, hive.GAP, hive.STEP, hive.COLS, hive.FIRST = F.RADIUS, F.GAP, F.STEP, F.COLS, F.FIRST
 hive.MID, hive.WIDE, hive.CLOCK, hive.OPENING = (F.WEST + F.EAST) / 2, F.EAST - F.WEST, F.CLOCK[0], (3.7, 5.0)
-hive.LOW, hive.HIGH, hive.NEAR = (-16.6, -10.2, -3.8, 2.6, 9.0, 15.4), (-16.6, -11.4, -6.2, 13.0, 17.6), (-14.9, -7.3, 0.3, 7.9, 15.5)
-hive.STAIR, hive.FROM, hive.UPTO, hive.IN, hive.OUT, hive.UNDER = F.STAIR, F.STAIR_FOOT, F.STAIR_HEAD, F.STAIR_IN, F.STAIR_OUT, (-4.6, 7.4, 16.4)
+hive.LOW, hive.HIGH, hive.NEAR = (-16.6, -10.2, -3.8, 2.6, 9.0, 15.4, 21.8), (-16.8, -11.4, -6.0, -0.6, 14.8, 20.2, 25.6), (-14.9, -7.3, 0.3, 7.9, 15.5, 23.1)
+hive.STAIR, hive.FROM, hive.UPTO, hive.IN, hive.OUT, hive.UNDER = F.STAIR, F.STAIR_FOOT, F.STAIR_HEAD, F.STAIR_IN, F.STAIR_OUT, (-3.4, 11.6, 22.4)
 
 NIGHT_LAMPS = ("build", "hub")            # the pendants that stay on: over people who still work
 CUT = [False]                             # True in the overview
@@ -303,7 +303,7 @@ def kit(zone, accent):
     for i, (what, x, y, turn, half, _) in enumerate(F.KIT[zone]):
         with at(x, y, 0, turn):
             if what == "plant":
-                T.paddle((len(zone) + i) % 3, accent)
+                T.palm((len(zone) + i) % 3, 2.3)
             elif what.startswith("racks"):
                 servers(int(what[-1]), 1.2)
             elif what == "shelf":
@@ -561,27 +561,27 @@ def bar_counter(x, y, turn=0):
 
 
 def under():
-    bar_counter(12.3, BACK + 0.6)
-    fascia("COFFEE", 12.3)
+    bar_counter(17.0, BACK + 0.6)
+    fascia("COFFEE", 17.0)
     if not NIGHT[0]:
-        with at(10.0, BACK - 0.2, 0, 200):
+        with at(14.7, BACK - 0.55, 0, 200):
             someone("sales_representative", "mug", "mug")
     TITLES.append("kitchen")  # a second coffee corner, on the other side of the hall
     bar_counter(-16.9, 18.9, 90)
     with at(EDGE + 0.03, 18.9, DECK - 0.36, 90):
         write("KITCHEN", 0.27, plain("#F1EDE2", 0.6), (0, -0.09, 0.05), bold=0.55)
-    fascia("LIBRARY", -9.0)
-    for k, x in enumerate((-10.7, -7.3)):
+    fascia("LIBRARY", -8.0)
+    for k, x in enumerate((-9.7, -6.3)):
         with at(x, BACK + 2.4):
             T.cubbies(9, 6, 3 + k)
-    box((6.0, 2.2, 0.004), (-9.0, BACK + 1.15, 0), cloth("#C9BBA3", 160.0, 0.2), bevel=0)
-    for x, t in ((-10.6, -150), (-7.4, 150)):
+    box((6.0, 2.2, 0.004), (-8.0, BACK + 1.15, 0), cloth("#C9BBA3", 160.0, 0.2), bevel=0)
+    for x, t in ((-9.6, -150), (-6.4, 150)):
         with at(x, BACK + 1.1, 0.004, t):
-            T.armchair("#7C8288" if x < -9 else "#8E7A5E")
-    with at(-9.0, BACK + 1.0, 0.004):
+            T.armchair("#7C8288" if x < -8 else "#8E7A5E")
+    with at(-8.0, BACK + 1.0, 0.004):
         T.lowtable(0.36, 0.42)
     if not NIGHT[0]:
-        with at(-12.2, BACK + 0.5, 0.004, -70):
+        with at(-11.4, BACK + 0.5, 0.004, -70):
             someone("brand_designer", "walk")
     box((F.EAST + 1.0, 0.12, DECK - 0.4), ((F.EAST - 1.0) / 2, BACK + 3.35, 0), plain("#F0EEE9", 0.6), bevel=0)
     for x, y in F.BOOTHS:
@@ -589,12 +589,43 @@ def under():
             booth("#5D6B66")
     for k, (x, y) in enumerate(F.PLANTS):
         with at(x, y):
-            T.palm(k % 3, 2.0) if k % 2 else T.paddle(k % 3)
+            T.palm(k % 3, 2.9)  # few, and as tall as a person can reach
+    for x, y, turn in F.BENCHES:
+        with at(x, y, 0, turn):
+            longbench()
     if "server" not in APART:
         x0, y0, x1, y1 = PLACES["server"]
         for y in (y0 + 1.0, y0 + 2.4, y1 - 2.4, y1 - 1.0):
             with at((x0 + x1) / 2, y, 0, 90):
                 servers(2, 2.0)
+
+
+def longbench():
+    """A bench of one thick oak plank on two steel legs, with a wool pad."""
+    box((1.9, 0.44, 0.07), (0, 0, 0.38), T.timber(), bevel=0.012)
+    for sx in (-0.75, 0.75):
+        box((0.06, 0.4, 0.38), (sx, 0, 0), black(), bevel=0)
+    box((1.1, 0.4, 0.05), (-0.3, 0, 0.45), cloth("#6E8C86", 160.0, 0.2), bevel=0.02)
+
+
+def reception():
+    """By the HQ door, part of People & admin (owner change 22): a large rug, an oak desk that faces whoever comes in, and
+    a lit wall behind it."""
+    x0, y0, x1, y1 = PLACES["reception"]
+    w, d = x1 - x0, y1 - y0
+    soft((w / 2, d / 2, 0.9), FLAT - 0.001, cloth(tint(ACCENT["People & admin"], "#C3BBAC", 0.5), 160.0, 0.22))
+    with at(-7.0, 0.1):  # and a welcome rug where people come in
+        soft((2.9, 1.7, 0.8), FLAT - 0.001, cloth("#6E8C86", 160.0, 0.22)), soft((2.55, 1.35, 0.6), FLAT + 0.002, cloth("#B3AB9B", 160.0, 0.3))
+    with at(-0.5, 0, FLAT, -90):  # its front looks at the door
+        box((2.6, 0.7, 1.02), (0, 0, 0), T.timber("z"), bevel=0.02), box((2.75, 0.85, 0.05), (0, 0, 1.02), T.timber(), bevel=0.012)
+        box((2.3, 0.02, 0.05), (0, -0.36, 0.12), glow("#FFD9A6", 2.6), bevel=0)
+        with at(0.75, 0.02, 1.07):
+            T.bush(1, 0.42, "#E9E0CC")
+    with at(1.5, 0, FLAT, -90):
+        box((3.2, 0.16, 2.9), (0, 0.08, 0), T.timber("z"), bevel=0.012)
+        for s in (-1, 1):
+            box((0.05, 0.04, 2.7), (s * 1.5, -0.02, 0.1), glow("#FFD9A6", 2.6), bevel=0)
+        write("HQ", 0.95, glow("#FFF1D8", 3.2), (0, -0.03, 1.45), bold=0.62)
 
 
 APART = set()  # what the app builds as a piece of its own
@@ -694,7 +725,7 @@ def build(cut, night):
     hive.crane(cut)
     for x in (EDGE, F.EAST - 0.3):  # the crane's rails reach the entrance end, over the spare bay
         with hidden(cut):
-            box((0.16, hive.BAY, 0.3), (x, hive.BAY / 2, 7.2), green(), bevel=0)
+            box((0.16, hive.BAY, 0.3), (x, hive.BAY / 2, hive.RAIL), green(), bevel=0)
     ways()
     gallery()
     hive.staircase()

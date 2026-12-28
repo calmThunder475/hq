@@ -29,6 +29,24 @@ struct OfficeWindowTests: OfficeInAWindow {
         #expect(canvas.drawn > resting + 20)
     }
 
+    @Test("behind other windows a new view gets one picture, and news alone none")
+    func oneNewPictureInTheBackground() async throws {
+        let model = quietModel(), hall = model.hall
+        let (window, canvas) = try await open(model)
+        defer { window.close() }
+        window.orderOut(nil)
+        try await Task.sleep(for: .seconds(1.5))
+        #expect(!window.occlusionState.contains(.visible))
+        let before = canvas.drawn
+        hall.show(.walk)
+        try await Task.sleep(for: .seconds(1.5))
+        #expect(canvas.drawn == before + 1, "\(canvas.drawn - before) pictures")
+        #expect(hall.stage?.camera.isMoving == false, "and it shows where the view ends")
+        model.showOffice()
+        try await Task.sleep(for: .seconds(1))
+        #expect(canvas.drawn == before + 1)
+    }
+
     @Test("V, B, Tab and Esc work in the hall, and a click opens the card of whoever is there")
     func keysAndClicks() async throws {
         let model = quietModel(), hall = model.hall

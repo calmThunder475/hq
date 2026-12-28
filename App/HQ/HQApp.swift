@@ -27,6 +27,7 @@ struct HQApp: App {
                 Button("Readiness…") { delegate.model.showReadiness = true }
             }
             CommandGroup(after: .help) {
+                Button("Run demo goal") { delegate.model.runDemo() }
                 Button("Copy diagnostics") { delegate.model.copyDiagnostics() }
             }
         }

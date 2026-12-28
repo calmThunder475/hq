@@ -25,9 +25,7 @@ struct UsageSettings: View {
                     LabeledContent("Used now, as Claude Code last said", value: used.formatted(.percent))
                 }
             } footer: {
-                note(
-                    "When only your part is left, or Claude Code warns about the limit, HQ starts nothing new until "
-                        + "the usage resets. Running work finishes, and you can always let it go on.")
+                note("When only your part is left, HQ starts nothing new until the usage resets.")
             }
             Section {
                 Toggle("Also stop at a number of tokens", isOn: $hasCeiling).disabled(!reserve.isOn)
@@ -43,13 +41,16 @@ struct UsageSettings: View {
                         value: "\(recent.formatted(.number.notation(.compactName))) tokens")
                 }
             }
-            Section("Decision meetings") {
+            Section {
                 Picker("Most one meeting may use", selection: $meeting) {
                     ForEach(Set(Office.meetingBudgets + [meeting]).sorted(), id: \.self) {
                         Text("\($0.formatted()) tokens").tag($0)
                     }
                 }
                 .accessibilityIdentifier("meeting-budget")
+            } header: {
+                Text("Decision meetings")
+            } footer: {
                 note("When it's used up, the CEO sends you what was said so far.")
             }
         }

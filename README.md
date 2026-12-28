@@ -121,7 +121,8 @@ Office hours, the chime, the celebration and the opening view are in Settings â†
 ```sh
 scripts/share-check                    # the tracked files and the whole history: your details, keys, screenshots, licences
 scripts/share-copy ../hq-share --author "Name <address>"   # a copy with a history of its own; nothing is pushed
-scripts/tests/share-test               # tries both on a small made-up repository
+scripts/share-update                   # that copy, brought up to date with main as one new commit; nothing is pushed
+scripts/tests/share-test               # tries all three on a small made-up repository
 ```
 
 ## Runbook

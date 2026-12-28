@@ -21,9 +21,11 @@ BAY, BAYS = 6.5, 6
 LONG = BAY * BAYS                 # 39 m
 WEST, EAST = -15.0, 14.2
 EDGE, BACK = -9.45, 33.6          # the gallery's inner edges
-DECK = 4.3
-VALLEY, PEAK, LEAN = 8.8, 12.6, 1.3
-TOP = 13.0                        # the far wall
+DECK = 5.0
+VALLEY, PEAK, LEAN = 13.0, 17.0, 1.3    # three storeys and more (owner change 22)
+TOP = 17.4                        # the far wall
+DIAL, ROUND = 13.6, 2.6           # the middle of the clock window, and its radius
+RAIL = 11.35                      # the crane's rails
 CELL, GAP = 3.72, 1.6             # a floor's radius, and the way between two floors
 STEP = CELL * math.sqrt(3) + GAP  # 8.04 m from floor to floor
 COLS = (-5.0, -5.0 + STEP * math.sqrt(3) / 2, -5.0 + STEP * math.sqrt(3))
@@ -68,16 +70,16 @@ def shell(cut):
     for i in range(BAYS):
         c = BAY * (i + 0.5)
         if i:
-            panes += [(c, 0.95, 4.2, 2.5, 5, 3, False), (c, 5.0, 4.2, 3.1, 6, 4, True)]
+            panes += [(c, 0.95, 4.2, 3.0, 5, 3, False), (c, 5.9, 4.2, 6.2, 6, 7, True)]
         else:
-            panes.append((OPENING[0], 5.6, 4.6, 2.6, 6, 3, False))
+            panes.append((OPENING[0], 5.9, 4.6, 5.6, 6, 6, False))
     for x, tone, away in ((WEST - 0.17, False, False), (EAST + (1.1 if cut else 0.17), True, cut)):
         if tone and not EASTWALL:
             continue
         edge = [(0, 0), (LONG, 0)]
         for i in reversed(range(BAYS)):
             edge += [((i + 1) * BAY, VALLEY), (crest(i), PEAK), (i * BAY, VALLEY)] if i < BAYS - 1 else [(LONG, PEAK), (i * BAY, VALLEY)]
-        these = panes if not tone else [(BAY * (i + 0.5), 0.95, 4.2, 5.6, 6, 7, True) for i in range(BAYS)]
+        these = panes if not tone else [(BAY * (i + 0.5), 0.95, 4.2, 9.8, 6, 11, True) for i in range(BAYS)]
         cuts = [(arch if p[6] and p[3] > p[2] / 2 else square)(*p[:4]) for p in these]
         with hidden(away), at(x, 0, 0, 90):
             slab(edge, cuts + ([] if tone else holes), 0.34, paint.wall(kind, "y"), rot=(90, 0, 0))
@@ -85,19 +87,19 @@ def shell(cut):
                 glazing(*p)
     # The far wall and its clock window; the near one
     with at(0, LONG + 0.17):
-        ring = [(CLOCK + 2.15 * math.cos(math.pi * i / 24), 9.75 + 2.15 * math.sin(math.pi * i / 24)) for i in range(48)]
-        low = [(x, 0.95, 3.0, 2.5, 4, 3) for x in LOW]
-        high = [(x, 5.0, 2.6, 2.6, 4, 3) for x in HIGH]
+        ring = [(CLOCK + ROUND * math.cos(math.pi * i / 24), DIAL + ROUND * math.sin(math.pi * i / 24)) for i in range(48)]
+        low = [(x, 0.95, 3.0, 3.0, 4, 3) for x in LOW]
+        high = [(x, 6.0, 2.8, 4.6, 4, 5) for x in HIGH]
         slab([(WEST - 0.3, 0), (EAST + 0.3, 0), (EAST + 0.3, TOP), (WEST - 0.3, TOP)], [ring] + [square(*s[:4]) for s in low + high],
              0.34, paint.wall("block" if look() == "b" else "brick", "x"), rot=(90, 0, 0))
         for s in low + high:
             glazing(*s)
-        clock(CLOCK, 9.75, 2.15)
+        clock(CLOCK, DIAL, ROUND)
     with hidden(cut), at(0, -0.9 if cut else -0.17):
-        spots = [(x, 1.0, 4.4, 5.8) for x in NEAR]
+        spots = [(x, 1.0, 4.4, 9.6) for x in NEAR]
         slab([(WEST, 0), (EAST, 0), (EAST, VALLEY), (WEST, VALLEY)], [square(*s) for s in spots], 0.34, paint.wall(kind, "x"), rot=(90, 0, 0))
         for s in spots:
-            glazing(*s, 6, 7)
+            glazing(*s, 6, 11)
     if cut:  # the cut walls' feet, so that the hall doesn't end in nothing
         foot = plain("#8D8A83", 0.85)
         box((WIDE + 0.68, 0.34, 0.34), (MID, -0.17, 0), foot)
@@ -180,10 +182,10 @@ def column(x, y, tall, number=None):
         cyl(0.36, 1.15, (0, 0, 0), plain("#A9A59C", 0.8), top=0.27, sides=8, bevel=0.01)  # a cast concrete foot
         for dx in (-0.13, 0.13):
             box((0.03, 0.34, tall - 1.15), (dx, 0, 1.15), s, bevel=0)
-        for k in range(int((tall - 1.3) / 0.42)):  # laced plates
-            z, w = 1.25 + k * 0.42, 0.13
-            bar((-w, -0.16, z), (w, -0.16, z + 0.42), 0.017, s, 4)
-            bar((w, 0.16, z), (-w, 0.16, z + 0.42), 0.017, s, 4)
+        for k in range(int((tall - 1.3) / 0.84)):  # laced plates
+            z, w = 1.25 + k * 0.84, 0.13
+            bar((-w, -0.16, z), (w, -0.16, z + 0.84), 0.017, s, 4)
+            bar((w, 0.16, z), (-w, 0.16, z + 0.84), 0.017, s, 4)
         for z in (1.15, 2.7, tall - 0.4):
             box((0.36, 0.38, 0.34), (0, 0, z), s, bevel=0.004)
             rivets([(dx, -0.195, z + dz) for dx in (-0.12, 0, 0.12) for dz in (0.07, 0.27)], (0, -1, 0), s)
@@ -209,8 +211,8 @@ def crane(cut):
     yellow, y = old("#C9952A", "#6E4A2A", 0.66, 1.8), LONG - 3.1
     for x in (EDGE, EAST - 0.3):
         with hidden(cut and x > 0):
-            box((0.16, LONG - BAY, 0.3), (x, (LONG + BAY) / 2, 7.2), green(), bevel=0)
-    a, b, z = EDGE, EAST - 0.3, 7.62
+            box((0.16, LONG - BAY, 0.3), (x, (LONG + BAY) / 2, RAIL), green(), bevel=0)
+    a, b, z = EDGE, EAST - 0.3, RAIL + 0.42
     for dy in (-0.32, 0.32):
         for dz in (0, 0.62):
             bar((a, y + dy, z + dz), (b, y + dy, z + dz), 0.05, yellow, 4)
@@ -218,8 +220,8 @@ def crane(cut):
             p, q = a + (b - a) * k / 22, a + (b - a) * (k + 1) / 22
             bar((p, y + dy, z + 0.62 * (k % 2)), (q, y + dy, z + 0.62 * (1 - k % 2)), 0.025, yellow, 4)
     for x in (a, b):
-        box((0.4, 1.7, 0.34), (x, y, 7.45), yellow, bevel=0.02)
-    with at(9.6, y, 7.0):
+        box((0.4, 1.7, 0.34), (x, y, RAIL + 0.25), yellow, bevel=0.02)
+    with at(15.0, y, RAIL - 0.2):
         box((0.7, 0.8, 0.5), (0, 0, 0.1), yellow, bevel=0.05, segments=3)
         bar((0, 0, 0.1), (0, 0, -0.7), 0.012, black())
         tube([(0.1 * math.sin(v), 0, -0.8 - 0.1 * math.cos(v)) for v in [math.radians(d) for d in range(-90, 170, 20)]], 0.025, black())
@@ -302,7 +304,7 @@ def staircase():
             tube([point(r, i / 60, DECK * i / 60 + 1.12) for i in range(61)], 0.028, T.timber("z"))
         cyl(1.35, 0.46, (0, 0, 0), plain("#A9A59C", 0.75), bevel=0.05, sides=64)
         cyl(1.2, 0.02, (0, 0, 0.45), plain("#33261C", 0.95), sides=48)
-        tree(7.4)
+        tree(9.2)
     landing()
 
 
@@ -338,7 +340,7 @@ def tree(high):
             u = Vector([pick.gauss(0, 1) for _ in range(3)]).normalized()
             v = u.orthogonal().normalized()
             long, k = pick.uniform(0.08, 0.14), len(verts)
-            if c.z < 6.6 and math.hypot(c.x, c.y) > 1.75:
+            if c.z < 7.3 and math.hypot(c.x, c.y) > 1.75:
                 continue  # nothing hangs in the face of whoever takes the stair
             verts += [tuple(c), tuple(c + u * long * 0.5 + v * long * 0.3), tuple(c + u * long), tuple(c + u * long * 0.5 - v * long * 0.3)]
             faces.append((k, k + 1, k + 2, k + 3))
@@ -681,14 +683,17 @@ def upstairs():
             someone(pose, thing=thing)
 
 
+HANGS = 4.4                       # how high the lamps hang over the desks
+
+
 def pendant(x, y):
     """A wide enamel lamp over a floor, on its own thin cable."""
     tone = plain({"a": "#2F4038", "b": "#8E918E", "c": "#7A3F2A"}[look()], 0.4)
-    with at(x, y, 4.75):
-        bar((0, 0, 0.3), (0, 0, VALLEY - 4.75 + 0.6), 0.008, black(), 6)
-        cyl(0.62, 0.26, (0, 0, 0), tone, top=0.16, sides=48)
+    with at(x, y, HANGS):
+        bar((0, 0, 0.3), (0, 0, VALLEY - HANGS + 0.6), 0.012, black(), 6)
+        cyl(0.85, 0.34, (0, 0, 0), tone, top=0.2, sides=48)
         cyl(0.07, 0.16, (0, 0, 0.25), tone)
-        cyl(0.55, 0.012, (0, 0, -0.012), glow("#FFD3A0", 9.0) if NIGHT[0] else glow("#FFF1DD", 1.2))
+        cyl(0.77, 0.012, (0, 0, -0.012), glow("#FFD3A0", 9.0) if NIGHT[0] else glow("#FFF1DD", 1.2))
         if NIGHT[0]:
             lamp("SPOT", (0, 0, -0.05), 620, "#FFCB96", 0.4, 118)
 

@@ -2,7 +2,7 @@ import Foundation
 import HQBuilding
 import RealityKit
 
-/// Flat things on the floor: the concrete, the lane, the walkways and the crossings.
+/// Flat things on the floor: the concrete and the aisles.
 @MainActor enum Meshes {
     /// A flat piece through four corners, counterclockwise from above. The concrete repeats every 8 m.
     static func quad(_ corners: [Point], _ height: Double) -> MeshDescriptor {
@@ -69,31 +69,12 @@ import RealityKit
         ]
         holder.addChild(entity(floor, pieces.material("concrete")))
         holder.addChild(entity(shaded, pieces.material("concrete_deep")))
-        let lanes = FloorPlan.lanes(rows: rows)
-        func band(_ lines: [[Point]], _ wide: Double, _ colour: String, _ height: Double) {
-            holder.addChild(entity(lines.map { ribbon($0, wide, height) }, pieces.flat(colour)))
+        // The aisles: the same concrete, walked a little darker. No borders.
+        for (ways, wide) in [
+            (FloorPlan.walks(rows: rows), FloorPlan.walk), (FloorPlan.paths(rows: rows), FloorPlan.path),
+        ] {
+            holder.addChild(entity(ways.map { ribbon($0, wide, 0.002) }, pieces.trodden))
         }
-        for (walks, wide) in [(FloorPlan.walks, FloorPlan.walk), (FloorPlan.paths, FloorPlan.path)] {
-            band(walks, wide, "EDE9DD", 0.002)
-            band(walks, wide - 0.12, "B9B6AE", 0.003)
-        }
-        band(lanes, FloorPlan.lane, "D08A0C", 0.004)
-        band(lanes, FloorPlan.lane - 0.22, "47524F", 0.005)
-        var plates: [MeshDescriptor] = [], stripes: [MeshDescriptor] = []
-        for crossing in FloorPlan.crossings(rows: rows) {
-            let spot = Spot(crossing.point, facing: crossing.way)
-            func piece(_ along: Double, _ long: Double, _ wide: Double, _ height: Double) -> MeshDescriptor {
-                let corners = [(-1.0, -1.0), (1, -1), (1, 1), (-1, 1)]
-                    .map { spot.offset(along + $0.0 * long / 2, $0.1 * wide / 2).point }
-                return quad(corners, height)
-            }
-            plates.append(piece(0, FloorPlan.lane + 0.7, crossing.wide, 0.006))
-            for index in 0..<6 {
-                stripes.append(piece((Double(index) - 2.5) * 0.31, 0.17, crossing.wide - 0.06, 0.007))
-            }
-        }
-        holder.addChild(entity(plates, pieces.flat("5F6663", 0.5)))
-        holder.addChild(entity(stripes, pieces.flat("EDE9DD", 0.6)))
         return holder
     }
 }

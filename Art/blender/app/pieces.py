@@ -4,6 +4,8 @@ import contextlib
 import json
 import math
 
+import bmesh
+
 import gather  # noqa: F401  (finds the warehouse scripts)
 import base
 import both
@@ -43,7 +45,7 @@ def start():
     together.APART.update(("server", "doors"))
     m, t, h = F.PLACES["meeting"], F.PLACES["training"], F.PLACES["huddle"]
     hive.GAPS.update({  # the same doors as HQBuilding/Doors.swift
-        (round(m[0], 2), round(m[1], 2)): (-4.75 - m[0], -3.5 - m[0]), (round(t[0], 2), round(t[1], 2)): (20.8 - t[1], 22.2 - t[1]),
+        (round(m[0], 2), round(m[1], 2)): (-2.75 - m[0], -1.5 - m[0]), (round(t[0], 2), round(t[1], 2)): (20.8 - t[1], 22.2 - t[1]),
         (round(h[0], 2), round(h[1], 2)): (0.825, 2.075), (round(h[2] - 2.9, 2), round(h[1], 2)): (0.825, 2.075)})
     together.someone, together.place, together.title = nothing, nothing, nothing  # a zone's name is on its badge, which the app draws
     for module in (hive, hall, both, together, T):
@@ -71,7 +73,7 @@ def dial(x, z, r):
 def clockhand(far, wide):
     """Points up from the clock's middle, on its hall side."""
     def build():
-        bar((0, 0, -0.2), (0, 0, 2.15 * far), wide, plain("#C8962E", 0.4, 0.5), 4), ball(0.13, (0, 0, 0), plain("#C8962E", 0.4, 0.5))
+        bar((0, 0, -0.2), (0, 0, hive.ROUND * far), wide, plain("#C8962E", 0.4, 0.5), 4), ball(0.13, (0, 0, 0), plain("#C8962E", 0.4, 0.5))
     return build
 
 
@@ -117,35 +119,35 @@ def eastwing():
         edge = [(0, 0), (F.LONG, 0)]
         for i in reversed(range(hive.BAYS)):
             edge += [((i + 1) * hive.BAY, hive.VALLEY), (hive.crest(i), hive.PEAK), (i * hive.BAY, hive.VALLEY)] if i < hive.BAYS - 1 else [(F.LONG, hive.PEAK), (i * hive.BAY, hive.VALLEY)]
-        high = [(hive.BAY * (i + 0.5), 0.95, 4.2, 5.6, 6, 7, True) for i in range(hive.BAYS)]
+        high = [(hive.BAY * (i + 0.5), 0.95, 4.2, 9.8, 6, 11, True) for i in range(hive.BAYS)]
         with hidden(), at(W.EAST + 1.1, 0, 0, 90):
             slab(edge, [hall.arch(*p[:4]) for p in high], 0.34, paint.wall("whitewash", "y"), rot=(90, 0, 0))
             for p in high:
                 hall.glazing(*p)
         with at(0, F.LONG + 0.17):
-            panes = [(32.2, 0.95, 3.0, 2.5, 4, 3), (32.2, 5.0, 2.6, 2.6, 4, 3)]
+            panes = [(40.6, 0.95, 3.0, 3.0, 4, 3), (40.6, 6.0, 2.8, 4.6, 4, 5)]
             slab([(W.WEST + 0.3, 0), (W.EAST + 0.3, 0), (W.EAST + 0.3, hive.TOP), (W.WEST + 0.3, hive.TOP)], [hall.square(*p[:4]) for p in panes], 0.34, paint.wall("brick", "x"), rot=(90, 0, 0))
             for p in panes:
                 hall.glazing(*p)
         a, b, up = W.ROLLER
         with hidden(), at(0, -0.17):
             gate = [(a, 0.02), (b, 0.02), (b, up), (a, up)]
-            slab([(W.WEST + 0.17, 0), (W.EAST, 0), (W.EAST, hive.VALLEY), (W.WEST + 0.17, hive.VALLEY)], [hall.square(23.6, 1.0, 4.4, 5.8), gate], 0.34, paint.wall("whitewash", "x"), rot=(90, 0, 0))
-            hall.glazing(23.6, 1.0, 4.4, 5.8, 6, 7)
+            slab([(W.WEST + 0.17, 0), (W.EAST, 0), (W.EAST, hive.VALLEY), (W.WEST + 0.17, hive.VALLEY)], [hall.square(32.0, 1.0, 4.4, 9.6), gate], 0.34, paint.wall("whitewash", "x"), rot=(90, 0, 0))
+            hall.glazing(32.0, 1.0, 4.4, 9.6, 6, 11)
         foot = plain("#8D8A83", 0.85)
         for p, q in ((W.WEST + 0.34, a), (b, W.EAST + 0.34)):
             box((q - p, 0.34, 0.34), ((p + q) / 2, -0.17, 0), foot)
         box((0.34, F.LONG + 0.3, 0.34), (W.EAST + 0.17, F.LONG / 2, 0), foot)
-    x, tall = W.WEST, 7.2
+    x, tall = W.WEST, 10.6
     edges = [0.0, *W.GARAGE[1:], *W.PLAY[1:], F.LONG]
     for (a, b), (_, door) in zip(zip(edges, edges[1:]), W.DOORS):
-        hive.panes((x, a + 0.05), (x, b - 0.05), 0, tall, (door - a - 0.65, door - a + 0.55), (0.03, 2.15, 4.3))
+        hive.panes((x, a + 0.05), (x, b - 0.05), 0, tall, (door - a - 0.65, door - a + 0.55), (0.03, 2.15, 5.0, 7.8))
     box((0.22, F.LONG, 0.4), (x, F.LONG / 2, tall), green(), bevel=0)
     box((deep, 0.16, 2.6), (wing.MID, W.GARAGE[1], 0), plain("#E9E5DC", 0.7), bevel=0)
     y = W.PLAY[1]
-    hive.panes((W.WEST, y), (21.2, y), 0, 2.9), hive.panes((29.3, y), (W.EAST, y), 0, 2.9)
+    hive.panes((W.WEST, y), (29.6, y), 0, 2.9), hive.panes((37.7, y), (W.EAST, y), 0, 2.9)
     with part("noaquarium"):
-        hive.panes((21.2, y), (27.5, y), 0, 2.9)
+        hive.panes((29.6, y), (35.9, y), 0, 2.9)
     with swapped(wing, box=yardless):
         wing.roller(True)
         with hidden():
@@ -154,6 +156,12 @@ def eastwing():
         wing.garage()
     y0, y1 = W.PLAY
     box((deep - 0.3, y1 - y0 - 0.3, 0.006), (wing.MID, (y0 + y1) / 2, 0), cloth("#A59C8C", 160.0, 0.2), bevel=0)
+    with at(34.0, 27.3):  # a big rug between the games, with two benches and a long low table
+        together.soft((4.0, 3.0, 1.1), 0.02, cloth("#6E8C86", 160.0, 0.22))
+        together.soft((3.6, 2.6, 0.9), 0.022, cloth("#C9C3B6", 160.0, 0.22))
+        box((2.4, 0.7, 0.06), (0, 0, 0.36), T.timber(), bevel=0.02)
+        for s in (-1, 1):
+            box((0.08, 0.5, 0.36), (s * 0.95, 0, 0), plain("#2A2B2D", 0.5), bevel=0)
     y0, y1 = W.GYM
     box((deep - 0.3, y1 - y0 - 0.3, 0.006), (wing.MID, (y0 + y1) / 2, 0), plain("#54585A", 0.8), bevel=0)
     wing.LEVEL[0] = 5
@@ -181,7 +189,7 @@ def podcast():
 
 
 def barista():
-    with at(-13.6, -49.95), swapped(wing, CUT=[False]):
+    with at(-18.3, -56.75), swapped(wing, CUT=[False]):
         wing.barista()
 
 
@@ -221,7 +229,7 @@ def building():
 def inside():
     for x in (F.EDGE, F.EAST - 0.3):
         with hidden(x > 0):
-            box((0.16, F.LONG, 0.3), (x, F.LONG / 2, 7.2), green(), bevel=0)
+            box((0.16, F.LONG, 0.3), (x, F.LONG / 2, hive.RAIL), green(), bevel=0)
     together.gallery()
     hive.staircase()
     together.under()
@@ -262,7 +270,7 @@ def bay():
     with at(0, -y0):
         for x, away in ((F.WEST - 0.17, False), (F.EAST + 1.1, True)):
             edge = [(y0, 0), (y0 + hive.BAY, 0), (y0 + hive.BAY, hive.VALLEY), (hive.crest(i), hive.PEAK), (y0, hive.VALLEY)]
-            panes = [(c, 0.95, 4.2, 2.5, 5, 3, False), (c, 5.0, 4.2, 3.1, 6, 4, True)] if not away else [(c, 0.95, 4.2, 5.6, 6, 7, True)]
+            panes = [(c, 0.95, 4.2, 3.0, 5, 3, False), (c, 5.9, 4.2, 6.2, 6, 7, True)] if not away else [(c, 0.95, 4.2, 9.8, 6, 11, True)]
             with hidden(away), at(x, 0, 0, 90):
                 slab(edge, [(hall.arch if p[6] and p[3] > p[2] / 2 else hall.square)(*p[:4]) for p in panes], 0.34, paint.wall(kind, "y"), rot=(90, 0, 0))
                 for p in panes:
@@ -273,7 +281,7 @@ def bay():
         box((0.34, hive.BAY, 0.34), (F.EAST + 0.17, c, 0), plain("#8D8A83", 0.85))
         for x in (F.EDGE, F.EAST - 0.3):
             with hidden(x > 0):
-                box((0.16, hive.BAY, 0.3), (x, c, 7.2), green(), bevel=0)
+                box((0.16, hive.BAY, 0.3), (x, c, hive.RAIL), green(), bevel=0)
 
 
 # ---- Floors, desks and the rest
@@ -349,6 +357,10 @@ def crate():
         box((1.18, 0.03, 1.5), (0, -0.56, 0.12), ply)
         for z in (0.3, 0.9, 1.45):
             box((1.1, 0.03, 0.05), (0, -0.59, z), edge)
+
+
+def reception():
+    together.reception()
 
 
 def mat():
@@ -488,11 +500,28 @@ def arm_piece(long):
     return build
 
 
+def streettree(k):
+    """A young lime tree beside the street: a trunk and a few large faceted crowns. It is only seen from afar."""
+    def build():
+        high = (6.2, 7.4)[k]
+        bar((0, 0, 0), (0, 0, high * 0.55), 0.13, plain("#6B5B49", 0.95), 7)
+        for i, (x, y, z, r) in enumerate(((0, 0, 0.7, 1.75), (0.85, 0.35, 0.6, 1.2), (-0.75, 0.55, 0.64, 1.25), (0.1, -0.85, 0.57, 1.15))):
+            data = base.cached(("crown", i), lambda s: bmesh.ops.create_icosphere(s, subdivisions=2, radius=1), 0)
+            base.put(data, plain(("#5F7D4B", "#6F8E57", "#557245", "#678551")[(i + k) % 4], 0.9), (x, y, high * z), (0, 0, 37 * i), (r, r, r * 0.86))
+    return build
+
+
+def streetlamp():
+    s = plain("#2F3437", 0.5, 0.3)
+    cyl(0.12, 0.5, (0, 0, 0), s, sides=10), bar((0, 0, 0.4), (0, 0, 5.2), 0.05, s, 8), bar((0, 0, 5.2), (0, 1.1, 5.4), 0.04, s, 6)
+    box((0.24, 0.6, 0.08), (0, 1.1, 5.36), s, bevel=0), box((0.18, 0.5, 0.02), (0, 1.1, 5.34), glow("#FFE0B0", 2.2), bevel=0)
+
+
 PIECES = {
     "building": building, "inside": inside, "bay": bay, "crane": crane, "platform": platform,
     "hour": clockhand(0.5, 0.07), "minute": clockhand(0.75, 0.045), "pendant": pendant,
     **{f"zone_{z}": zone(z) for z in F.ZONES},
-    "charging": charging, "pad_glow": pad_glow, "unpacking": unpacking, "crate": crate, "mat": mat, "outbox": together.shelf, "parcel": together.parcel, "care": care, "stool": lambda: T.stool(), 
+    "charging": charging, "pad_glow": pad_glow, "unpacking": unpacking, "crate": crate, "mat": mat, "reception": reception, "outbox": together.shelf, "parcel": together.parcel, "care": care, "stool": lambda: T.stool(),
     "server_room": serverroom, "balcony": balcony, "shipped": shipped, "card": card,
     **{f"deskplant_{k}": deskplant(k) for k in range(3)},
     "desk_screen": desk_screen, "chair": lambda: T.chair(), "chair_lead": lambda: T.chair("#5A4636"), "desklamp": lambda: T.desklamp(False),
@@ -500,7 +529,7 @@ PIECES = {
     "folder": folder, "tray": tray, "dog": lambda: people.dog(), "dog_nap": lambda: people.dog(True), "mug": mug, "laptop": laptop, "tablet": tablet,
     "arm": arm_piece(0.2), "hand": lambda: toolbots.hand((0, 0, 0)),
     **{f"bot_{r}": bot(r) for r in team.TEAM},
-    "glassdoor": glassdoor,
+    "glassdoor": glassdoor, "longbench": lambda: together.longbench(), "streetlamp": streetlamp, **{f"streettree_{k}": streettree(k) for k in range(2)},
     "wing": eastwing, **{f"car_{c}": cars.CARS[c] for c in W.CARS},
     **{f"arcade_{k}": (lambda k=k: wing.arcade(k)) for k in range(4)}, "treadmill": lambda: wing.treadmill(0), "rower": wing.rower,
     "pool": wing.pool, "table_tennis": wing.tabletennis, "foosball": wing.foosball, "putting_green": wing.putting, "slide": wing.slide, "aquarium": wing.aquarium,

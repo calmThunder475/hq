@@ -220,7 +220,7 @@ struct OfficeTests {
                 pattern: nil, domains: [], createdAt: Date())
         ]
         snapshot.items = [OwnerItem(id: "a", kind: .heldCall, goal: "g", role: "qa-engineer", title: "npm install")]
-        #expect(snapshot.statusLine == "3 working · 1 waiting")
+        #expect(snapshot.statusLine == "3 working, 1 waiting")
         #expect(snapshot.approvals[0].headline == "QA engineer wants to run a command")
         snapshot.approvals[0].role = "backend-developer"
         snapshot.approvals[0].tool = "Write"

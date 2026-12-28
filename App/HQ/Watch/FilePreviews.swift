@@ -38,7 +38,7 @@ struct DiffView: View {
 
     private func tint(_ kind: DiffLine.Kind) -> Color {
         switch kind {
-        case .added: Theme.fern.opacity(0.14)
+        case .added: Theme.good.opacity(0.14)
         case .removed: Theme.brick.opacity(0.14)
         default: .clear
         }

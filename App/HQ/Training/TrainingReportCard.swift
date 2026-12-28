@@ -10,12 +10,8 @@ struct TrainingReportCard: View {
     var opensAll = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.lamp)
-                .accessibilityLabel("Needs you")
-            VStack(alignment: .leading, spacing: 8) {
-                Text("The Training report is here").font(Theme.headline)
-                Text(summary).font(Theme.body)
+        NeedsYouCard(title: "The Training report is here", about: summary) {
+            VStack(alignment: .leading, spacing: 12) {
                 if let behind = report.behind { muted(behind) }
                 ForEach(report.proposals) { change in
                     ProposalRow(change: change, isOpen: opensAll) { actions.answer(change.id ?? 0, $0) }
@@ -38,12 +34,11 @@ struct TrainingReportCard: View {
                 ForEach(report.lines) { line in
                     TrainingLineRow(line: line, isOpen: opensAll) { actions.revert(line.id) }
                 }
-                Button("Done reading") { actions.close() }.controlSize(.small)
+                Button("Done reading") { actions.close() }
                     .help(report.proposals.isEmpty ? "" : "Changes without an answer come back next Monday.")
                     .accessibilityIdentifier("training-done")
             }
         }
-        .padding(.vertical, 8)
     }
 
     private var summary: String {
@@ -109,7 +104,7 @@ struct ProposalRow: View {
             Text(title).font(Theme.label).foregroundStyle(Theme.textMuted)
             Text(text).font(Theme.mono).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.surfaceRaised, in: .rect(cornerRadius: 4))
+                .background(Theme.surfaceRaised, in: .rect(cornerRadius: 6))
         }
     }
 }

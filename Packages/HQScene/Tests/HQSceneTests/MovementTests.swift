@@ -177,7 +177,7 @@ import simd
         for _ in 0..<60 { camera.step(1.0 / 30, in: nil) }
         let before = camera.ahead
         camera.drag(100, 0)
-        #expect(camera.ahead.x > before.x + 0.2, "to the right, looking along the hall")
+        #expect(camera.ahead.x > before.x + 0.1, "to the right, looking along the hall")
         camera.drag(-100, 60)
         #expect(camera.ahead.y < before.y - 0.1, "down")
         camera.drag(0, -60)

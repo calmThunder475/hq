@@ -7,11 +7,22 @@ struct OfficeSettings: View {
 
     var body: some View {
         Form {
-            Section("Your hours") {
-                DatePicker("Evening starts at", selection: time(\.evening), displayedComponents: .hourAndMinute)
-                DatePicker("Morning starts at", selection: time(\.morning), displayedComponents: .hourAndMinute)
-                Text("In the evening, people without a task go home and robots charge. Work goes on as before.")
-                    .font(Theme.label).foregroundStyle(Theme.textMuted)
+            Section {
+                DatePicker("Evening starts", selection: time(\.evening), displayedComponents: .hourAndMinute)
+                DatePicker("Morning starts", selection: time(\.morning), displayedComponents: .hourAndMinute)
+            } header: {
+                Text("Your hours")
+            } footer: {
+                Text("In the evening, people without a task go home. Work goes on.")
+            }
+            Section("In the office") {
+                Toggle("Show robot lanes", isOn: $model.preferences.robotLanes).accessibilityIdentifier("office-lanes")
+                Toggle("Show place names", isOn: $model.preferences.showsPlaceNames)
+                    .accessibilityIdentifier("office-place-names")
+                Toggle("Show me in the office", isOn: $model.preferences.ownerFigure)
+                    .accessibilityIdentifier("office-owner")
+                    .help("Your figure is there only while you use HQ. Nothing about you is recorded for it.")
+                Toggle("Open on the balcony", isOn: $model.preferences.opensOnBalcony)
             }
             Section("When a goal is merged") {
                 Toggle("Chime", isOn: $model.preferences.sound).accessibilityIdentifier("office-sound")
@@ -22,30 +33,19 @@ struct OfficeSettings: View {
                 Slider(value: $model.preferences.pace, in: 0.5...2, step: 0.25) {
                     Text("Speed")
                 } minimumValueLabel: {
-                    Text("Slow").font(Theme.label)
+                    Image(systemName: "tortoise").accessibilityLabel("Slow")
                 } maximumValueLabel: {
-                    Text("Fast").font(Theme.label)
+                    Image(systemName: "hare").accessibilityLabel("Fast")
                 }
+                .help(Self.speeds(model.preferences))
                 .accessibilityIdentifier("office-pace")
-                Text(Self.speeds(model.preferences)).font(Theme.label).foregroundStyle(Theme.textMuted)
-                    .accessibilityIdentifier("office-speeds")
+                Toggle("Comfort", isOn: $model.preferences.comfort).accessibilityIdentifier("office-comfort")
+                    .help("Walking, flying and turning are slower.")
                 Toggle("Look round with the mouse", isOn: $model.preferences.looksByMouse)
                     .accessibilityIdentifier("office-mouse-look")
-                Text("While walking or flying, a click on an empty place captures the pointer. Esc lets go.")
-                    .font(Theme.label).foregroundStyle(Theme.textMuted)
+                    .help("While walking or flying, a click on an empty place captures the pointer. Esc lets go.")
                 Toggle("Invert look", isOn: $model.preferences.invertsLook).accessibilityIdentifier("office-invert")
-                Text("Moving right looks left, and down looks up.")
-                    .font(Theme.label).foregroundStyle(Theme.textMuted)
-                Toggle("Comfort", isOn: $model.preferences.comfort).accessibilityIdentifier("office-comfort")
-                Text("Walking, flying and turning are slower. With Reduce Motion on, HQ fades from place to place.")
-                    .font(Theme.label).foregroundStyle(Theme.textMuted)
-            }
-            Section("View") {
-                Toggle("Open on the balcony", isOn: $model.preferences.opensOnBalcony)
-                Toggle("Show me in the office", isOn: $model.preferences.ownerFigure)
-                    .accessibilityIdentifier("office-owner")
-                Text("Your figure is there only while you use HQ. Nothing about you is recorded for it.")
-                    .font(Theme.label).foregroundStyle(Theme.textMuted)
+                    .help("Moving right looks left, and down looks up.")
             }
             if let rules = model.building?.rules { GrowthSection(rules: rules) { model.setGrowth($0) } }
         }
@@ -81,7 +81,7 @@ struct GrowthSection: View {
     static let days = [1, 7, 30]
 
     var body: some View {
-        Section("Building") {
+        Section {
             Picker("When a department is full", selection: binding(\.first)) {
                 Text("Make the hall longer first").tag(GrowthRules.First.area)
                 Text("Add a floor first").tag(GrowthRules.First.levels)
@@ -95,8 +95,10 @@ struct GrowthSection: View {
             Picker("Take empty floors away after", selection: binding(\.daysBeforeRemoval)) {
                 ForEach(Self.days, id: \.self) { Text($0 == 1 ? "1 day" : "\($0) days").tag($0) }
             }
-            Text("Floors with people on them always stay, and so does the hall you started with.")
-                .font(Theme.label).foregroundStyle(Theme.textMuted)
+        } header: {
+            Text("Building")
+        } footer: {
+            Text("Floors with people on them always stay.")
         }
     }
 

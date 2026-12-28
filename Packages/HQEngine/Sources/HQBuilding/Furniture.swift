@@ -69,21 +69,20 @@ extension Ways {
             .circle(lounge + Point.at($0.0, $0.1), 0.32)
         }
         out += [.circle(FloorPlan.stair, FloorPlan.stairOut + 0.03)]
-        out += (1...7).map { .box(Point(FloorPlan.edge, Double($0) * FloorPlan.bay), 0.2, 0.2, turn: 0) }
-        out += [-4.6, 7.4, 16.4].map { .box(Point($0, back + 0.1), 0.2, 0.2, turn: 0) }
+        out += (1...8).map { .box(Point(FloorPlan.edge, Double($0) * FloorPlan.bay), 0.2, 0.2, turn: 0) }
+        out += [-3.4, 11.6, 22.4].map { .box(Point($0, back + 0.1), 0.2, 0.2, turn: 0) }
         // The back room's wall and the coffee bar, then the Library.
         out += [
-            .box(Point(9.55, back + 3.35), 10.55, 0.08, turn: 0), .box(Point(12.3, back + 0.6), 3, 0.38, turn: 0),
-            .box(Point(-9, back + 2.4), 3.4, 0.2, turn: 0), .circle(Point(-9, back + 1), 0.36),
-            .circle(Point(-10.6, back + 1.1), 0.36), .circle(Point(-7.4, back + 1.1), 0.36),
+            .box(Point(13.75, back + 3.35), 14.75, 0.08, turn: 0), .box(Point(17.0, back + 0.6), 3, 0.38, turn: 0),
+            .box(Point(-8, back + 2.4), 3.4, 0.2, turn: 0), .circle(Point(-8, back + 1), 0.36),
+            .circle(Point(-9.6, back + 1.1), 0.36), .circle(Point(-6.4, back + 1.1), 0.36),
         ]
         // The kitchen, the phone booths and the plants beside the ways.
         out += [.box(Point(-16.9, 18.9), 0.38, 3, turn: 0), .box(Point(-19.05, 18.9), 0.35, 3, turn: 0)]
         out += FloorPlan.phoneBooths.flatMap(booth) + server
-        out += [
-            (-18.7, 23.3), (-18.7, 27.6), (-18.7, 29.0), (-18.7, 37.6), (-4.7, 49.3), (19.3, 30.2), (19.3, 35.7),
-            (19.3, 47.0), (-14.9, 13.4), (7.6, 6.4), (-0.6, 7.4),
-        ].map { .circle(Point($0.0, $0.1), 0.3) }
+        out += FloorPlan.plants.map { .circle($0, 0.4) }
+        out += FloorPlan.benches.map { .box($0.point, 0.95, 0.24, turn: $0.facing) }
+        out += reception
         let shelf = FloorPlan.Place.outbox, care = FloorPlan.Place.care.center
         out += [
             .box(shelf.center, 0.28, 1.8, turn: 0),
@@ -91,6 +90,14 @@ extension Ways {
             .box(care + Point(0, 0.45), 0.85, 0.3, turn: 0), .circle(care + Point(0.6, -0.4), 0.2),
         ]
         return out
+    }()
+
+    /// The reception by the door: the desk, and the lit wall behind it (owner change 22).
+    private static let reception: [Shape] = {
+        let middle = FloorPlan.Place.reception.center
+        return [
+            .box(middle + Point(-0.5, 0), 0.4, 1.3, turn: 0), .box(middle + Point(1.5, 0), 0.1, 1.6, turn: 0),
+        ]
     }()
 
     /// A glass room's four walls, open for `door` (from, to) along one of them.
@@ -128,7 +135,7 @@ extension Ways {
             .circle(FloorPlan.Place.balcony.center + Point(0.1, -0.2), 0.4),
         ]
         out += FloorPlan.nooks.map { .circle($0, 0.32) }
-        out += [(-14.8, 28.8), (-18.9, 33.4), (-14.8, 39.8), (1.0, 53.7), (7.2, 50.0), (19.3, 49.4), (-18.8, 47.6)].map
+        out += [(-14.8, 28.8), (-18.9, 33.4), (-14.8, 42.6), (4.4, 60.5), (12.6, 56.8), (27.7, 56.2), (-18.8, 54.4)].map
         { .circle(Point($0.0, $0.1), 0.3) }
         return out
     }()

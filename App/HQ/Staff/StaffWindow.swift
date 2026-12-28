@@ -103,14 +103,13 @@ struct StaffRow: View {
                 HStack(spacing: 6) {
                     Text(person.name).font(Theme.headline)
                     if !person.permanent {
-                        Text("Temporary").font(Theme.label).padding(.horizontal, 4)
-                            .background(Theme.surfaceRaised, in: .rect(cornerRadius: 4))
+                        Text("Temporary").font(Theme.label).foregroundStyle(Theme.textMuted)
                     }
                 }
                 Text(line(status.word)).font(Theme.label).foregroundStyle(Theme.textMuted).lineLimit(1)
                 if person.cardProblem != nil {
                     Label("Their role card has a mistake", systemImage: "exclamationmark.triangle.fill")
-                        .font(Theme.label).foregroundStyle(Theme.brick)
+                        .font(Theme.label).foregroundStyle(Theme.trouble)
                 }
             }
         }
@@ -180,7 +179,7 @@ struct StaffHistory: View {
 extension OfficeWords {
     static func status(_ status: StaffPage.Status) -> Status {
         switch status {
-        case .working: Status(word: "Working", symbol: "circle.fill", tint: Theme.fern)
+        case .working: Status(word: "Working", symbol: "circle.fill", tint: Theme.accent)
         case .waiting: Status(word: "Waiting for you", symbol: "exclamationmark.circle.fill", tint: Theme.lamp)
         case .stuck: Status(word: "Stuck", symbol: "exclamationmark.triangle.fill", tint: Theme.brick)
         case .paused: Status(word: "Paused", symbol: "pause.circle")

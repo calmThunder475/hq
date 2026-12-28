@@ -26,7 +26,7 @@ struct MenuBarTests {
 
     @Test func whatWaitsLeadsToItsPage() throws {
         let model = model
-        #expect(model.statusLine == "3 working · 2 waiting" && model.waitingCount == 2)
+        #expect(model.statusLine == "3 working, 2 waiting" && model.waitingCount == 2)
         let report = try #require(model.snapshot.items.last)
         #expect(MenuBarContent.line(report) == "Report: Coffee shop website")
         model.open(report)
@@ -41,7 +41,7 @@ struct MenuBarTests {
         #expect(MenuBarLabel.symbol(troubled: true, paused: true) == "exclamationmark.triangle")
         let model = model
         (model.snapshot.isPaused, model.snapshot.working) = (true, 0)
-        #expect(model.statusLine == "Everyone is paused · 2 waiting")
+        #expect(model.statusLine == "Everyone is paused, 2 waiting")
     }
 
     @Test func onlyTheEditorsOnThisMacAreOffered() {

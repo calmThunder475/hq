@@ -5,11 +5,11 @@ import Foundation
 public enum Wing {
     public static let west = FloorPlan.east, east = FloorPlan.east + 14, long = FloorPlan.long
     /// Where the garage ends and the gym begins, along the wing.
-    public static let garageEnd = 13.6, gymStart = 34.0
+    public static let garageEnd = 13.6, gymStart = 40.8
     /// The mezzanine, its stair down to the gym, and the car-sized door in the entrance wall.
-    public static let deck = FloorPlan.Box(left: 29.4, near: 22.6, right: east - 0.2, far: 45)
-    public static let roller = (left: 27.2, right: 32.8, high: 4.0)
-    static let stair = Flight(foot: Point(33.1, 51.8), top: Point(33.1, 45), half: 0.7)
+    public static let deck = FloorPlan.Box(left: 37.8, near: 29.4, right: east - 0.2, far: 51.8)
+    public static let roller = (left: 35.6, right: 41.2, high: 4.0)
+    static let stair = Flight(foot: Point(41.5, 58.6), top: Point(41.5, 51.8), half: 0.7)
 
     public enum Zone: String, CaseIterable, Sendable {
         case garage, play, gym, deck
@@ -34,25 +34,25 @@ public enum Wing {
         /// Where its name is in the overview, and where the owner stands to look at it.
         public var name: Point {
             switch self {
-            case .garage: Point(30.4, 5.4)
-            case .play: Point(27.2, 14.8)
-            case .gym: Point(27.6, 35.0)
-            case .deck: Point(31.6, 34.6)
+            case .garage: Point(38.8, 5.4)
+            case .play: Point(35.6, 14.8)
+            case .gym: Point(36, 41.8)
+            case .deck: Point(40, 41.4)
             }
         }
         var stand: Spot {
             switch self {
-            case .garage: Spot(Point(29.6, 11.6), facing: 140)
-            case .play: Spot(Point(21.2, 24.7), facing: -60)
-            case .gym: Spot(Point(29.4, 36.0), facing: 20)
-            case .deck: Spot(Point(30.2, 33.0), facing: -120, deck: .gallery)
+            case .garage: Spot(Point(38, 11.6), facing: 140)
+            case .play: Spot(Point(29.6, 24.7), facing: -60)
+            case .gym: Spot(Point(37.8, 42.8), facing: 20)
+            case .deck: Spot(Point(38.6, 39.8), facing: -120, deck: .gallery)
             }
         }
     }
 
     /// Painted bays, noses to the glass, and the car in each. They are only parked: nothing ever moves them.
     public static let cars = ["hypercar", "tourer", "classic", "offroader"].enumerated().map { index, name in
-        (name: name, spot: Spot(Point(23.4, 1.7 + 3.1 * Double(index)), facing: -90))
+        (name: name, spot: Spot(Point(31.8, 1.7 + 3.1 * Double(index)), facing: -90))
     }
 
     /// Something that stands in the wing. Without a perk it is there from level 1.
@@ -84,35 +84,35 @@ public enum Wing {
         }
         var out = (0..<8).map {
             thing(
-                "arcade \($0)", .play, 33.4, 15 + 0.95 * Double($0), (0.45, 0.4), 0, $0 < 3 ? nil : .arcadeRow,
+                "arcade \($0)", .play, 41.8, 15 + 0.95 * Double($0), (0.45, 0.4), 0, $0 < 3 ? nil : .arcadeRow,
                 model: "arcade_\($0 % 4)", turn: -90)
         }
         out += (0..<4).map {
             thing(
-                "treadmill \($0)", .gym, 21.9, 45.6 + 1.3 * Double($0), (0.95, 0.45), 0, $0 < 2 ? nil : .machines,
+                "treadmill \($0)", .gym, 30.3, 52.4 + 1.3 * Double($0), (0.95, 0.45), 0, $0 < 2 ? nil : .machines,
                 model: "treadmill")
         }
         out += (0..<3).map {
             thing(
-                "rower \($0)", .gym, 24.7 + 1.2 * Double($0), 46.4, (0.3, 1.2), 0, $0 < 1 ? nil : .machines,
+                "rower \($0)", .gym, 33.1 + 1.2 * Double($0), 53.2, (0.3, 1.2), 0, $0 < 1 ? nil : .machines,
                 model: "rower")
         }
         out += (0..<4).map {
-            thing("nap pod \($0)", .deck, 32.5, 36.6 + 2.2 * Double($0), (1.1, 0.6), 0, .napPods, model: "nap_pod")
+            thing("nap pod \($0)", .deck, 40.9, 43.4 + 2.2 * Double($0), (1.1, 0.6), 0, .napPods, model: "nap_pod")
         }
         return out + [
-            thing("pool", .play, 23.4, 17.3, (1.4, 0.78), 1.2, .pool),
-            thing("table_tennis", .play, 28.4, 17.3, (0.77, 1.37), 1.0, .tableTennis),
-            thing("foosball", .play, 23.4, 21.7, (0.75, 0.4), 0.8, .foosball),
-            thing("putting_green", .play, 21.8, 28.9, (0.8, 3.6), 0.3, .puttingGreen),
-            thing("slide", .play, 27.3, 27.6, (1.95, 1.95), 0.6, .slide),
-            thing("aquarium", .play, 24.3, 33.6, (3.0, 0.35), 0.6, .aquarium),
-            thing("court", .gym, 24.9, 39.4, (4.0, 4.2), 0.3, .court),
-            thing("boxing_bag", .gym, 29.2, 46.2, (0.6, 0.6), 0.6, .boxingBag),
-            thing("weights", .gym, 31.5, 48.6, (0.35, 1.3)), thing("bench", .gym, 29.9, 49.2, (0.7, 0.35), 0.3),
-            thing("yoga", .gym, 31.6, 39.4, (1.6, 2.6), 0.3),
-            thing("climbing_wall", .gym, 26, 53, (4.2, 1.3), 0.4, .climbingWall),
-            thing("karaoke", .deck, 31.9, 24.4, (1.6, 1.4), 0.3, .karaoke),
+            thing("pool", .play, 31.8, 17.3, (1.4, 0.78), 1.2, .pool),
+            thing("table_tennis", .play, 36.8, 17.3, (0.77, 1.37), 1.0, .tableTennis),
+            thing("foosball", .play, 31.8, 21.7, (0.75, 0.4), 0.8, .foosball),
+            thing("putting_green", .play, 30.2, 35.7, (0.8, 3.6), 0.3, .puttingGreen),
+            thing("slide", .play, 35.7, 34.4, (1.95, 1.95), 0.6, .slide),
+            thing("aquarium", .play, 32.7, 40.4, (3.0, 0.35), 0.6, .aquarium),
+            thing("court", .gym, 33.3, 46.2, (4.0, 4.2), 0.3, .court),
+            thing("boxing_bag", .gym, 37.6, 53, (0.6, 0.6), 0.6, .boxingBag),
+            thing("weights", .gym, 39.9, 55.4, (0.35, 1.3)), thing("bench", .gym, 38.3, 56, (0.7, 0.35), 0.3),
+            thing("yoga", .gym, 40, 46.2, (1.6, 2.6), 0.3),
+            thing("climbing_wall", .gym, 34.4, 59.8, (4.2, 1.3), 0.4, .climbingWall),
+            thing("karaoke", .deck, 40.3, 31.2, (1.6, 1.4), 0.3, .karaoke),
         ]
     }()
 
@@ -127,27 +127,27 @@ public enum Wing {
     // MARK: In the hall itself
 
     public static let pantry = Point(-18, 14.2)
-    public static let moreBooths = [26.9, 28.1, 33.0].map { Spot(Point(19.3, $0), facing: -90) }
-    public static let podcast = FloorPlan.Box(left: 16.4, near: 49, right: 19.6, far: 51.7)
-    public static let barista = Point(13.6, 49.95)
+    public static let moreBooths = [31.6, 32.8, 34.0].map { Spot(Point(27.7, $0), facing: -90) }
+    public static let podcast = FloorPlan.Box(left: 24.8, near: 55.8, right: 28.0, far: 58.5)
+    public static let barista = Point(18.3, 56.75)
 
     /// The roof terrace behind the brick wall. The lift's head stands on it; people come out in front of that.
-    public static let terrace = FloorPlan.Box(left: -10, near: long + 0.5, right: 5.6, far: long + 7)
-    public static let liftHead = Point(-2.5, terrace.near + 1.2), liftDoor = Point(-2.5, terrace.near + 2.7)
+    public static let terrace = FloorPlan.Box(left: -7, near: long + 0.5, right: 8.6, far: long + 7)
+    public static let liftHead = Point(0.5, terrace.near + 1.2), liftDoor = Point(0.5, terrace.near + 2.7)
     /// Where the lift's platform is on a floor.
     public static func shaft(_ deck: Deck) -> Point { deck == .roof ? liftHead : FloorPlan.Place.lift.center }
-    static let seats = [Point(-7.3, terrace.near + 3.6), Point(1.8, terrace.near + 3.6)]
+    static let seats = [Point(-4.3, terrace.near + 3.6), Point(4.8, terrace.near + 3.6)]
 
     /// The second floor of desks over the spare bay: a wood platform, its landing and its stair along the front.
     public static let upper = FloorPlan.Cell(2, 0, deck: .gallery)
     static let upperHalf = Point(4.5, 4.2), upperCut = 1.0
-    static let landing = FloorPlan.Box(left: 9.8, near: 2.9, right: 10.9, far: 4.1)
-    static let upperStair = Flight(foot: Point(17.3, 3.5), top: Point(10.9, 3.5), half: 0.6)
+    static let landing = FloorPlan.Box(left: 14.53, near: 4.1, right: 15.63, far: 5.3)
+    static let upperStair = Flight(foot: Point(22.03, 4.7), top: Point(15.63, 4.7), half: 0.6)
 
     // MARK: The slide
 
     /// The plank from the mezzanine to the slide, and the way down: once and a quarter round.
-    static let slide = Point(27.3, 27.6), plank = FloorPlan.Box(left: 28.5, near: 27.15, right: 29.5, far: 28.05)
+    static let slide = Point(35.7, 34.4), plank = FloorPlan.Box(left: 36.9, near: 33.95, right: 37.9, far: 34.85)
     public struct Bend: Hashable, Sendable { public let point: Point, height: Double }
     /// The middle of the slide from the top to the floor.
     public static let ride: [Bend] = (0...60).map { step in
@@ -156,7 +156,7 @@ public enum Wing {
             point: slide + Point.at(450 * share, 1.35), height: (FloorPlan.deck + 0.05) * (1 - share) + 0.35 * share)
     }
     /// Where you get up again.
-    public static let slideEnd = Spot(Point(25.4, 29.6), facing: 60)
+    public static let slideEnd = Spot(Point(33.8, 36.4), facing: 60)
     /// Whether someone on the mezzanine has stepped onto the slide.
     public static func isOnSlide(_ point: Point, _ deck: Deck) -> Bool {
         deck == .gallery && point.x < plank.left + 0.45 && point.x > plank.left - 0.3 && abs(point.y - slide.y) < 0.5
@@ -274,10 +274,10 @@ extension Ways {
         }
         out.append(wall(Point(west, near), Point(west, Wing.long)))
         out.append(wall(Point(west, Wing.garageEnd), Point(Wing.east, Wing.garageEnd)))
-        out.append(wall(Point(west, Wing.gymStart), Point(27.5, Wing.gymStart)))
-        out.append(wall(Point(29.3, Wing.gymStart), Point(Wing.east, Wing.gymStart)))
+        out.append(wall(Point(west, Wing.gymStart), Point(35.9, Wing.gymStart)))
+        out.append(wall(Point(37.7, Wing.gymStart), Point(Wing.east, Wing.gymStart)))
         out += Wing.cars.map { .box($0.spot.point, 2.45, 1.05, turn: 0) }
-        out += [.box(Point(33.3, 11.6), 0.32, 1.22, turn: 0), .circle(Point(33.3, 8.6), 0.36)]
+        out += [.box(Point(41.7, 11.6), 0.32, 1.22, turn: 0), .circle(Point(41.7, 8.6), 0.36)]
         out += (0..<5).map { .circle(Point(Wing.deck.left + 0.15, Wing.deck.near + 0.3 + 5.45 * Double($0)), 0.2) }
         out.append(Wing.stair.body)
         for thing in Wing.things(perks) where thing.zone != .deck { out += solids(of: thing) }
@@ -291,7 +291,7 @@ extension Ways {
         }
         if perks.contains(.upperFloor) {
             let middle = Wing.upper.center
-            out.append(.box(Point(14.6, 3.5), 2.7, 0.65, turn: 0))
+            out.append(.box(Point(19.33, 4.7), 2.7, 0.65, turn: 0))
             out += [(-3.6, -2.9), (3.6, -2.9), (-3.6, 2.9), (3.6, 2.9)].map {
                 .circle(middle + Point($0.0, $0.1), 0.14)
             }
@@ -337,9 +337,9 @@ extension Ways {
 
     /// What stands on the mezzanines because of an item, and in the wing.
     static func upstairs(_ building: Building) -> [Shape] {
-        let perks = building.perks, sofa = Point(31.7, 31.2)
+        let perks = building.perks, sofa = Point(40.1, 38)
         var out = [-0.85, 0.85].map { Shape.circle(sofa + Point($0, 0.2), 0.4) } + [.circle(sofa, 0.32)]
-        out += [(33.2, 29.0), (30.0, 34.0), (30.0, 44.2)].map { .circle(Point($0.0, $0.1), 0.28) }
+        out += [(41.6, 35.8), (38.4, 40.8), (38.4, 51)].map { .circle(Point($0.0, $0.1), 0.28) }
         for thing in Wing.things(perks) where thing.zone == .deck { out += solids(of: thing) }
         if perks.contains(.upperFloor) { out += pods(Wing.upper) }
         return out
@@ -354,5 +354,5 @@ extension Ways {
             [.box(group + Point(0, 1.2), 1.5, 0.45, turn: 0), .circle(group, 0.5)]
                 + [-1.3, 1.3].map { .circle(group + Point($0, -0.5), 0.4) }
         }
-        + [-9.4, -5.4, -0.6, 3.9].map { .circle(Point($0, Wing.terrace.far - 0.7), 0.35) }
+        + [-6.4, -2.4, 2.4, 6.9].map { .circle(Point($0, Wing.terrace.far - 0.7), 0.35) }
 }

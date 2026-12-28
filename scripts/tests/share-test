@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/tests/share-test: tries scripts/share-check and scripts/share-copy on small made-up repositories in a temporary
+# scripts/tests/share-test: tries scripts/share-check, scripts/share-copy and scripts/share-update on small made-up repositories in a temporary
 # folder. The details it looks for are made up too.
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,7 +16,7 @@ key="sk-ant-api03-$(printf 'q7Rk2ZpX9vLm4TnB8wYc')"
 fresh() { # name: a small HQ that is fit to share, with the scripts
   repo="$base/$1"
   mkdir -p "$repo/scripts/lib" "$repo/App/Art" "$repo/docs"
-  cp "$here/share-check" "$here/share-copy" "$repo/scripts/"; cp "$here/lib/common.sh" "$repo/scripts/lib/"
+  cp "$here/share-check" "$here/share-copy" "$here/share-update" "$repo/scripts/"; cp "$here/lib/common.sh" "$repo/scripts/lib/"
   printf 'docs/mine-*.md\n' > "$repo/scripts/share-leave-out"
   printf '# Licences\n\n## Libraries\n\n| Library | Licence |\n|---|---|\n| GRDB.swift 7 | MIT |\n\n## Assets\n\n| Asset | Where | Licence |\n|---|---|---|\n| Art | `App/Art` | made for HQ |\n| Bought | `App/Bought` | one seat, not for sharing |\n' > "$repo/LICENSES.md"
   printf 'A test key: sk-ant-api03-abcdefghijklmnopqrstuvwxyz\nHome: /Users/me/HQ, kowtow, know-how\n' > "$repo/docs/notes.md"
@@ -87,5 +87,31 @@ says "a copy is checked against the source's private files" "$("$repo/scripts/sh
 says "a folder that exists is left alone" "$("$repo/scripts/share-copy" "$base/copy" 2>&1)" HQ-SHARE-003
 says "an odd author" "$("$repo/scripts/share-copy" "$base/other" --author Zofia 2>&1)" HQ-USAGE-001
 says "not a repository" "$("$here/share-check" "$base" 2>&1)" HQ-SHARE-002
+fresh update; copy="$base/shared"
+"$repo/scripts/share-copy" "$copy" --author "Someone <s@example.org>" >/dev/null 2>&1
+git init -q --bare -b main "$base/remote.git"; git -C "$copy" remote add origin "$base/remote.git"; git -C "$copy" push -q -u origin main
+one="$(git -C "$copy" rev-parse HEAD)"
+update() { "$repo/scripts/share-update" "$copy" "$@" 2>&1; }
+says "nothing new makes no commit" "$(update)" "Nothing new"
+check "and the copy is as it was" "$(git -C "$copy" rev-parse HEAD)" "$one"
+rm "$repo/docs/notes.md"; echo new > "$repo/docs/new.md"; echo Zofia > "$repo/docs/mine-2.md"
+printf 'kept.txt\n' >> "$repo/.gitignore"; echo kept > "$repo/kept.txt"; git -C "$repo" add -f kept.txt; keep "Zofia's next step"
+echo unfinished > "$repo/docs/unfinished.md"
+says "an update is ready to push" "$(update --message "HQ: something new")" "Ready to push (1 new)"
+check "it is one commit on top" "$(git -C "$copy" rev-parse HEAD^)" "$one"
+check "by the same author, in UTC" "$(git -C "$copy" log -1 --format='%an <%ae> %cn <%ce> %ad %s' --date=format:%z)" "Someone <s@example.org> Someone <s@example.org> +0000 HQ: something new"
+check "only what is committed and not left out" "$(ls "$copy/docs")$(ls "$copy/kept.txt")" "new.md$copy/kept.txt"
+check "nothing was pushed" "$(git -C "$base/remote.git" rev-parse main)" "$one"
+check "its folder is clean" "$(git -C "$copy" status --porcelain)" ""
+two="$(git -C "$copy" rev-parse HEAD)"
+git -C "$repo" switch -q -c side; echo side > "$repo/docs/side.md"; keep; says "only main counts" "$(update)" "Nothing new"; git -C "$repo" switch -q main
+echo mine > "$copy/docs/mine.txt"; says "changes in the copy are kept" "$(update)" "HQ-SHARE-005"; rm "$copy/docs/mine.txt"
+printf '%s\n' "$key" > "$repo/docs/bad.md"; keep
+says "what isn't fit to share stops it" "$(update)" "docs/bad.md: a key-shaped string"
+check "and the copy is as it was then" "$(git -C "$copy" rev-parse HEAD)$(git -C "$copy" status --porcelain)" "$two"
+git -C "$copy" reset -q --hard "$one"; git -C "$copy" commit -q --allow-empty -m "Elsewhere"; git -C "$copy" push -q; git -C "$copy" reset -q --hard "$one"
+says "a copy behind its remote" "$(update)" "lacks commits"
+says "the source itself is refused" "$("$repo/scripts/share-update" "$repo" 2>&1)" "own history"
+says "a folder that isn't there" "$("$repo/scripts/share-update" "$base/none" 2>&1)" HQ-SHARE-005
 echo "Left for a look: $base"
 exit "$failed"

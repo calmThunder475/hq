@@ -23,6 +23,7 @@ extension FloorPlan.Place {
         switch self {
         case .door: "Door"
         case .unpacking: "Unpacking spot"
+        case .reception: "Reception"
         case .charging: "Charging dock"
         case .care: "Maintenance corner"
         case .outbox: "Outbox"
@@ -45,22 +46,23 @@ extension FloorPlan.Place {
         let deck: Deck = upstairs ? .gallery : .hall
         func at(_ x: Double, _ y: Double, _ facing: Double) -> Spot { Spot(Point(x, y), facing: facing, deck: deck) }
         return switch self {
-        case .door: at(-17.6, 2.8, 90)
+        case .door: at(-17.6, 2.75, 90)
         case .unpacking: at(-15.7, 9.6, 50)
+        case .reception: at(-9.4, 2.8, -90)
         case .charging: at(center.x - 1.6, box.far + 1.3, 160)
         case .care: at(center.x, box.near - 0.7, 0)
-        case .outbox: at(-16.6, 6.5, 90)
+        case .outbox: at(-16.6, 6.9, 90)
         case .lift: at(center.x, box.near - 1.6, 0)
-        case .library: at(-9, 47.6, 0)
-        case .coffee: at(12.3, 46.6, 0)
+        case .library: at(-8, 54.4, 0)
+        case .coffee: at(17.0, 53.4, 0)
         case .kitchen: at(-14.9, 17.4, 60)
-        case .server: at(-17.0, 33, 60)
-        case .meeting: at(-4.1, 50.6, 70)
-        case .huddle: at((FloorPlan.huddles[0].left + FloorPlan.huddles[0].right) / 2, 51.05, 0)
+        case .server: at(-17.0, 35, 60)
+        case .meeting: at(-2.1, 57.4, 70)
+        case .huddle: at((FloorPlan.huddles[0].left + FloorPlan.huddles[0].right) / 2, 57.85, 0)
         case .focus: at(-17.7, 29.4, 0)
         case .training: at(-15.75, 21.6, 40)
         case .balcony: at(-15.1, 16.9, -100)
-        case .shipped: at(3.8, 51.6, 0)
+        case .shipped: at(7.1, 58.4, 0)
         }
     }
 }
@@ -89,14 +91,14 @@ extension Building {
             Destination("phones", "Phone booths", .rooms, $0.offset(0.8, -1.4, turn: 30))
         }
         out += [
-            Destination("floor-0", "Ground floor", .floors, Spot(Point(-2.4, 0.9), facing: 4)),
+            Destination("floor-0", "Ground floor", .floors, FloorPlan.welcome),
             Destination("floor-1", "Left mezzanine", .floors, Spot(Point(-14.7, 23.8), facing: -60, deck: .gallery)),
-            Destination("floor-1b", "Back mezzanine", .floors, Spot(Point(5.6, 49.4), facing: 160, deck: .gallery)),
+            Destination("floor-1b", "Back mezzanine", .floors, Spot(Point(11.4, 56.2), facing: 160, deck: .gallery)),
         ]
         out += wingPlaces
         out += levels.map {
             Destination(
-                "floor-\($0.rawValue)", "Floor \($0.rawValue)", .floors, Spot(Point(-2.5, 44.4), facing: 180, deck: $0))
+                "floor-\($0.rawValue)", "Floor \($0.rawValue)", .floors, Spot(Point(0.5, 51.2), facing: 180, deck: $0))
         }
         return out
     }
@@ -112,21 +114,24 @@ extension Building {
     }
 
     /// The one name a zone carries, on its badge: a line, and for Engineering's halves what they do.
-    public func badgeName(_ zone: String) -> [String] {
-        if let place = FloorPlan.Place(rawValue: zone) { return [place.title] }
-        if let extra = extras.first(where: { $0.id == zone }), let department = extra.department {
-            return [department.title]
+    public func badgeName(_ zone: String) -> String {
+        if let place = FloorPlan.Place(rawValue: zone) { return Self.short[place] ?? place.title }
+        if let part = Wing.Zone(rawValue: zone) { return part.title }
+        // Engineering has two teams, and each says which one it is; its further floors count with the first.
+        if zone == "quality" { return title(of: zone) }
+        if let department = department(of: zone) {
+            return department == .engineering ? title(of: "build") : department.title
         }
-        if let part = Wing.Zone(rawValue: zone) { return [part.title] }
-        return FloorPlan.zones.first { $0.id == zone }?.name ?? [title(of: zone)]
+        return FloorPlan.zones.first { $0.id == zone }?.name.first ?? title(of: zone)
     }
+    private static let short: [FloorPlan.Place: String] = [.charging: "Charging", .care: "Maintenance"]
 
-    /// "Engineering, build and DevOps".
+    /// "Engineering: build and DevOps".
     public func title(of zone: String) -> String {
         if let known = FloorPlan.zones.first(where: { $0.id == zone }),
             extras.first(where: { $0.id == zone })?.department == nil
         {
-            return known.name.joined(separator: ", ")
+            return known.name.joined(separator: ": ")
         }
         guard let extra = extras.first(where: { $0.id == zone }) else { return zone }
         if zone == Self.upper { return "\(extra.department?.title ?? "Free desks"), second floor" }

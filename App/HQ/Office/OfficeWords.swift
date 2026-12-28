@@ -10,13 +10,7 @@ enum OfficeWords {
         names[worker.id] ?? Roster[worker.role]?.label ?? worker.role
     }
 
-    static func zone(_ id: String, in building: Building) -> String {
-        switch id {
-        case "build": "Engineering, build and DevOps"
-        case "quality": "Engineering, quality and security"
-        default: building.department(of: id)?.title ?? "Spare bay"
-        }
-    }
+    static func zone(_ id: String, in building: Building) -> String { building.badgeName(id) }
 
     static func symbol(of zone: String, in building: Building) -> String {
         if zone == "quality" { return "checkmark.shield" }
@@ -33,11 +27,13 @@ enum OfficeWords {
         }
     }
 
-    /// "Engineering, 3 working, 1 waiting for you."
+    /// "Engineering, 3 working, 1 waiting for you." Zero isn't said.
     static func summary(_ badge: ZoneBadge, in building: Building) -> String {
-        let working = badge.busy - badge.waiting
-        let waiting = badge.waiting > 0 ? ", \(badge.waiting) waiting for you" : ""
-        return "\(zone(badge.id, in: building)), \(working) working\(waiting)"
+        let parts: [String?] = [
+            zone(badge.id, in: building), badge.working > 0 ? "\(badge.working) working" : nil,
+            badge.waiting > 0 ? "\(badge.waiting) waiting for you" : nil,
+        ]
+        return parts.compactMap(\.self).joined(separator: ", ")
     }
 
     struct Status: Equatable {
@@ -65,7 +61,7 @@ enum OfficeWords {
     }
 
     private static func working(_ word: String, _ symbol: String = "circle.fill") -> Status {
-        Status(word: word, symbol: symbol, tint: Theme.fern)
+        Status(word: word, symbol: symbol, tint: Theme.accent)
     }
 
     /// Anything that isn't here is someone without a task.

@@ -59,6 +59,8 @@ import RealityKit
     /// Things that ease to their end get this long after the last change.
     private var busyUntil = 0.0
     private var shownScreens: [String: String] = [:]
+    /// Who came or goes, and how many seconds their name still shows.
+    var passing: [String: Double] = [:]
 
     public init(_ building: Building, _ pieces: Pieces, opensOnBalcony: Bool = false) async {
         self.pieces = pieces
@@ -97,24 +99,15 @@ import RealityKit
     ) -> [Moment] {
         self.settings = settings
         crowd.reducesMotion = settings.reducesMotion
+        showLanes(settings.showsLanes)
         let changed = scene != self.scene || building != crowd.building
-        if building != crowd.building {
-            hall.rebuild(building)
-            if isOpen, !settings.reducesMotion { arrivals.bring(hall.new(since: crowd.building.perks)) }
-            crowd.rebuild(building)
-            camera.perks = building.perks
-            camera.fit(front: building.front)
-            shownScreens = [:]
-            doors = building.doors
-            airs = nil
-            // What comes in is read where it ends, not where it hangs.
-            if !arrivals.isMoving { Task { await readAir() } }
-        }
+        if building != crowd.building { rebuild(building) }
         let workers = building.workers.values.sorted { $0.id < $1.id }
         let update = day.update(
             scene, workers, evening: settings.hours.isEvening(now, calendar), now: now, perks: building.perks)
         let new = workers.filter { crowd.figures[$0.id] == nil }
         if update.doing != doing || changed { stir() }
+        if isOpen { for hire in new { passing[hire.id] = Self.greeting } }
         crowd.direct(update.doing, arriving: isOpen)
         doing = update.doing
         for moment in update.moments { play(moment) }
@@ -130,6 +123,27 @@ import RealityKit
         drone.go(to: droneSpot(), has: building.perks.contains(.coffeeDrone))
         isOpen = true
         return update.moments
+    }
+
+    private func rebuild(_ building: Building) {
+        hall.rebuild(building)
+        if isOpen, !settings.reducesMotion { arrivals.bring(hall.new(since: crowd.building.perks)) }
+        crowd.rebuild(building)
+        camera.perks = building.perks
+        camera.fit(front: building.front)
+        shownScreens = [:]
+        doors = building.doors
+        airs = nil
+        // What comes in is read where it ends, not where it hangs.
+        if !arrivals.isMoving { Task { await readAir() } }
+    }
+
+    /// Whoever left the office is taken out of the picture.
+    private func clearBodies() {
+        for (id, body) in bodies where crowd.figures[id] == nil {
+            body.root.removeFromParent()
+            bodies[id] = nil
+        }
     }
 
     /// The hub's three screens: the Task board, Activity and Usage.
@@ -172,6 +186,7 @@ import RealityKit
             crowd.step(min(left, 1.0 / 20))
             left -= 1.0 / 20
         }
+        notePassing(seconds)
         var beat = Beat(time: time, passed: seconds, still: still)
         beat.scale = camera.view == .overview ? 1.15 : 1
         beat.pastime = still ? nil : Pastime.turn(figures, time)
@@ -184,11 +199,9 @@ import RealityKit
             body.root.isEnabled = figure.presence > 0.01 && isDrawn(figure.spot.deck)
             if let placed = body as? Placed { turning = turning || !placed.isSettled(figure) || placed.isGlancing }
         }
-        for (id, body) in bodies where crowd.figures[id] == nil {
-            body.root.removeFromParent()
-            bodies[id] = nil
-        }
+        clearBodies()
         for level in crowd.building.levels + [.roof] { hall.show(level, isDrawn(level)) }
+        lightLanes(under: figures)
         moveFurniture(seconds)
         let out = wall.step(seconds)
         hall.crane.position = Vec(Point(0, Hall.craneHome + 2.4 * out))
@@ -204,13 +217,14 @@ import RealityKit
             camera.lens.isInside(front: crowd.building.front) || (camera.view != .overview && !camera.isComingIn)
         hall.show(inside: isInside)
         showShadow()
+        hall.outside.show(sky: camera.view != .overview, phase: light.phase)
         skyline.show(camera.view != .overview && camera.deck == .roof, isDay: daylight.day > 0.5)
         hall.trifles.show(near: isInside ? camera.lens.eye : nil)
         let doorsMove = hall.doors.move(everyone, seconds, still: still)
         let moves =
             !crowd.isStill || doorsMove || abs(liftHeight - liftGoal) > 1e-6 || camera.isMoving || wall.isMoving
             || effects.isMoving || arrivals.isMoving || dog.isMoving || drone.isMoving || owner.isMoving
-            || turning
+            || turning || !passing.isEmpty
         if moves || time < busyUntil { return .full }
         let lively = !still && (beat.pastime != nil || figures.contains(where: isLively))
         return lively ? .calm : .rest

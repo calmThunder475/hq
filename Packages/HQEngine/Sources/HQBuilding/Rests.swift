@@ -26,34 +26,34 @@ extension FloorPlan {
                 perk: perk)
         }
         var out = (0..<4).map {
-            stand(21.95, 45.6 + 1.3 * Double($0), 90, "gym", "run", $0 < 2 ? nil : .machines, height: 0.19)
+            stand(30.35, 52.4 + 1.3 * Double($0), 90, "gym", "run", $0 < 2 ? nil : .machines, height: 0.19)
         }
         out += (0..<8).map {
-            stand(32.55, 15 + 0.95 * Double($0), -90, "play", "stand_type", $0 < 3 ? nil : .arcadeRow, kind: .quiet)
+            stand(40.95, 15 + 0.95 * Double($0), -90, "play", "stand_type", $0 < 3 ? nil : .arcadeRow, kind: .quiet)
         }
         out += (0..<3).map {
             sit(
-                24.7 + 1.2 * Double($0), 46.4, 0, "gym", $0 < 1 ? nil : .machines, deck: .hall, pose: "row",
+                33.1 + 1.2 * Double($0), 53.2, 0, "gym", $0 < 1 ? nil : .machines, deck: .hall, pose: "row",
                 kind: .active)
         }
         out += [
-            stand(31.7, 39.4, 90, "gym", "stretch"), stand(31.7, 41.1, 90, "gym", "stretch"),
-            sit(30.85, 31.4, -60, "mezzanine", nil, deck: .gallery),
-            sit(32.55, 31.4, 60, "mezzanine", nil, deck: .gallery),
-            stand(29.2, 45.35, 0, "gym", "punch", .boxingBag),
-            stand(21.35, 17.2, -90, "play", "cue", .pool), stand(24.4, 18.75, 160, "play", "mug", .pool, kind: .quiet),
-            stand(23.4, 20.95, 0, "play", "stand_type", .foosball),
-            stand(23.4, 22.45, 180, "play", "stand_type", .foosball),
-            stand(28.4, 15.5, 0, "play", "punch", .tableTennis), stand(28.4, 19.1, 180, "play", "punch", .tableTennis),
-            stand(21.45, 26.3, -90, "play", "putt", .puttingGreen, height: 0.05),
-            stand(28.7, 52.6, 0, "gym", "climb", .climbingWall, height: 2.3),
-            stand(25.8, 38.8, 15, "gym", "shoot", .court), stand(23.1, 40.4, -60, "gym", "stand", .court, kind: .quiet),
-            stand(23.6, 32.5, 0, "play", "mug", .aquarium, kind: .quiet),
-            stand(32.7, 24.65, 0, "karaoke", "talk", .karaoke, deck: .gallery, kind: .quiet),
+            stand(40.1, 46.2, 90, "gym", "stretch"), stand(40.1, 47.9, 90, "gym", "stretch"),
+            sit(39.25, 38.2, -60, "mezzanine", nil, deck: .gallery),
+            sit(40.95, 38.2, 60, "mezzanine", nil, deck: .gallery),
+            stand(37.6, 52.15, 0, "gym", "punch", .boxingBag),
+            stand(29.75, 17.2, -90, "play", "cue", .pool), stand(32.8, 18.75, 160, "play", "mug", .pool, kind: .quiet),
+            stand(31.8, 20.95, 0, "play", "stand_type", .foosball),
+            stand(31.8, 22.45, 180, "play", "stand_type", .foosball),
+            stand(36.8, 15.5, 0, "play", "punch", .tableTennis), stand(36.8, 19.1, 180, "play", "punch", .tableTennis),
+            stand(29.85, 33.1, -90, "play", "putt", .puttingGreen, height: 0.05),
+            stand(37.1, 59.4, 0, "gym", "climb", .climbingWall, height: 2.3),
+            stand(34.2, 45.6, 15, "gym", "shoot", .court), stand(31.5, 47.2, -60, "gym", "stand", .court, kind: .quiet),
+            stand(32, 39.3, 0, "play", "mug", .aquarium, kind: .quiet),
+            stand(41.1, 31.45, 0, "karaoke", "talk", .karaoke, deck: .gallery, kind: .quiet),
             stand(-17.3, 14.0, 90, "pantry", "mug", .pantry, kind: .quiet),
         ]
         out += (0..<4).map {
-            sit(32.5, 36.6 + 2.2 * Double($0), -90, "nap pods", .napPods, deck: .gallery, pose: "nap", kind: .nap)
+            sit(40.9, 43.4 + 2.2 * Double($0), -90, "nap pods", .napPods, deck: .gallery, pose: "nap", kind: .nap)
         }
         for group in Wing.seats {
             out += [-0.45, 0.45].map { sit(group.x + $0, group.y + 1.06, 180, "terrace", .terrace, deck: .roof) }

@@ -12,7 +12,7 @@ struct BudgetFields: View {
                 field("Tool calls", limit(\.toolCalls), "budget-calls")
                 field("Tokens", limit(\.tokens), "budget-tokens")
             }
-            Text("When it's used up, work on this goal stops and HQ asks you. Tokens count as on the Usage page.")
+            Text("When it's used up, work stops and HQ asks you.")
                 .font(Theme.label).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -36,35 +36,27 @@ struct BudgetFields: View {
     }
 }
 
-/// A goal's budget on the Task board: what is used of it, and a click to change it.
-struct BudgetButton: View {
-    let goal: GoalSummary
+/// A goal's budget, changed from the Task board.
+struct BudgetEditor: View {
+    @State var budget: GoalBudget
     let save: (GoalBudget) -> Void
-    @State private var isOpen = false
-    @State private var budget = GoalBudget()
+    let close: () -> Void
 
     var body: some View {
-        Button("Budget…") {
-            budget = goal.budget
-            isOpen = true
-        }
-        .accessibilityIdentifier("budget-\(goal.id)")
-        .popover(isPresented: $isOpen) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Usage budget").font(Theme.headline)
-                BudgetFields(budget: $budget)
-                HStack {
-                    Spacer()
-                    Button("Cancel", role: .cancel) { isOpen = false }
-                    Button("Save") {
-                        save(budget)
-                        isOpen = false
-                    }
-                    .keyboardShortcut(.defaultAction).accessibilityIdentifier("budget-save")
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Usage budget").font(Theme.headline)
+            BudgetFields(budget: $budget)
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel, action: close).keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    save(budget)
+                    close()
                 }
+                .mainButton().keyboardShortcut(.defaultAction).accessibilityIdentifier("budget-save")
             }
-            .padding(16).frame(width: 300)
         }
+        .padding(16).frame(width: 300)
     }
 }
 
@@ -87,26 +79,20 @@ struct BudgetCard: View {
 
     var body: some View {
         let isEnough = !budget.isExceeded(by: goal.used)
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.lamp)
-                .accessibilityLabel("Needs you")
-            VStack(alignment: .leading, spacing: 8) {
-                Text("\u{201C}\(goal.title)\u{201D} has used up its budget").font(Theme.headline)
-                Text("Used \(goal.used.line(of: goal.budget)). Its work is kept as it is.").font(Theme.body)
-                    .monospacedDigit().fixedSize(horizontal: false, vertical: true)
-                BudgetFields(budget: $budget)
-                HStack {
-                    Button("Raise budget") { actions.raise(goal.id, budget) }
-                        .disabled(!isEnough)
-                        .help(isEnough ? "The team goes on where it stopped." : "This is less than the goal has used.")
-                        .accessibilityIdentifier("raise-budget")
-                    Button("Stop goal") { actions.stop(goal.id) }
-                        .help("Nothing more is done. Its files stay until you discard the goal.")
-                        .accessibilityIdentifier("stop-goal")
-                }
-                .controlSize(.small)
+        NeedsYouCard(
+            title: "\u{201C}\(goal.title)\u{201D} has used up its budget",
+            about: "Used \(goal.used.line(of: goal.budget)). Its work is kept as it is."
+        ) {
+            BudgetFields(budget: $budget)
+            HStack {
+                Button("Raise budget") { actions.raise(goal.id, budget) }
+                    .mainButton().disabled(!isEnough)
+                    .help(isEnough ? "The team goes on where it stopped." : "This is less than the goal has used.")
+                    .accessibilityIdentifier("raise-budget")
+                Button("Stop goal") { actions.stop(goal.id) }
+                    .help("Nothing more is done. Its files stay until you discard the goal.")
+                    .accessibilityIdentifier("stop-goal")
             }
         }
-        .padding(.vertical, 8)
     }
 }

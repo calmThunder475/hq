@@ -1249,13 +1249,38 @@ Full text: `docs/owner-changes-2026-12-25-sharing-and-brains.md`.
   folder fence and the usual approval gate. A runner that other computers can reach, and a model that runs on a server, are refused.
 - "Your brains" comes first in the first-launch sheet until it is answered; Settings → Models → Brains has the same list.
 - Without Claude Code nobody reads the web and nobody trains at night, and its readiness lines are gone.
-- Sharing: `scripts/share-check` and `scripts/share-copy`, tried by `scripts/tests/share-test`. What a copy leaves out is in
+- Sharing: `scripts/share-check`, `scripts/share-copy` and `scripts/share-update`, tried by `scripts/tests/share-test`. What a copy leaves out is in
   `scripts/share-leave-out`. The owner pushes; HQ and Claude Code never do.
 
 Definition of done:
 - First launch asks for the main brain and the order, and Settings changes both.
 - At the main brain's limit its tasks go to the next Ready one, and new ones come back after the reset.
 - With Codex or Gemini as the main brain, the CEO and the reviewers have no tool that writes or runs a command.
+
+### Owner change 21: pop-ups that look like macOS (27 December 2026)
+
+`docs/owner-changes-2026-12-27-native-popups.md`; the four samples in `docs/gate-native` were approved on 27 December with teal as the
+accent. Everything that opens over or inside a window is made of system parts: `SetupPage`, `AskSheet`, `NeedsYouCard` and
+`InlineMessage` in `App/HQ/Native.swift`, the system inspector column, confirmation dialogs, notifications, and glass over the office.
+Colours and text styles are the system's (`Theme`). `scripts/native-check` keeps hand-drawn boxes out. Tests: every sheet photographed
+light and dark, glass with Reduce Transparency, Esc and Return on every sheet, the teal's contrast, pictures a second with glass.
+
+### Owner change 22: a clean UI and a more spacious, calmer office (27 December 2026)
+
+`docs/owner-changes-2026-12-27-clean-ui.md`. The owner approved `docs/gate-clean-ui` on 27 December 2026 with three fixes (decisions 478 to 480).
+
+- **Pages:** one prominent button a page, the rest in a menu or disclosure; `EmptyPage` for every empty one; the office bar in two groups; the demo
+  goal in the Help menu and on the readiness sheet.
+- **Hall:** 48.1 by 61.2 m (1.36 times the floor), 17 m high. `floorplan.py` and `FloorPlan.swift` hold the same numbers and tests on both sides keep
+  main aisles at 4 m, side aisles at 2.5 m and 3 m between zones, also after growing.
+- **Lanes:** `LaneMarks.swift` works out the two lines and their dashes, `Lanes.swift` paints and lights them.
+- **Names:** `Stage.Labels` says which are shown; `Stage.overlay` places them so that none overlap.
+- **Speed** (Apple M4, 16 GB, 60 employees, a window of 1,440 by 900 points): 58.6 pictures a second while flying and changing views, and 0.35% of one
+  core at rest. The heaviest view, the whole hall at night at 2,560 pixels wide, takes 15.7 ms a picture (18.0 ms for the slowest 5%).
+- **Design review of the plan, by hand:** what shows first 9, states 9, the owner's way through it 9, looking generated 8, matches DESIGN.md 9,
+  accessibility 8, open decisions 9. **Of the screenshots, by hand** (`/design-review` is for the web): hierarchy 9, type 9, spacing 8, colour 9, states 9,
+  wording 9, office by day 9, office at night 8, light and dark 9. The review led to three fixes: the ground outside at night was a muddy
+  olive, the Brains note was four lines long, and the empty Usage line wrapped.
 
 ### Eng review of the gate 1 changes (2026-12-19, after the M1 spike; auto-decided, binding)
 
@@ -4002,6 +4027,29 @@ Every rated pass is 8/10 or higher. The 3 open items belong to gate 1 and /desig
 | 457 | Owner change 20 | Recorded runs that quote gstack stay, with its MIT notice in LICENSES.md | Mechanical | P1 | the licence allows it when the notice goes along, and the tests need them | recording them again |
 | 458 | Owner change 20 | doctor asks for any one brain and calls gstack optional; bootstrap gets Blender only with --art | Taste | P5 | a friend with only Codex could not get past doctor | a second set of scripts for friends |
 | 459 | Owner change 20 | HQ is under the MIT licence, with the owner's public GitHub name on it; share-check allows the name given with --author in files, never its address | Owner rule | P1 | the owner chose both; the address is only needed on the commit | the owner's own name |
+| 460 | Owner change 21 | The accent is #1B6A66 in light and #218079 in dark: the icon's own tile colour made just dark enough, or light enough, for white words | Accessibility | P1 | the tile runs from #0C4244 to #1B6A66; the first is nearly black on a button, and a lighter one fails 4.5:1 | one teal for both |
+| 461 | Owner change 21 | Links in a line of text use a lighter teal in dark (#6CC5BB) | Accessibility | P5 | the button teal is too dim as words on a dark window | system blue links |
+| 462 | Owner change 21 | HQ's own panel colours leave the asset catalog; views name colours by role and get the system's | Owner rule | P4 | they then follow Increase Contrast and the text size by themselves | keep warm greys |
+| 463 | Owner change 21 | One card (NeedsYouCard), one message (InlineMessage), one setup page and one sheet carry every pop-up | Simpler | P4 | the brief's list is long, and a system look comes from few parts used everywhere | restyle each view alone |
+| 464 | Owner change 21 | Things that wait are also notifications, but only while HQ is in the background; their one action is Show in HQ | Fits the brief | P1 | a choice between options can't be made well from a banner; approvals keep Allow once and Deny | answer everything from the banner |
+| 465 | Owner change 21 | Esc on the first launch's first page closes it and HQ asks again next time | Owner rule | P5 | the brief wants every sheet to close with Esc; skipping isn't an answer | no way out |
+| 466 | Owner change 21 | scripts/native-check fails on hand-drawn outlines, borders and shadows, in the commit hook; a reason in a comment allows one | Fits the brief | P1 | nothing in App/HQ needs one today | a style rule nobody checks |
+| 467 | Owner change 21 | "qa" stays in the skill map although gstack 1.116 (27 December) no longer has it; without it the QA cards use their own checklist | Keep the choice open | P5 | an older or later gstack may have it, and the fallback already works | drop it from the map |
+| 468 | Owner change 22 | One prominent button a page: of several Inbox cards only the first has it | Fits the brief | P5 | the brief wants one main action a screen, and every card needs its own buttons | a prominent button on every card |
+| 469 | Owner change 22 | What a page no longer shows (model line, budget, project and brain of a new goal, floors) is one step away in a tooltip, menu or disclosure | Keep everything | P1 | calmer without losing anything | remove it |
+| 470 | Owner change 22 | The hall is 48.1 by 61.2 m and 17 m high, 1.36 times the floor | Fits the brief | P1 | at least 1.3 times was asked, and the speed holds | 1.5 times, which costs more pictures a second |
+| 471 | Owner change 22 | Lanes are worked out from the same paths robots drive on, and light up within about a metre of one that moves | Truth rule | P1 | paint and driving can't drift apart | a drawn texture |
+| 472 | Owner change 22 | One badge for each department, also when it has two floors; Engineering's two teams keep one each (names: decision 479) | Fits the brief | P5 | each name exactly once | one badge a floor |
+| 473 | Owner change 22 | From three people at the outbox on, one tag says "Needs you: X and 2 more" | No overlap | P5 | a pile of tags covers the door | a tag for each |
+| 474 | Owner change 22 | The robots that wait get the same tag as people, also while the badges show | Fits the brief | P1 | "show who is waiting" holds for everyone | the face screen alone |
+| 475 | Owner change 22 | After dark the ground outside is dim and cool | Design review | P5 | warm light on grass looked muddy | leave it |
+| 476 | Owner change 22 | Behind other windows a changed view is stepped to its end and drawn once; news alone draws nothing | Fits the brief | P1 | never stale, and the idle target holds | keep drawing slowly |
+| 477 | Owner change 22 | Reference pictures of every state were remade; two robot pictures are taken from another side, because the door and a frame hid the robot | Tests that prove something | P1 | a picture of a door can't show a wrong pose | keep the viewpoint |
+| 478 | Owner change 22 | The status line counts the people at work, as the badges do, and what waits as the Inbox does; with one thing waiting a click opens that card, with more the list | Owner's answer | — | it counted tasks, so a CEO planning a goal was "1 working" on the badge and nobody in the line | count tasks |
+| 479 | Owner change 22 | The badges read "Engineering: build and DevOps" and "Engineering: quality and security", also in Go to and the map; further Engineering floors count with the first | Owner's answer | — | the owner's words | "Quality & security" |
+| 480 | Owner change 22 | A walk starts 4 m further in, past the rug, looking at the first desks, the hub and the stair | Owner's answer | — | six starts were drawn; this one shows most of the office and no rug | nearer the reception |
+| 481 | Sharing | `scripts/share-update` adds main to the shared copy as one commit by the copy's own author. It is made and checked in a temporary clone, and the copy moves forward only when it is fit to share | Owner's answer | — | the copy is public now, so its history must never be rewritten | a new copy each time |
+| 482 | Sharing | The before and after pictures of change 22 stay out of the shared copy, like those of earlier rounds | Consistency | P5 | decision 456 | share them |
 
 ### Eng review of the gate 1 changes: record (2026-12-19)
 

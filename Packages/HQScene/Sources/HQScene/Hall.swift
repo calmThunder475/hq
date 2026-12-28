@@ -21,6 +21,8 @@ import RealityKit
     let minute: Entity
     private var floors: [Deck: Entity] = [:]
     private(set) var tape: Entity?
+    let lanes: Lanes
+    let outside: Outside
     var tapeOff: [Entity: [any RealityKit.Material]] = [:]
     private var hubScreens: [Entity] = []
     private var decision: String?
@@ -34,6 +36,10 @@ import RealityKit
     private var isClockLit = false
     private var dial: [any RealityKit.Material]?
     private(set) var pendants: [String: Entity] = [:]
+    /// What shines in them at night.
+    private var bulbs: [Entity] = []
+    private lazy var bulb = MeshResource.generateCylinder(height: 0.012, radius: 0.74)
+    private lazy var shine = pieces.glow("FFDDAA", 3.2)
     let doors = GlassDoors(), trifles = Trifles()
     var read: [ObjectIdentifier: MeshShapes] = [:]
 
@@ -60,11 +66,13 @@ import RealityKit
         self.building = building
         self.pieces = pieces
         fixedRoot = fixed
+        lanes = Lanes(pieces)
+        outside = Outside(pieces)
         lift = pieces.copy("platform")
         crane = pieces.copy("crane")
         hour = pieces.copy("hour")
         minute = pieces.copy("minute")
-        root.addChild(fixed)
+        for entity in [fixed, lanes.root, outside.root] { root.addChild(entity) }
         root.addChild(grown)
         putFixed()
         putGrown()
@@ -115,7 +123,7 @@ import RealityKit
         for car in Wing.cars { put("car_" + car.name, car.spot, height: 0.004, in: fixed) }
         let places: [(String, FloorPlan.Place)] = [
             ("charging", .charging), ("server_room", .server), ("balcony", .balcony), ("unpacking", .unpacking),
-            ("care", .care),
+            ("care", .care), ("reception", .reception),
         ]
         for (name, place) in places {
             put(name, Spot(place.center, deck: place.upstairs ? .gallery : .hall), in: fixed)
@@ -127,7 +135,7 @@ import RealityKit
             in: fixed)
         for entity in [lift, crane, hour, minute] { fixed.addChild(entity) }
         crane.position = Vec(Point(0, Self.craneHome))
-        let clock = Vec(Point(FloorPlan.clock.x, FloorPlan.long + 0.04), 9.75)
+        let clock = Vec(Point(FloorPlan.clock.x, FloorPlan.long + 0.04), FloorPlan.clockHeight)
         (hour.position, minute.position) = (clock, clock + Vec(0, 0, 0.02))
         setLift(0)
         hubScreens = []
@@ -136,9 +144,11 @@ import RealityKit
     // MARK: What grows
 
     private func putGrown() {
-        (desks, pendants, floors) = ([:], [:], [:])
+        (desks, pendants, floors, bulbs) = ([:], [:], [:], [])
         trifles.clear()
         grown.addChild(Meshes.ground(rows: building.rows, pieces))
+        lanes.paint(rows: building.rows)
+        outside.lay(front: building.front)
         for row in 0..<building.rows {
             // The model is one 6.8 m bay; a row of floors is a step long.
             let bay = put("bay", Spot(Point(0, -Double(row + 1) * FloorPlan.step)))
@@ -188,6 +198,11 @@ import RealityKit
         let pendant = put("pendant", Spot(cell.center, deck: cell.deck))
         pendant.name = "sign_pendant"  // only the walk-in view draws it
         pendants[id] = pendant
+        let light = ModelEntity(mesh: bulb, materials: [shine])
+        light.position.y = 4.375
+        light.isEnabled = isClockLit
+        pendant.addChild(light)
+        bulbs.append(light)
     }
 
     private func putDesks(_ zone: String) {
@@ -234,7 +249,9 @@ import RealityKit
     }
 
     // MARK: What changes
+}
 
+extension Hall {
     func showBoards(_ boards: [Board]) {
         let isWall = building.perks.contains(.ledWall)
         let images = isWall ? Pictures.wall(boards) : boards.map(Pictures.board)
@@ -257,6 +274,7 @@ import RealityKit
     func setClock(_ hours: Double, isLit: Bool) {
         if isLit != isClockLit {
             isClockLit = isLit
+            bulbs.forEach { $0.isEnabled = isLit }
             fixed.each { entity in
                 guard entity.name.hasPrefix("dial") || entity.parent?.name.hasPrefix("dial") == true,
                     let model = entity.components[ModelComponent.self]

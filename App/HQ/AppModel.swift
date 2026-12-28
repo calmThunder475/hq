@@ -1,4 +1,3 @@
-import AppKit
 import HQBuilding
 import HQCanary
 import HQCompany
@@ -16,7 +15,7 @@ import SwiftUI
 final class AppModel {
     private(set) var office: Office?
     private(set) var launchProblem: String?
-    private(set) var checks: [ReadinessCheck] = []
+    var checks: [ReadinessCheck] = []
     private(set) var banners: [Banner] = []
     var snapshot = OfficeSnapshot()
     private(set) var canaryRunning = false
@@ -95,7 +94,7 @@ final class AppModel {
     let notifier = Notifier()
     /// Answers that arrived (from a notification) before the office was open.
     private(set) var queued: [(String, ApprovalAnswer)] = []
-    private var notified: Set<String> = []
+    var notified: Set<String> = []
     private var polling: Task<Void, Never>?
 
     static let readinessSeenKey = "readiness.seen"
@@ -111,7 +110,14 @@ final class AppModel {
 
     /// Why no new work can start, in a few words.
     var pausedBecause: String? { launchProblem ?? banners.first { !$0.informational }?.reason }
-    var statusLine: String { snapshot.statusLine(paused: pausedBecause) }
+    /// How many people are at work in the office: what its badges add up to. Nil until the office has been read.
+    var atWork: Int?
+    /// The bottom left of the office and the menu bar say the same as the badges and the Inbox's count.
+    var statusLine: String {
+        var now = snapshot
+        now.working = atWork ?? now.working
+        return now.statusLine(paused: pausedBecause)
+    }
     var hasPausingBanner: Bool { banners.contains { !$0.informational && !$0.isCalm } }
     /// Why a new goal would wait, if it would.
     var waitReason: String? { banners.first { !$0.informational }?.sentence }
@@ -154,6 +160,10 @@ final class AppModel {
             self?.answer(id, answer)
         }
         notifier.onDigest = { [weak self] in self?.openDigest() }
+        notifier.onShow = { [weak self] id in
+            guard let self, let item = snapshot.items.first(where: { $0.id == id }) else { return }
+            open(item)
+        }
     }
 
     /// Called by the app delegate and by the window; only the first call opens the office.
@@ -240,13 +250,7 @@ final class AppModel {
         await pullInspector(office)
         if section == .activity { await activity.pull(office) }
         if section == .meetings { await meetings.pull(office) }
-        for approval in snapshot.approvals where !notified.contains(approval.id) {
-            notified.insert(approval.id)
-            notifier.post(approval)
-        }
-        let open = Set(snapshot.approvals.map(\.id))
-        notifier.withdraw(notified.subtracting(open))
-        notified.formIntersection(open)
+        notifyOwner(snapshot)
     }
 
     /// Something that went well: shown once, for a few seconds or until the owner closes it (trial finding 24). A

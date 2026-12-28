@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import HQOrchestrator
 import HQRuntime
@@ -10,12 +11,16 @@ import HQRuntime
 @MainActor
 final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     static let category = "hq.approval"
+    static let waiting = "hq.waiting"
+    static let show = "hq.show"
     nonisolated static let digest = "hq.digest"
     static let allowOnce = "hq.allow-once"
     static let deny = "hq.deny"
 
     var onAnswer: ((String, ApprovalAnswer) -> Void)?
     var onDigest: (() -> Void)?
+    /// The card a notification is about.
+    var onShow: ((String) -> Void)?
     /// False when the owner turned notifications off; approvals stay in the Inbox and the menu bar.
     private(set) var allowed = true
     private var active = false
@@ -34,7 +39,11 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             identifier: Self.allowOnce, title: "Allow once", options: [.authenticationRequired])
         let deny = UNNotificationAction(identifier: Self.deny, title: "Deny", options: [.destructive])
         center.setNotificationCategories([
-            UNNotificationCategory(identifier: Self.category, actions: [allow, deny], intentIdentifiers: [])
+            UNNotificationCategory(identifier: Self.category, actions: [allow, deny], intentIdentifiers: []),
+            UNNotificationCategory(
+                identifier: Self.waiting,
+                actions: [UNNotificationAction(identifier: Self.show, title: "Show in HQ", options: [.foreground])],
+                intentIdentifiers: []),
         ])
         center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             Task { @MainActor in self.allowed = granted }
@@ -51,6 +60,19 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         content.sound = .default
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: approval.id, content: content, trigger: nil))
+    }
+
+    /// A question, plan, budget or Report that waits: it is answered in HQ, so the only button leads there.
+    func post(_ item: OwnerItem) {
+        guard active, allowed else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Waiting for you"
+        content.body = MenuBarContent.line(item)
+        content.categoryIdentifier = Self.waiting
+        content.userInfo = ["item": item.id]
+        content.sound = .default
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: item.id, content: content, trigger: nil))
     }
 
     /// Something the owner should know, once per launch.
@@ -96,10 +118,12 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         let id = response.notification.request.content.userInfo["approval"] as? String
+        let item = response.notification.request.content.userInfo["item"] as? String
         let action = response.actionIdentifier
         let isDigest = response.notification.request.identifier == Self.digest
         await MainActor.run {
             if isDigest { onDigest?() }
+            if let item, action != UNNotificationDismissActionIdentifier { onShow?(item) }
             guard let id else { return }
             switch action {
             case Self.allowOnce: onAnswer?(id, .allowOnce)
@@ -113,5 +137,19 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         [.banner, .sound, .list]
+    }
+}
+
+extension AppModel {
+    /// One notification for each thing that waits; it goes away once the thing is answered.
+    func notifyOwner(_ snapshot: OfficeSnapshot) {
+        for approval in snapshot.approvals where notified.insert(approval.id).inserted { notifier.post(approval) }
+        for item in snapshot.items where item.kind != .heldCall && notified.insert(item.id).inserted {
+            // With HQ in front, the Inbox's number says it.
+            if !NSApp.isActive { notifier.post(item) }
+        }
+        let open = Set(snapshot.approvals.map(\.id) + snapshot.items.map(\.id))
+        notifier.withdraw(notified.subtracting(open))
+        notified.formIntersection(open)
     }
 }

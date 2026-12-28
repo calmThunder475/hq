@@ -127,8 +127,14 @@ struct OfficeKeysTests: OfficeInAWindow {
         #expect(window.sheets.isEmpty)
     }
 
-    @Test("after a panel closes, W moves the camera", arguments: Panel.allCases)
-    func keysComeBack(panel: Panel) async throws {
+    /// In two halves, so that they can run beside each other.
+    @Test("after a panel closes, W moves the camera", arguments: Panel.allCases.prefix(6))
+    func keysComeBack(panel: Panel) async throws { try await closeThenMove(panel) }
+
+    @Test("after another panel closes, W moves the camera", arguments: Panel.allCases.dropFirst(6))
+    func keysComeBackToo(panel: Panel) async throws { try await closeThenMove(panel) }
+
+    private func closeThenMove(_ panel: Panel) async throws {
         let model = quietModel(), hall = model.hall
         let (window, _) = try await open(model, MainWindow(model: model))
         defer { window.close() }

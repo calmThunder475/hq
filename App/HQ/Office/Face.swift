@@ -25,7 +25,6 @@ struct Face: View {
             }
             .frame(width: size, height: size)
             .clipShape(.circle)
-            .overlay(Circle().stroke(Theme.separator, lineWidth: 1))
             .accessibilityHidden(true)
             .task(id: "\(worker.role) \(worker.look) \(model.hall.state)") {
                 await model.hall.drawPortrait(of: worker)

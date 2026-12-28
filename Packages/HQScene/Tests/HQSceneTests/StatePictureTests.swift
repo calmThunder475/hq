@@ -63,7 +63,10 @@ import Testing
             for _ in 0..<40 { stage.step(1.0 / 20) }
             stage.watch(worker)
             for _ in 0..<40 { stage.step(1.0 / 20) }
-            if stage.crowd.figures[worker]?.look == .toolbot { Self.goInFront(of: worker, stage) }
+            if stage.crowd.figures[worker]?.look == .toolbot {
+                // From the other side where the door or the simulator's frame would stand in between.
+                Self.goInFront(of: worker, stage, side: ["waiting": -100, "training": 0][state] ?? 25)
+            }
             for _ in 0..<40 { stage.step(1.0 / 20) }
             let whole = try #require(try await painter.picture(640, 460))
             let image = try #require(
@@ -95,10 +98,10 @@ import Testing
     }
 
     /// A little to the side of the face, where a robot's state is.
-    private static func goInFront(of worker: String, _ stage: Stage) {
+    private static func goInFront(of worker: String, _ stage: Stage, side: Double) {
         let way = stage.camera.lens.eye - stage.camera.lens.target
         let facing = stage.crowd.figures[worker]?.spot.facing ?? 0
-        let turn = (facing + 180 + 25) * .pi / 180 - atan2(Double(way.x), Double(way.z))
+        let turn = (facing + 180 + side) * .pi / 180 - atan2(Double(way.x), Double(way.z))
         stage.camera.drag(-remainder(turn, 2 * .pi) / 0.005, -60)
     }
 

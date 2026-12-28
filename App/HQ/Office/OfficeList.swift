@@ -24,6 +24,11 @@ struct OfficeList: View {
                         ForEach(people(badge.id, building)) { worker in row(worker, doing[worker.id]) }
                     }
                 }
+                // Their names are hidden in the picture until the owner is near; here they always are.
+                ForEach(model.hall.destinations.filter { $0.group == .rooms }) { place in
+                    Button("Go to \(place.name)") { model.hall.go(to: place) }
+                        .accessibilityIdentifier("place-\(place.id)")
+                }
                 ForEach(model.snapshot.items) { item in
                     Button("Waiting for you: \(item.title)") { model.open(item) }
                         .accessibilityIdentifier("parcel-\(item.id)")

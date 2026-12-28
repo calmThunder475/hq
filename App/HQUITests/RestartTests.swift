@@ -36,17 +36,20 @@ final class RestartTests: HQUITestCase {
         app.textViews["goal-prompt"].typeText("Create hello.txt.")
         app.buttons["Queue this goal"].click()
         app.typeKey("2", modifierFlags: .command)
-        let discard = app.buttons["discard-goal"].firstMatch
-        XCTAssertTrue(discard.waitForExistence(timeout: 10))
-        discard.click()
+        let more = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'goal-more-'"))
+            .firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 10))
+        more.click()
+        app.menuItems["discard-goal"].firstMatch.click()
         let dialog = app.windows["main"].sheets.firstMatch
         XCTAssertTrue(dialog.buttons["Discard goal"].waitForExistence(timeout: 5), "it asks first")
         dialog.buttons["Cancel"].click()
         XCTAssertTrue(app.staticTexts["Write hello"].waitForExistence(timeout: 5))
-        discard.click()
+        more.click()
+        app.menuItems["discard-goal"].firstMatch.click()
         XCTAssertTrue(dialog.buttons["Discard goal"].waitForExistence(timeout: 5))
         dialog.buttons["Discard goal"].click()
-        let empty = app.staticTexts["No goals yet. Press ⌘N to give the CEO one."]
+        let empty = app.staticTexts["No goals yet. Give the CEO one."]
         XCTAssertTrue(empty.waitForExistence(timeout: 10))
         let notice = app.staticTexts["notice"]
         XCTAssertTrue(notice.waitForExistence(timeout: 3), "it says what happened")

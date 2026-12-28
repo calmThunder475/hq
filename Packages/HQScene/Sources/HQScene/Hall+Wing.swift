@@ -83,7 +83,7 @@ extension Hall {
         let above = zip(Wing.tape(perks), kept).filter { $0.0.zone == .deck }.map(\.1)
         for (lines, height) in [(ground, 0.012), (above, FloorPlan.deck + 0.012)] {
             floor(.hall).addChild(
-                Meshes.entity(lines.map { Meshes.ribbon($0, 0.07, height) }, pieces.flat("E3B23C", 0.7)))
+                Meshes.entity(lines.map { Meshes.ribbon($0, 0.07, height) }, pieces.flat("8FA3A0", 0.7)))
         }
         if perks.contains(.pantry) { brought[.pantry] = [put("pantry", Spot(Wing.pantry))] }
         if perks.contains(.phoneRow) { brought[.phoneRow] = Wing.moreBooths.map { put("booth", $0) } }

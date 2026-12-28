@@ -40,9 +40,9 @@ extension FloorPlan {
     static let roomDoors: [Door] = {
         let meeting = Place.meeting.box, training = Place.training.box, server = Place.server.box
         let glass = [
-            Door(spot: Spot(Point(-4.125, meeting.near), deck: .gallery), wide: 1.25, high: 2.12),
+            Door(spot: Spot(Point(-2.125, meeting.near), deck: .gallery), wide: 1.25, high: 2.12),
             Door(spot: Spot(Point(training.right, 21.5), facing: 90, deck: .gallery), wide: 1.4, high: 2.12),
-            Door(spot: Spot(Point(server.right, 33), facing: 90), wide: 1.2, high: 2.12),
+            Door(spot: Spot(Point(server.right, 35), facing: 90), wide: 1.2, high: 2.12),
         ]
         return glass
             + huddles.map {
@@ -51,13 +51,13 @@ extension FloorPlan {
     }()
 
     /// From the hall into the garage, the play zone and the gym.
-    public static let wingDoors = [12.6, 24.7, 40.0].map {
+    public static let wingDoors = [12.6, 24.7, 46.8].map {
         Door(spot: Spot(Point(Wing.west, $0), facing: -90), wide: 1.2, high: 2.12)
     }
     static let podcastDoor = Door(
         spot: Spot(Point(Wing.podcast.left + 0.6, Wing.podcast.near)), wide: 1.0, high: 2.12)
     static let karaokeDoor = Door(
-        spot: Spot(Point(30.3, 24.9), facing: -90, deck: .gallery), wide: 1.0, high: 2.12)
+        spot: Spot(Point(38.7, 31.7), facing: -90, deck: .gallery), wide: 1.0, high: 2.12)
 
     static func front(_ booth: Spot) -> Door {
         Door(spot: booth.offset(0, -FloorPlan.booth.front), wide: 0.88, high: 1.98)

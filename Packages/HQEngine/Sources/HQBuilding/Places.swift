@@ -8,7 +8,7 @@ extension FloorPlan {
         let ways: [Double]
     }
     static let pods = [
-        Pod(middle: Point(-1.5, 0), ways: [120, 240]), Pod(middle: Point(1.5, 0), ways: [60, 300]),
+        Pod(middle: Point(-1.75, 0), ways: [120, 240]), Pod(middle: Point(1.75, 0), ways: [60, 300]),
     ]
     public static let seatsPerZone = 8, seatsPerPod = 4
     /// Half a desk, how far out from its pod's middle it stands, and how much higher a standing desk is.
@@ -92,7 +92,7 @@ extension FloorPlan {
     /// Where people go when they have no task: the lounge, a coffee corner on each side, the Library, then the gallery's
     /// armchairs.
     static let sofas: [(turn: Double, seats: Double)] = [(90, 3), (-30, 3), (210, 3)], sofaOut = 2.5, armchairOut = 2.7
-    static let nooks = [Point(-17, 36.4), Point(-17, 43.2), Point(17.2, 51.6)]
+    static let nooks = [Point(-17, 38.0), Point(-17, 47.2), Point(25.2, 58.4)]
     public static let breaks: [Rest] = {
         let lounge = Cell(1, 2).center
         func sofa(_ turn: Double, _ x: Double) -> Rest {
@@ -110,12 +110,12 @@ extension FloorPlan {
             Rest(spot: Spot(Point(x, y), facing: turn), place: place, sits: false)
         }
         return [
-            sofa(90, 0), stand(10.0, 48.05, 200, "coffee"), stand(-9.9, 50.15, 20, "library"), sofa(-30, -0.45),
-            stand(-15.65, 17.8, 190, "kitchen"), chair(-7.4, 49.7, 150, "library"), easy(150),
-            stand(11.2, 47.9, 100, "coffee"), stand(-15.6, 19.0, 60, "kitchen"), sofa(210, 0.45),
-            chair(-10.6, 49.7, -150, "library"), sofa(90, 0.9), stand(12.7, 47.95, 230, "coffee"), easy(30),
-            stand(-15.7, 20.6, 130, "kitchen"), sofa(-30, 0.45), stand(13.8, 47.9, 120, "coffee"), sofa(210, -0.45),
-            sofa(90, -0.9), stand(-8.3, 50.15, -10, "library"),
+            sofa(90, 0), stand(14.7, 54.85, 200, "coffee"), stand(-8.9, 56.95, 20, "library"), sofa(-30, -0.45),
+            stand(-15.65, 17.8, 190, "kitchen"), chair(-6.4, 56.5, 150, "library"), easy(150),
+            stand(15.9, 54.7, 100, "coffee"), stand(-15.6, 19.0, 60, "kitchen"), sofa(210, 0.45),
+            chair(-9.6, 56.5, -150, "library"), sofa(90, 0.9), stand(17.4, 54.75, 230, "coffee"), easy(30),
+            stand(-15.7, 20.6, 130, "kitchen"), sofa(-30, 0.45), stand(18.5, 54.7, 120, "coffee"), sofa(210, -0.45),
+            sofa(90, -0.9), stand(-7.3, 56.95, -10, "library"),
         ]
             + nooks.flatMap { nook in
                 [
@@ -139,18 +139,31 @@ extension FloorPlan {
         [Place.charging.center] + (rows > 0 ? [Place.charging.center + Point(0, -3.25)] : [])
     }
 
+    /// Large plants and long benches on the ground, few of each, beside the ways and at the walls (owner change 22).
+    public static let plants = [
+        (-18.5, 23.2), (-18.5, 29.0), (-18.5, 40.6), (27.6, 20.4), (27.6, 41.6), (27.6, 52.4), (-7.0, 4.3), (-1.8, 4.3),
+        (27.6, 7.4), (29.4, 22.7), (29.5, 30.9), (41.8, 25.0), (41.9, 42.2),
+    ].map { Point($0.0, $0.1) }
+    public static let benches = [
+        Spot(Point(-18.7, 43.6), facing: 90), Spot(Point(27.7, 17.0), facing: -90),
+        Spot(Point(27.7, 44.6), facing: -90), Spot(Point(-6.0, 1.2), facing: 180),
+        Spot(Point(34.0, 25.3), facing: 0), Spot(Point(34.0, 29.3), facing: 180),
+    ]
+
     /// The outbox shelf stands along the wall beside the door; whoever waits looks at it, in rows of six.
     public static func waiting(_ number: Int) -> Spot {
-        Spot(Point(-17.85 + 0.85 * Double(number / 6), 4.85 + 0.65 * Double(number % 6)), facing: 90)
+        Spot(Point(-17.85 + 0.85 * Double(number / 6), 5.25 + 0.65 * Double(number % 6)), facing: 90)
     }
     /// The owner's own figure: beside the outbox, or at their balcony's rail.
-    public static let ownerAtOutbox = Spot(Point(-16.1, 4.9), facing: 70)
+    public static let ownerAtOutbox = Spot(Point(-16.1, 5.6), facing: 70)
     public static let ownerOnBalcony = Spot(Place.balcony.center + Point(1.9, 0.6), facing: -100, deck: .gallery)
+    /// Where a walk begins: a few steps in from the door, past the welcome rug, with the whole office ahead (owner change 22).
+    public static let welcome = Spot(Point(-13.2, 6.4), facing: -58)
     public static let outside = Spot(Point(west - 0.7, 2.8), facing: -90)
     public static let inside = Spot(Point(west + 0.9, 2.8), facing: -90)
     /// The crate: a new robot rolls out of it.
     public static let crate = Spot(Place.unpacking.center + Point(-0.55, 0.55), facing: 218)
     public static let greeter = Spot(Point(-16.1, 11.5), facing: 80)
-    /// Where HR says hello to someone at the door.
-    public static let doorGreeter = Spot(Point(-16.6, 3.7), facing: 110)
+    /// Where HR says hello to someone at the door: before the reception desk (owner change 22).
+    public static let doorGreeter = Spot(Point(-8.4, 3.4), facing: 90)
 }

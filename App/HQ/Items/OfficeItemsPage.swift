@@ -15,11 +15,8 @@ struct OfficeItemsPage: View {
     /// The whole page: what the snapshot test renders.
     var content: some View {
         VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Office items").font(Theme.title).accessibilityAddTraits(.isHeader)
-                Text("What you switch off leaves the office. Switch it on again and it comes back.")
-                    .font(Theme.body).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
-            }
+            Text("Office items").font(Theme.title).accessibilityAddTraits(.isHeader)
+                .help("What you switch off leaves the office. Switch it on again and it comes back.")
             ForEach(Perk.Group.allCases, id: \.self) { group in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(group.title).font(Theme.section).accessibilityAddTraits(.isHeader)
@@ -34,14 +31,10 @@ struct OfficeItemsPage: View {
 
     private func row(_ perk: Perk) -> some View {
         Toggle(isOn: Binding(get: { perks.contains(perk) }, set: { set(perk, $0) })) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(perk.title).font(Theme.body)
-                Text(perk.detail).font(Theme.label).foregroundStyle(Theme.textMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(perk.title).font(Theme.body).frame(maxWidth: .infinity, alignment: .leading)
         }
         .toggleStyle(.switch).controlSize(.small)
+        .help(perk.detail).accessibilityHint(perk.detail)
         .accessibilityIdentifier("perk-\(perk.rawValue)")
     }
 }

@@ -1,8 +1,7 @@
 import HQRuntime
 import SwiftUI
 
-/// DESIGN.md "Banners": full width under the toolbar, the code in mono, one sentence, a "last checked" time in
-/// label style and one fix button. Never over the office.
+/// DESIGN.md "Banners": under the toolbar, one sentence, its code and when it was last checked, and one button.
 struct BannerRow: View {
     let banner: Banner
     let model: AppModel
@@ -10,31 +9,22 @@ struct BannerRow: View {
     private var isQuiet: Bool { banner.informational || banner.isCalm }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: isQuiet ? "info.circle" : "exclamationmark.triangle.fill")
-                .foregroundStyle(isQuiet ? Theme.info : Theme.brick)
+        InlineMessage(
+            symbol: isQuiet ? "info.circle.fill" : "exclamationmark.triangle.fill",
+            tint: isQuiet ? Theme.info : Theme.brick, meaning: isQuiet ? "Notice" : "Problem"
+        ) {
             VStack(alignment: .leading, spacing: 2) {
-                (Text(banner.code).font(Theme.mono) + Text("  ") + Text(banner.sentence).font(Theme.body))
-                    .foregroundStyle(isQuiet ? Theme.ink : Theme.brick)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Last checked \(banner.checkedAt, format: .relative(presentation: .named))")
-                    .font(Theme.label)
-                    .foregroundStyle(Theme.textMuted)
+                Text(banner.sentence).fixedSize(horizontal: false, vertical: true)
+                Text("\(banner.code) · Last checked \(banner.checkedAt, format: .relative(presentation: .named))")
+                    .font(.subheadline).foregroundStyle(.secondary)
             }
-            Spacer(minLength: 12)
+        } buttons: {
             if banner.fix == .runCanary {
-                SelfTestControl(model: model, id: "banner-self-test").controlSize(.small)
+                SelfTestControl(model: model, id: "banner-self-test")
             } else {
-                Button(banner.fixTitle) { model.perform(banner.fix) }.controlSize(.small)
+                Button(banner.fixTitle) { model.perform(banner.fix) }
             }
         }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 12)
-        .background(
-            isQuiet ? Theme.surfaceRaised : Theme.bannerError,
-            in: RoundedRectangle(cornerRadius: 6)
-        )
-        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("banner-\(banner.code)")
     }
 }
@@ -59,45 +49,34 @@ struct ReadinessSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Getting HQ ready").font(Theme.title)
-            Text(
-                Readiness.canRunRealWork(model.checks)
-                    ? "Everything real work needs is in place. Try the demo first: it uses no quota."
-                    : "The demo works now and uses no quota. Real goals wait until the lines marked below are fixed."
-            )
-            .font(Theme.body)
-            .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(model.checks) { check in
-                    CheckRow(check: check)
-                    if check.id != model.checks.last?.id { Divider() }
-                }
+        SetupPage(
+            symbol: "checklist", title: "Getting HQ ready",
+            words: Readiness.canRunRealWork(model.checks)
+                ? "Everything real work needs is in place. Try the demo first: it uses no quota."
+                : "The demo works now and uses no quota. Real goals wait until the lines marked below are fixed."
+        ) {
+            Section { ForEach(model.checks) { CheckRow(check: $0) } }
+            if let result = model.selfTest {
+                Section { SelfTestResultRow(result: result) { model.selfTest = nil } }
             }
-            .padding(.horizontal, 12)
-            .background(Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.separator))
-            if let result = model.selfTest { SelfTestResultRow(result: result) { model.selfTest = nil } }
-            HStack {
-                Button("Check again") { Task { await model.recheck() } }
-                if model.checks.contains(where: { $0.kind == .canary && !$0.passed })
-                    && model.checks.contains(where: { $0.kind == .claude && $0.passed })
-                {
-                    SelfTestControl(model: model, id: "sheet-self-test")
-                }
-                Spacer()
-                Button("Not now") {
-                    model.defaults.set(true, forKey: AppModel.readinessSeenKey)
-                    dismiss()
-                }
-                Button("Run demo goal") { model.runDemo() }
-                    .mainButton()
-                    .keyboardShortcut(.defaultAction)
-                    .accessibilityIdentifier("run-demo")
+        } leading: {
+            Button("Check again") { Task { await model.recheck() } }
+            if model.checks.contains(where: { $0.kind == .canary && !$0.passed })
+                && model.checks.contains(where: { $0.kind == .claude && $0.passed })
+            {
+                SelfTestControl(model: model, id: "sheet-self-test")
             }
+        } buttons: {
+            Button("Not now") {
+                model.defaults.set(true, forKey: AppModel.readinessSeenKey)
+                dismiss()
+            }
+            .keyboardShortcut(.cancelAction)
+            Button("Run demo goal") { model.runDemo() }
+                .mainButton()
+                .keyboardShortcut(.defaultAction)
+                .accessibilityIdentifier("run-demo")
         }
-        .padding(20)
-        .frame(width: 560)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("readiness-sheet")
     }
@@ -109,7 +88,7 @@ struct CheckRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: check.passed ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .foregroundStyle(check.passed ? Theme.fern : Theme.brick)
+                .foregroundStyle(check.passed ? Theme.good : Theme.brick)
                 .accessibilityLabel(check.passed ? "Ready" : "Needs attention")
             VStack(alignment: .leading, spacing: 2) {
                 Text(check.title).font(Theme.headline)
@@ -121,7 +100,6 @@ struct CheckRow: View {
             }
             Spacer()
         }
-        .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("check-\(check.kind.rawValue)")
     }

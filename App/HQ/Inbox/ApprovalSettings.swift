@@ -27,7 +27,7 @@ struct ApprovalForm: View {
             } header: {
                 Text("Always you")
             } footer: {
-                note("HQ asks you every time, whatever an employee or the CEO says. No setting changes this.")
+                note("No setting changes this.")
             }
             Section {
                 ForEach(DecisionTopic.all(.important), id: \.self) { topic in
@@ -47,16 +47,14 @@ struct ApprovalForm: View {
             } header: {
                 Text("You, unless you hand it over")
             } footer: {
-                note(
-                    "The web is for reading public pages only. HQ never hires or lets go of a permanent employee by "
-                        + "itself, so that one hasn't come up yet.")
+                note("The web is for reading public pages only.")
             }
             Section {
                 ForEach(DecisionTopic.all(.ceo), id: \.self) { Text($0.title).font(Theme.body) }
             } header: {
                 Text("The CEO decides")
             } footer: {
-                note("Each decision is in the Inbox under Decided by the CEO, with its reason.")
+                note("Each decision is in the Inbox, with its reason.")
             }
             Section("Ask me about these too") {
                 if rights.askMe.isEmpty {

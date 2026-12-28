@@ -1,21 +1,12 @@
 ---
 # gstack: design-md-format=spec
 name: HQ
-description: A quiet, well-made Mac app wrapped around one tall, daylit 3D warehouse where the company works; the panels are paper, the warehouse is the place.
+description: A quiet, well-made Mac app wrapped around one tall, daylit 3D warehouse where the company works; the panels are macOS itself, the warehouse is the place.
 colors:
-  # Panel tokens (light appearance). Dark values are in the Colors section.
-  primary: "#3F7A47"        # "fern": selection, primary buttons, focus accents (from leaf-mid)
+  # Panels use macOS's own colours by role (owner change 21). Only the accent is HQ's: the icon's teal
+  primary: "#1B6A66"        # selection, the one prominent button, symbols; 6.3:1 with white words
+  primary-dark: "#218079"   # the same in dark appearance; 4.8:1 with white words
   on-primary: "#FFFFFF"
-  surface: "#F6F4F0"        # window background, warmed 2% toward wall
-  surface-raised: "#FFFFFF" # inspector, sheets, text fields
-  text: "#1E1A1D"           # ink
-  text-muted: "#6E6660"
-  separator: "#E2DDD5"
-  accent: "#9A6110"         # "lamp" darkened for text/icons on panels (4.6:1); needs-you only, never decoration
-  success: "#3F7A47"
-  warning: "#9A6110"
-  error: "#A63A2C"          # "brick" darkened for panels (5.3:1 on its banner): stuck, failed, blocked
-  info: "#3E6E99"           # "window": neutral system notices
   # The warehouse (owner change 9). Paint and materials, not light; the chosen direction's overrides are in Art/blender/warehouse
   hall-concrete: "#A5A39D"      # polished floor
   hall-white: "#F0EEE9"         # painted inner walls, offices, sign boards
@@ -43,37 +34,16 @@ colors:
   sign-stuck: "#F0523E"
   sign-asleep: "#8FB6E8"
   sign-done: "#6FD08A"
-typography:
-  title:
-    fontFamily: SF Pro
-    fontWeight: 600
-    fontSize: 22pt
-    letterSpacing: -0.01em
-  section:
-    fontFamily: SF Pro
-    fontWeight: 600
-    fontSize: 15pt
-  headline:
-    fontFamily: SF Pro
-    fontWeight: 600
-    fontSize: 13pt
-  body:
-    fontFamily: SF Pro
-    fontSize: 13pt
-    lineHeight: 1.38
-  label:
-    fontFamily: SF Pro
-    fontWeight: 500
-    fontSize: 11pt
-    letterSpacing: 0.01em
-  mono:
-    fontFamily: SF Mono
-    fontSize: 11pt
-    fontFeature: tnum
+typography:   # macOS text styles, so the text size in System Settings applies
+  title: { textStyle: title, fontWeight: 600 }
+  section: { textStyle: title3, fontWeight: 600 }
+  headline: { textStyle: headline }
+  body: { textStyle: body }
+  label: { textStyle: subheadline }
+  mono: { textStyle: subheadline, fontFamily: SF Mono }
 rounded:
-  sm: 4px
-  md: 6px
-  lg: 10px
+  code: 6px      # code and command blocks
+  panel: 16px    # glass panels over the office; 24px for a large one
 spacing:
   xs: 4px
   sm: 8px
@@ -82,28 +52,7 @@ spacing:
   xl: 24px
   2xl: 32px
 components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.sm}"
-  list-row-selected:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.md}"
-  needs-you-row:
-    backgroundColor: "#FBF1DF"
-    textColor: "{colors.text}"
-    rounded: "{rounded.md}"
-  banner-error:
-    backgroundColor: "#F7E4E0"
-    textColor: "{colors.error}"
-    rounded: "{rounded.md}"
-  input:
-    borderColor: "{colors.separator}"
-    rounded: "{rounded.sm}"
-  sheet:
-    backgroundColor: "{colors.surface-raised}"
-    rounded: "{rounded.lg}"
+  button-primary: { backgroundColor: "{colors.primary}", textColor: "{colors.on-primary}" }
 ---
 
 # HQ
@@ -112,7 +61,7 @@ components:
 
 **Creative North Star:** a company at work in a restored industrial warehouse, tall and full of daylight, seen through
 the window of a calm, exact Mac app. The hall carries the character: old steel, concrete, wood and light. The panels
-around it are quiet paper that never competes with it.
+around it are plain macOS and never compete with it.
 
 **Product context:** a personal Mac app for one owner. A CEO agent plans goals, employees (`claude` CLI agents)
 work in isolated worktrees, QA checks, and the owner approves and merges. Peers in polish, never in look: Things,
@@ -131,16 +80,16 @@ from them or used as a texture: every model, material, icon and letter is made f
 you. Every rule below serves that sentence.
 
 **Key characteristics:**
-- Colour means state. Fern is "yours to act on", lamp amber is "someone needs you", brick is "stuck". Nothing is
-  coloured for decoration.
+- Colour means something. Teal is the accent (selected, or the main thing to do), orange is "someone needs you", red is
+  "stuck", green is "done". Nothing is coloured for decoration.
 - The panels are a standard Mac app (HIG, system controls, sidebar/content/inspector), so the office can be loud.
-- Rows and hairlines, not cards. Content of unequal weight gets unequal space.
+- Lists for what there is, a system group box for what needs an answer, a grouped form for what can be set.
 - The warehouse is a believable building: real proportions, real materials, and daylight that does the work. It is never
   a toy, a board game or a neon sign.
 
 ## Colors
 
-**Strategy:** the panels are restrained: neutral, with three state colours (fern, lamp, brick) and one info blue.
+**Strategy:** the panels use the system's own colours, and one accent of HQ's: the icon's teal (owner change 21).
 The warehouse is mostly its materials: grey concrete, white paint, black steel, old cream paint and rust, warm wood. One
 painted accent per department is used sparingly, and the crane's yellow is the one loud colour. The four states keep the
 same meanings as in the panels, so "waiting" and "stuck" look the same in both.
@@ -148,21 +97,15 @@ same meanings as in the panels, so "waiting" and "stuck" look the same in both.
 **Light or dark:** follows the system appearance. The owner uses HQ at a desk by day and leaves it running
 overnight, so both matter. The office has its own day/night (from the clock) whatever the panel appearance is.
 
-**Panel tokens in dark appearance** (same names, used through an asset catalog with Any/Dark variants):
-- `surface` #1F1C1B, `surface-raised` #2A2624, `text` #F2EDE6, `text-muted` #A39A92, `separator` #3A3431;
-- `primary` #6FAE63 (fern brightened for dark surfaces). Its fills carry ink #1E1A1D text (6.5:1), where light
-  mode puts white text on #3F7A47 fills (5.1:1);
-- `accent` / `warning` #E8A33D, `error` #EE8172, `info` #7FA9D1;
-- `needs-you-row` #3A2E1C, `banner-error` #3D2421.
+**Panels** (`Theme` in `App/HQ/Theme.swift` names them by role): window background, primary and secondary label, separator and
+quaternary fill from macOS; systemOrange for "waits for you", systemRed for "stuck or failed", systemGreen for "done, passed,
+ready", systemBlue for a notice. They follow light, dark and Increase Contrast by themselves. The accent is the only colour in the
+asset catalog. It is a darker shade of the icon's tile (#1B6A66) in light and a lighter one (#218079) in dark, so white words on
+it stay above 4.5:1 in both.
 
-**Increase Contrast:** `separator` becomes #6E6660 (dark #A39A92), and the two tinted rows, `needs-you-row` and
-`banner-error`, become plain `surface`; their icon and words carry the meaning.
-
-Neutrals lean 2–4% warm instead of pure grey, so the panels sit well beside the warehouse's wood and brick. Dark surfaces keep hierarchy by lifting `surface-raised` one step, not by inverting.
-
-**Contrast:** the panel state colours are darker than the status marks (waiting #FFAE2E becomes #9A6110 on light
-panels, stuck #F0523E becomes #A63A2C), because the bright ones fail on light surfaces. Over the scene, every badge and
-status mark sits on its own opaque plate with a 1px edge, so it reads on white wall, concrete and night alike. Names on
+**Contrast:** state colours are for symbols; the words beside them are the label colour. Over the scene, badges and panels are
+system glass, which macOS makes solid under Reduce Transparency; the orange and red signs are drawn above the glass, because
+glass shifts their colour. Names on
 the floors are dark letters on wool; standing boards have pale letters on a band of the department's colour (ink on People & admin's light blue). Every text pair meets WCAG AA (4.5:1 for body, 3:1 for 15pt+ semibold). `text-muted` is never used
 for anything the owner must act on. Status is never colour alone: each state also has an SF Symbol and a word.
 
@@ -170,14 +113,14 @@ for anything the owner must act on. Status is never colour alone: each state als
 
 | State | Colour | SF Symbol | Office |
 |---|---|---|---|
-| Working | text | `circle.fill` (small, `primary`) | typing / reading at desk |
-| Needs approval or answer | lamp | `exclamationmark.circle.fill` | "!" over the head, lamp-amber |
-| In review | text-muted | `eye` | at QA's corner or the Tech lead's desk |
-| Stuck / failed | brick | `exclamationmark.triangle.fill` | red cloud |
-| Asleep (limit) | info | `moon.zzz.fill` | "zzz" |
-| Paused | text-muted | `pause.circle` | sits back, hands off keyboard |
-| Done | fern | `checkmark.circle.fill` | wave |
-| Unknown event | text-muted | `questionmark.circle` | grey "?" |
+| Working | accent | `circle.fill` | typing / reading at desk |
+| Needs approval or answer | orange | `exclamationmark.circle.fill` | "!" over the head, orange |
+| In review | secondary | `eye` | at QA's corner or the Tech lead's desk |
+| Stuck / failed | red | `exclamationmark.triangle.fill` | red cloud |
+| Asleep (limit) | blue | `moon.zzz.fill` | "zzz" |
+| Paused | secondary | `pause.circle` | sits back, hands off keyboard |
+| Done | green | `checkmark.circle.fill` | wave |
+| Unknown event | secondary | `questionmark.circle` | grey "?" |
 
 ## Typography
 
@@ -186,10 +129,9 @@ stated once:** SF Pro gives HQ nothing of its own. Every Mac app shares it, so H
 warehouse itself. That's deliberate: the panels should feel like they
 came with the Mac.
 
-- **Scale** (macOS points, a pruned version of the system text styles so levels differ by more than weight):
-  title 22 semibold (window and Report titles), section 15 semibold, headline 13 semibold (row titles), body 13
-  regular, label 11 medium (metadata, column headers, badges), mono 11 (logs, branch names, commands, counts).
-- Use SwiftUI text styles mapped to these sizes so Dynamic Type and accessibility sizes in Settings still scale.
+- **Scale:** macOS text styles: title for a page or Report, title 3 for a section, headline for a row's title, body, subheadline for
+  metadata, and subheadline in SF Mono for logs, branches and commands. A sheet's title is title 2 bold; a setup page's is large
+  title bold. No fixed sizes, except the 44 pt symbol of a setup page.
 - Numbers that change (usage, counts, durations) use `monospacedDigit()` so they don't jitter.
 - Sentence case everywhere. No all-caps labels and no letter-spaced kickers.
 - **Painted lettering:** the signs in the hall and the stencilled bay numbers use HQ's own plain capitals
@@ -201,12 +143,12 @@ came with the Mac.
 
 ## Layout
 
-- **Main window:** `NavigationSplitView`. Sidebar (Task board, Inbox, Reports, Usage) 220pt by default, the office
-  as content, the employee inspector trailing at 300pt. The office never sits in a card; it fills its pane edge to
+- **Main window:** `NavigationSplitView`. Sidebar 220pt by default, the office
+  as content, the employee inspector in the system's inspector column (300pt, resizable). The office never sits in a card; it fills its pane edge to
   edge on a plain backdrop: #E4E3DF by day, #14171D at night, easing between them at dusk.
 - **Grid:** 4pt base, 8pt rhythm. Row padding 8×12, section gaps 24, window margins 16 (20 in sheets). Rows are
   28pt (compact lists) or 44pt (Inbox and Reports, two lines). Everything aligns to a shared leading edge; text
-  is left-aligned, never centred except single-line empty states.
+  is left-aligned; only empty states and the head of a setup page are centred.
 - **Task board:** five columns of rows (not cards) with a 1px `separator` between items. The column header is
   label style with a count in mono.
 - **Density:** compact by default, matching Finder and Mail list densities. The owner scans; nothing needs to be
@@ -215,9 +157,8 @@ came with the Mac.
 
 ## Elevation & Depth
 
-Panels are flat: system window chrome, sidebar vibrancy only where macOS provides it (the sidebar material),
-nothing else translucent. Depth comes from `surface` vs `surface-raised` and 1px separators. Sheets and popovers
-use the system shadow. In the panels there is no glow, and no zero-offset coloured shadow anywhere.
+HQ draws no shadows, outlines or boxes of its own (`scripts/native-check` fails on one). Sheets, popovers, menus and alerts
+are the system's. What floats over the office (badges, Go to, the map, help, hints) is `glassEffect`; nothing else is glass.
 
 In the warehouse, depth is real: baked light and ambient occlusion for the building, one real-time sun that follows the
 clock and falls in shafts through the ridge skylight, soft shadows, and soft reflections on the polished floor. Only
@@ -226,37 +167,41 @@ everything and glowing objects are not.
 
 ## Shapes
 
-- 4pt: buttons, text fields, badges, the status pill in the menu bar.
-- 6pt: selected or tinted list rows, banners.
-- 10pt: sheets and popovers (inner elements follow inner radius = outer radius − padding).
+- Controls, group boxes, forms, sheets and popovers keep macOS's own corners.
+- 6pt: code and command blocks. Capsules: badges and hints over the office. 16pt and 24pt: glass panels there.
 - Warehouse: real sizes in metres, with only the small bevel a real edge has (2–10 mm on furniture, more on cushions).
   Speech bubbles use the 6pt corner.
 
 ## Components
 
-- **Buttons:** system `.bordered` and `.borderedProminent` with `primary` as the app accent. One prominent button
-  per view at most. Verbs name the outcome: "Approve plan", "Merge into main", "Allow once", never "OK" or
-  "Continue".
-- **Needs-you row** (Inbox approvals and questions): a `needs-you-row` tint, a lamp-amber
-  `exclamationmark.circle.fill`, a small render of the employee's head or toolbot face (24pt) as the avatar, the exact command or
-  question in mono, and Allow once / Always for this employee / Deny inline. No modal.
-- **Inbox lists** (owner change 13): a segmented control at the top, "Waiting for you" and "Decided by the CEO". Only the first has a count
-  and lamp rows. A CEO decision is a plain row on `surface`: what it chose in `headline`, the question under it, then why and the rule in
+- **Buttons:** the system's; the prominent one is `.borderedProminent` in the accent. One prominent button
+  per view at most. Verbs name the outcome: "Approve plan", "Merge into main", "Allow once", never "OK". "Continue" is only for the next page of a setup.
+- **Needs-you card** (`NeedsYouCard`): a system group box with an orange `exclamationmark.circle.fill`, what it is in headline, who
+  asks (their face), the exact command in mono or the question, and its buttons. Approvals, questions, plans, budgets, Reports and the
+  Training report all use it. A decision lists its options as rows, each with Choose; the recommended one is prominent. No modal.
+- **Setup page** (`SetupPage`): first launch and readiness, all the same size: a symbol in the accent, a large title, one or two centred
+  sentences, a grouped form, then the way back on the left and the way on at the right.
+- **Sheet that asks** (`AskSheet`): title, a sentence, a grouped form, Cancel and the action at the bottom right. Esc cancels, Return does
+  it. New goal, bring into a project, install and turn on a brain. A yes-or-no question is the system's confirmation dialog.
+- **Go to:** a glass panel like Spotlight: one large field, results in a system list grouped by kind.
+- **Inbox lists** (owner change 13): a segmented control at the top, "Waiting for you" and "Decided by the CEO". Only the first has a count. A CEO decision is a plain row on `surface`: what it chose in `headline`, the question under it, then why and the rule in
   `label`, with the goal and the time. "Overturn" shows only while it still can; "Next time ask me" always. No colour, no badge: nothing
   here needs the owner. Empty: "The CEO hasn't decided anything yet."
 - **An escalated card** starts with the CEO's recommendation as its one prominent button ("Do what the CEO suggests: …"), then the other
   options, then the owner's own words.
 - **Settings → Approvals:** three groups in the owner's words. "Always you" has a lock symbol and no control. "You, unless you hand it over"
   has a picker per row (Ask me / The CEO decides). "The CEO decides" is a list, with the owner's "ask me" rules under it, each with Remove.
-- **Settings → Models → Brains:** a row per brain: its name, then where it stands in `label` with a symbol (circle for off, tick in fern for
-  Ready, triangle in brick for Failed), and one button for the next step. Turning on and installing open a sheet first; the command to be
+- **Settings → Models → Brains:** a row per brain: its name, then where it stands in `label` with a symbol (circle for off, green tick for
+  Ready, red triangle for Failed), and one button for the next step. Turning on and installing open a sheet first; the command to be
   run is in `mono`. The installer's words show in a small box only while it runs or after it failed. No logos and no provider colours.
   The ones in use come first with a drag handle and "Main" or "Then" in `label`; the "…" menu has Move up, Move down, Check again and Turn
   off, so dragging is never the only way.
 - **Your brains (first launch):** two steps in the readiness sheet before anything else: one question with three radio buttons and a plain
   note on what that choice means, then the same rows as in Settings. Back and Done at the bottom.
-- **Banners** (listener down, canary failed, store failed): full-width under the toolbar, with the code, one
-  sentence, a "last checked" time in label style and one fix button. They never cover the office.
+- **Messages in the page** (`InlineMessage`): banners, notices and self-test results, in a system group box under the toolbar: a symbol, one
+  sentence, the code and when it was last checked, and one fix button. They never cover the office.
+- **When HQ is in the background,** what waits for the owner comes as a macOS notification with its actions (Allow once and Deny, or Show in
+  HQ). With HQ in front, the Inbox's number says it.
 - **Empty states:** one plain sentence and, when useful, one action. "No approvals waiting. Your team is working." While work is paused, every empty state and the menu bar say so ("Work is paused: …")
   "Nothing in review." "No goals yet. Press ⌘N to give the CEO one."
 - **States:** every control has hover (system), a visible focus ring (system `focusable` with the accent), pressed,
@@ -266,17 +211,17 @@ everything and glowing objects are not.
   tone and clothes. It changes at once and never asks for approval, because it changes nothing but the look.
 - **Staff window:** rows grouped by department under section headers (department name and headcount in
   `label` style), permanent before temporary. The level is a text badge ("Junior", "Mid", "Senior", "New") in
-  `label` style on `surface-raised`, never a colour. The workload chart (Swift Charts) uses `primary` for
+  `label` style, never a colour. The workload chart (Swift Charts) uses `primary` for
   working and `text-muted` for ready, with no other colours; the training-score history is a small line in
   `primary`.
 - **Watch:** a read-only pane, never a second editor. Code and the live diff in `mono` with system diff colours
-  (added lines on a faint `primary` tint, removed on a faint `error` tint, always with +/− in the gutter); command
-  output in a terminal-style pane on `surface-raised`, `mono`, latest line pinned. Previews sit on `surface` with
+  (added lines on a faint green tint, removed on a faint red one, always with +/− in the gutter); command
+  output in a terminal-style pane on a quiet fill, `mono`, latest line pinned. Previews sit on `surface` with
   a 1px `separator` frame and a label-style caption ("Saved 10:42 · index.html"). The watch wall is a 2×2 grid
   of these panes, each headed by the employee's head and name.
 - **Meeting view:** rows, not chat bubbles: the agenda first, then each position as a section (avatar, name,
   recommendation in `headline`, pros / cons / risks / cost / effort as short labelled lines), then the discussion
-  as dated rows. The decision card in the Inbox is a needs-you row with one line per option and its supporters;
+  as dated rows. The decision card in the Inbox is a needs-you card with one line per option and its supporters;
   its buttons name the outcome ("Choose Vite", "Something else…", "Ask another round").
 - **Long content:** Report Markdown wraps at 72 characters for reading; logs scroll and keep the latest line
   pinned; long branch names truncate in the middle.
@@ -295,12 +240,13 @@ inspiration, not a target: no matching camera angles, layouts or recognisable de
 23 December 2026.** Owner change 10 makes it work for human-looking employees and toolbots together; that look, in
 `docs/gate-warehouse/round-3/`, was **approved on 24 December 2026.** Owner change 11 rearranges the hall; the new layout is in
 `docs/gate-warehouse/round-4/` and was **approved on 24 December 2026,** with the rooms and movement added below. **Owner change 12** gives it more room: half as large again, wider ways, pods
-of four, a bigger lounge and a kitchen; the pictures are in `docs/gate-warehouse/round-5/`. Two lighter variants show the same hall raw (block walls, worn grey steel, trestles,
+of four, a bigger lounge and a kitchen; the pictures are in `docs/gate-warehouse/round-5/`. **Owner change 22** makes it larger, higher and calmer, with a
+street round it; the pictures are in `docs/gate-clean-ui/`. Two lighter variants show the same hall raw (block walls, worn grey steel, trestles,
 painted outlines instead of rugs) and at golden hour (brick all round, darker wood). The first round (`first-round/`
 there) was too close to the photos; the garage directions in `docs/gate-3d/` were **rejected by the owner**. Both are
 kept only as a record.
 
-- **Building:** a hall 39.7 m wide, 54.4 m long and 13 m at its highest, in eight bays of 6.8 m. The roof is a sawtooth: each bay is one tooth,
+- **Building:** a hall 48.1 m wide, 61.2 m long and 17 m at its highest, with the galleries at 5 m. The roof is a sawtooth: each bay is one tooth,
   tin on the slope and glass on the steep side. Bottle-green riveted steel with old paint, laced columns on concrete feet
   with stencilled bay numbers, white-washed side walls with arched steel windows, and a brick far wall with a round window
   that is a working clock.
@@ -314,22 +260,23 @@ kept only as a record.
   |---|---|---|---|
   | Far gallery, upstairs | Meeting room | Lift stop, stair head | Huddle rooms |
   | Under it | Library | Lift, tree and stair | Coffee bar |
-  | 4 | Engineering, quality and security | Lounge (between 3 and 4) | Marketing and sales |
-  | 3 | Engineering, build and DevOps | Leadership hub (between 2 and 3) | Business |
+  | 4 | Engineering: quality and security | Lounge (between 3 and 4) | Marketing and sales |
+  | 3 | Engineering: build and DevOps | Leadership hub (between 2 and 3) | Business |
   | 2 | Product | Design (between 1 and 2) | Data |
   | 1 | People and admin; the door and unpacking spot beside it | Charging dock | Spare bay |
 
 - **Left gallery,** from the door end: the owner's balcony, the training room, the focus booths, armchairs by the windows. Under it: the
   kitchen, two phone booths, the server room. The gallery begins behind the entrance, which is open up to the roof.
-- **The robot lane:** 1.2 m wide, at least 60 cm from any desk, dark grey between two yellow lines, always in curves. A loop round the hub, a second round
-  Design past the dock and the spare bay, and branches to the rest. Only the lane and the dock's outline are yellow on the floor.
-  Nothing stands on the lane.
-- **Walkways** for people: plain concrete between two thin white lines, 3 m wide (1.6 m for the last steps to a floor), from the door along the gallery to the Library, to the hub,
-  to the lounge, and on to the stair and coffee bar. People may walk anywhere; these are the usual ways. Where one meets the lane
-  there is a white-striped **crossing,** and robots give way.
+- **Robot lanes** are floor paint: two worn lines 8 cm wide and 1 m apart in a soft grey-teal, dashed where people cross. No fill, no edges, no
+  arrows. They glow faintly only beside a robot that is driving. Settings, Office, "Show robot lanes" hides them in every view.
+- **Walkways** are open concrete, a little darker where everyone walks: main aisles at least 4 m, side aisles at least 2.5 m, and at least 3 m between
+  any two zones. A new bay keeps these distances. Robots give way at crossings.
+- **Few, large pieces:** big plants, long tables and wide rugs. Storage, charging and maintenance stand at the walls.
+- **Reception** is part of People and admin, by the HQ door: a desk, a lit HQ wall, a rug, plants and a bench. Walk starts a few steps further in, past the rug, and looks into the hall.
+- **Outside:** a street, pavement, the garage's forecourt, simple trees and lamps, and a sky by the owner's clock. No weather, no network. After dark
+  the ground is dim and cool, so that the warm hall stands out.
 - **The spare bay:** a dashed white outline and its name, nothing else. It says "room to grow", so it never gets furniture for looks.
-- **Floors:** each department stands on a six-sided floor 9.2 m across, set out as a honeycomb with 3 m between them (never
-  less than 2.4 m), enough for a person and a robot to pass easily. That is only the space they keep: what lies there is a **rug with round corners** (7.3 by 6.4 m) in the
+- **Floors:** each department stands on a six-sided floor 9.2 m across, set out as a honeycomb with at least 3 m between them, enough for a person and a robot to pass easily. That is only the space they keep: what lies there is a **rug with round corners** (7.3 by 6.4 m) in the
   department's colour calmed with wool, with no outline and no name on it, flush, so there is no edge to roll over. Desks stand in two pods of at most four places: in each, two oak
   tables meet at an angle, with at least 1.2 m clear behind every chair and dock. Chair backs face a shelf, a board or plants, not a walkway. Every
   taken desk has a small plant, and four desks are standing desks with a stool. A desk has a chair if a person sits there, a dock if a robot does, and neither while it's free.
@@ -343,10 +290,13 @@ kept only as a record.
   column, so its face and hands clear the desk; it sinks again before it drives off. The **charging dock** (or charging bay) at the entrance end has a pad for
   every toolbot and spare ones, with a small maintenance corner beside it (a bench, tools, a stool); idle toolbots park there in a neat row, and at night the pads under them glow softly (`hall-pendant`). The lounge
   sofas, Library and coffee bar are for humans, so who is free reads at a glance.
-- **One name per zone, on its badge only,** in every view: nothing painted on the floor, no low signs, no hanging signs. Engineering's
-  second line says which half it is. A zone where nobody has a desk (lounge, spare bay, charging dock, unpacking spot, maintenance
-  corner, garage, play zone, gym) has a small white plate with its name. Fly and walk show the names within 20 m on the same floor.
-  A glass room keeps the one word on its own wall.
+- **One name per department, on its badge only,** in every view: nothing painted, no signs, and one badge however many floors it has.
+  Engineering has two teams: "Engineering: build and DevOps" and "Engineering: quality and security".
+- **Place names** (lounge, spare bay, charging, unpacking spot, maintenance, outbox, garage, play zone, gym) are hidden. One shows under the pointer, within
+  5 m in Walk, or with View, Show place names. VoiceOver, Go to and Tab always have them. A glass room keeps the one word on its own wall, and the HQ
+  signs and the clock stay.
+- **People's names** are hidden too. A small glass tag shows one when the owner points at or chooses someone, while they need the owner, while they speak
+  in a meeting, and for 4 seconds when they come or go.
 - **The unpacking spot** by the door: an open crate whose front folds down into a small ramp. HR stands there when someone new comes.
 - **The outbox** by the door: an oak shelf along the wall with one brown-paper parcel on it for each thing waiting for the owner. A parcel opens its card. Whoever
   waits stands there with the item in hand. An empty shelf is good news, so it carries no decoration.
@@ -376,23 +326,26 @@ kept only as a record.
   lamps and the aquarium glows; the rest is dark. On the roof terrace, and only there, a flat made-up skyline in three paler rows stands behind the rail.
 - **An item switched on again** is carried in under the roof, by the crane or from the garage's door, and let down on its place in 3.6 s. With Reduce
   Motion it is simply there. One that is switched off is gone at once.
-- **Office items page:** one section each for Furniture, Tech, Gym, Play zone and Rooms; per item its name, a `label` line on what or where it is, and a
-  small switch. No levels, numbers or cards.
-- **Finding the way:** Go to (⌘K) and the map (M) are panels in the app's own style, on `surface-raised` with a `separator` edge, never part of the
+- **Office items page:** one section each for Furniture, Tech, Gym, Play zone and Rooms; per item its name and a
+  small switch; what it is shows in its tooltip. No levels, numbers or cards.
+- **Finding the way:** Go to (⌘K) and the map (M) are panels in the app's own style, on a quiet fill with a `separator` edge, never part of the
   scene. The map is 172 pt wide at the bottom left: department accents at 40%, rooms as thin outlines, the owner as a fern dot with a wedge
   for where they look. One caption at the bottom middle says where the owner is, or the place Tab has stopped at, or the lift's floors.
 - **Doors:** the glass rooms have black-framed sliding doors that open within 1.5 m of anyone, in about 450 ms.
 - **Manners:** whoever the owner walks up to turns their head and nods once; their hands go on working. Nobody walks through the owner.
 - **Light follows the owner's local clock,** never the weather: morning (low, cool, through the east windows), noon (high and white, in bands through
-  the roof's glass), golden hour (low and warm through the west windows) and night (dark blue glass overhead, pendants only where someone
-  works, desk lamps, the charging pads, the clock lit from inside). The clock always shows the owner's real time. It eases between them.
+  the roof's glass), golden hour (low and warm through the west windows) and night (dark blue glass overhead, a warm pendant over every
+  desk group, soft light on the galleries, desk lamps, the charging pads, the clock lit from inside): every area is readable, and it still isn't day. The clock always shows the owner's real time. It eases between them.
 - **Departments** are areas of the hall, not rooms: a floor, its desks and one accent colour in a few places (the edge band,
   the board, a planter). A department is
   recognised by its name, place and furniture, never by colour alone.
-- **Department badges:** hexagons in the overlay, in the app's own style: a white plate, the department's icon and name, the number
-  busy there, and in the same plate a lamp-amber part with how many of them wait for the owner, shown only when it isn't zero. One plate per zone, never two stacked. They sit beside the floor. In every camera
-  and window size, badges and floating marks never cover anyone at their place or each other: they step aside, and a mark that moved keeps a thin line to its owner. Engineering has one for each half. **B** hides and shows
-  them. V and B do nothing while a text field has the focus, and both are in the View menu.
+- **Department badges:** glass capsules over the picture with the department's symbol and name, then "3 working" and an orange "1 waiting", each only when it
+  isn't zero. They sit beside the floor, keep one size, fade a little with distance, and never cover anyone at their place or another label: they step
+  aside. **B** hides and shows them, and HQ remembers it. V and B do nothing while a text field has the focus.
+- **"Needs you":** whoever waits has a glass capsule over the head with `exclamationmark.circle.fill` and their name. A click opens that very card. From
+  three in the row at the outbox, one capsule speaks for all of them. B never hides it.
+- **Office bar:** at the left "2 working, 1 waiting", the same numbers as the badges and the Inbox (a button when something waits), then one segmented control (Overview, Fly, Walk) and one group of three
+  symbols with tooltips (Go to, Map, Badges).
 - **The hub:** an oak platform with round corners (8.6 by 7 m) one low step up in the middle of the hall, with two ramps, the CEO and Chief of staff at one long desk, and three
   screens on real stands with the live Task board, Activity and Usage. From far away they show shapes and one large
   number each; close up, the real rows.
@@ -456,7 +409,7 @@ kept only as a record.
   | Legal assistant | human | stamp on a ledger | law book |
   | Executive assistant | human | desk bell and calendar | diary |
   | Intern | toolbot | little cart | backpack |
-- **Status marks** are for humans; a toolbot's face carries its state, and the zone's badge counts both. They sit over the head in the overlay, flat and in the app's style: "!" in ink on a `sign-waiting` disc; the
+- **Status marks** are for humans; a toolbot's face carries its state, and the zone's badge counts both. They sit over the head in the overlay on glass: "Needs you" for people and robots alike; the
   red cloud, "zzz", the wave and "?" on a white plate. They keep a size of at least 18pt on screen in both cameras, they
   stay when B hides the department badges, and they never glow. Only a status mark may be amber or red in the overlay.
   The pose says the same thing: hands forward is typing, hands on head is stuck, head on the desk is asleep.
@@ -475,7 +428,7 @@ kept only as a record.
   Reduce Motion turns the animated ones off.
 - **Growing:** the crane first lowers new desks into the spare bay. When that is full, the hall gets longer at the entrance end: the
   crane rolls there, a bay with its tooth of roof goes up, then the desks arrive (about 3 s, or a fade with Reduce Motion), and the camera eases out to fit. A new mezzanine floor comes
-  only when the lot is full, with the switcher at the pane's top left ("Floor 2 · 3 working · 1 waiting"). An empty bay
+  only when the lot is full, with the switcher at the pane's top left ("Floor 2 · 3 working, 1 waiting"). An empty bay
   dims its lights and keeps its shape; it is removed after 7 days, never below the starting hall.
 - **Materials and light in the app:** physically based materials for concrete, steel, wood, glass, fabric and leaves;
   lightmaps and ambient occlusion baked in Blender for the building; one real-time sun and image-based light on top.
@@ -491,15 +444,16 @@ kept only as a record.
 
 - Do give every state an icon and a word as well as a colour.
 - Do write labels as a person would, short and specific: "Waiting for you: npm install", not "Action required".
-- Do keep one prominent button per view, and name its outcome.
+- Do keep one prominent button per page (of several cards, the first one has it), and name its outcome.
+- Do show only what matters now. Details go into a disclosure, a menu, a tooltip or the inspector. An empty page has one line and one button.
 - Do test every window in light and dark appearance, at the largest accessibility text size, and with Reduce
   Motion on.
 - Do check every badge, painted sign and pose in the overview and the walk-in view, in the morning, at noon, at golden
   hour and at night.
-- Don't use emoji as icons, sparkle or "AI" decoration, purple or blue-to-purple gradients, glass panels
-  everywhere, or centred layouts.
-- Don't put content in cards, and never nest a card in a card. Use rows, separators and sections.
-- Don't colour anything that isn't a state. Fern isn't a brand colour to splash; it means "selected or yours".
+- Don't use emoji as icons, sparkle or "AI" decoration, or purple or blue-to-purple gradients.
+- Don't draw a box, an outline or a shadow where macOS has a control for it, and never put a box in a box. Glass is only for what
+  floats over the office.
+- Don't colour anything that isn't a state or the accent. Teal means "selected" or "the main thing to do".
 - Don't add "fake busy" motion, progress rings or sparklines without real data behind them.
 - Don't put neon, glowing strips or floating holograms anywhere, and don't let department colours into a panel.
 - Don't make anything look like a toy: no big heads, no candy colours, no low box floating in empty space.
@@ -566,3 +520,5 @@ kept only as a record.
 | 2026-12-24 | The owner approved round 6. Rugs and one wood platform replace the hexagon floors, and each zone's only name is on its badge | owner's answer: "the badge only, no painted floor names" |
 | 2026-12-24 | The focus booths move to the left gallery, and the outbox to the wall beside the door | quiet stays away from the lounge and coffee bar, and nothing hides the parcels |
 | 2026-12-25 | Owner change 18: no office levels. Every item stands in the office from the first day, with a switch each; extra building floors are called "Floor 2", not "Level 2" | owner's decision: "remove all the upgrades or levels in the office and just update all of them now" |
+| 2026-12-27 | Owner change 21: pop-ups, cards, banners and panels are macOS's own (group boxes, grouped forms, sheets, glass over the office), colours and text sizes are the system's, and the accent is the icon's teal. The rows above about no cards and about panel colours from the office palette are superseded | owner's decision: the pop-ups "look like AI made them"; the four samples in `docs/gate-native` were approved on 27 December |
+| 2026-12-27 | Owner change 22: a clean UI (one main button a page, details behind a disclosure or menu), a hall 1.36 times as large and 17 m high, lanes as thin paint, a reception, a street and a sky, brighter nights, and names only when wanted. The rows above about the dark lane with yellow edges, badges as hexagons, one badge for each half of Engineering and place plates are superseded | owner's decision; the owner approved the pictures in `docs/gate-clean-ui` on 27 December, with real numbers in the status line, both Engineering names and a walk that starts past the rug |

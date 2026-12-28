@@ -45,12 +45,10 @@ struct MeetingsView: View {
                     .frame(minWidth: 380, maxWidth: .infinity)
                 }
             } else {
-                ContentUnavailableView(
-                    meetings.isRead
-                        ? "No meetings yet. The team meets when a choice has more than one good answer." : "Reading…",
-                    systemImage: "person.2"
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                EmptyPage(
+                    meetings.isRead ? "No meetings yet. The team meets when it has to choose." : "Reading…", "person.2",
+                    meetings.isRead ? "New goal" : nil
+                ) { model.showNewGoal = true }
             }
         }
         .accessibilityIdentifier("meetings")
@@ -143,21 +141,22 @@ struct MeetingDetail: View {
     }
 
     @ViewBuilder private var outcome: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(Self.state(meeting.ending)).font(Theme.headline)
-            switch meeting.ending {
-            case .owner(let choice): Text(choice)
-            case .ceo(let choice, let why):
-                Text(choice)
-                if !why.isEmpty { Text(why).foregroundStyle(Theme.textMuted) }
-            case .waiting: Button("Open the card") { openInbox() }.controlSize(.small)
-            case .live, .cut: EmptyView()
+        GroupBox {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(Self.state(meeting.ending)).font(Theme.headline)
+                switch meeting.ending {
+                case .owner(let choice): Text(choice)
+                case .ceo(let choice, let why):
+                    Text(choice)
+                    if !why.isEmpty { Text(why).foregroundStyle(Theme.textMuted) }
+                case .waiting: Button("Open the card") { openInbox() }.controlSize(.small)
+                case .live, .cut: EmptyView()
+                }
             }
+            .font(Theme.body).textSelection(.enabled)
+            .padding(8).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .font(Theme.body).textSelection(.enabled)
-        .padding(12)
-        .frame(maxWidth: MarkdownView.width, alignment: .leading)
-        .background(Theme.surfaceRaised, in: .rect(cornerRadius: 8))
+        .frame(maxWidth: MarkdownView.width)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("meeting-outcome")
     }

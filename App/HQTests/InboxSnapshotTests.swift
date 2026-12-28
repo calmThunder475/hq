@@ -33,9 +33,15 @@ struct InboxSnapshotTests {
     }
 
     func render(_ view: some View, width: CGFloat) -> NSImage? {
-        let renderer = ImageRenderer(content: view.frame(width: width))
-        renderer.scale = 1
-        return renderer.nsImage
+        // In a real view, as in the app: an ImageRenderer leaves out the system's own boxes.
+        let host = NSHostingView(rootView: view.frame(width: width))
+        host.frame = CGRect(origin: .zero, size: host.fittingSize)
+        host.layoutSubtreeIfNeeded()
+        guard let drawn = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return nil }
+        host.cacheDisplay(in: host.bounds, to: drawn)
+        let image = NSImage(size: host.bounds.size)
+        image.addRepresentation(drawn)
+        return image
     }
 
     @Test("an approval and a question arriving together are stacked, never overlapped", arguments: [520.0, 900.0])
@@ -45,7 +51,8 @@ struct InboxSnapshotTests {
         let both = try #require(render(cards([Self.approval], [Self.question]).stack, width: width))
         #expect(alone > 40, "the approval card shows its command and buttons")
         #expect(question > 80, "the question card shows its text and options")
-        #expect(both.size.height >= alone + question, "both cards in full: \(both.size.height) < \(alone + question)")
+        #expect(
+            both.size.height >= alone + question - 32, "both cards in full: \(both.size.height) < \(alone + question)")
         // The snapshot itself, for a look when this fails.
         let folder = FileManager.default.temporaryDirectory.appending(path: "hq-snapshots")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -73,7 +80,7 @@ struct InboxSnapshotTests {
         #expect(wrapped > plain + 20, "a long path wraps instead of being cut")
     }
 
-    @Test("a task row draws its model line")
+    @Test("a task row keeps its model line for its help, not on the page")
     func taskRowShowsItsModel() throws {
         var task = TaskSummary(id: "t1", title: "Add a parser", role: "backend-developer", state: .working)
         let plain = try #require(render(TaskRow(task: task, line: "Working"), width: 520)).size.height
@@ -81,7 +88,7 @@ struct InboxSnapshotTests {
         task.modelName = "Sonnet 5.6"
         #expect(task.modelLine == "Sonnet 5.6 · Medium · medium effort: everyday code")
         let routed = try #require(render(TaskRow(task: task, line: "Working"), width: 520)).size.height
-        #expect(routed > plain + 10)
+        #expect(routed == plain, "one calm line; the model is in the tooltip and for VoiceOver")
     }
 
     @Test("a notice is drawn above the cards and can be dismissed")

@@ -70,6 +70,10 @@ The pre-commit hook found a key-shaped string (an API key, token or private key)
 `Packages/HQEngine/Tests/Fixtures/`. Re-record the fixture with `scripts/record-fixtures --confirm`, which redacts
 every line, or remove the value by hand.
 
+## hq-lint-003
+`scripts/native-check` found an outline, border or shadow drawn by hand in `App/HQ`. Use what macOS has (`GroupBox`, a grouped
+`Form`, `glassEffect`, a system sheet). If nothing fits, write `// native-check:` and the reason on that line or the one above.
+
 ## hq-hook-001
 `hq-hook` couldn't reach HQ's listener, so it denied the tool call. Every error in the hook denies. Open HQ; from
 M3 the listener runs whenever HQ does.
@@ -127,3 +131,6 @@ The folder isn't a git repository, so there is nothing to check. Name one, or ru
 
 ## hq-share-004
 The copy or its commit failed; the message above it says why. This repository is as it was.
+
+## hq-share-005
+`scripts/share-update` adds one commit to a shared copy that is clean, on main and not behind its remote. The message says what is in the way.

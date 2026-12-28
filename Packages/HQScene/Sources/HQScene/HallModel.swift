@@ -34,7 +34,13 @@ import Observation
     public private(set) var picture = 0
     /// Who is chosen: their card is open.
     public var selected: String?
-    public var showsBadges = true
+    public var showsBadges = true { didSet { if showsBadges != oldValue { onBadges(showsBadges) } } }
+    /// The small names of places, all of them (View, Show place names).
+    public var showsPlaces = false
+    /// What the pointer is over; its name shows.
+    public internal(set) var hovered: Stage.Hover?
+    /// The app remembers whether the badges are on.
+    @ObservationIgnored public var onBadges: (Bool) -> Void = { _ in }
     /// The mini-map, the "Go to" list and the card with the controls.
     public var showsMap = false
     public var showsGoTo = false
@@ -129,6 +135,17 @@ import Observation
         }
         if state == .ready { moments.forEach(onMoment) }
         if let selected, next.building.workers[selected] == nil { self.selected = nil }
+    }
+
+    public var labels: Stage.Labels {
+        Stage.Labels(
+            showsBadges: showsBadges, showsPlaces: showsPlaces, hovered: hovered, chosen: selected, names: names)
+    }
+
+    /// The pointer moved, or left. No new picture for it, only the labels.
+    func point(at place: CGPoint?, _ size: CGSize) {
+        let next = place.flatMap { stage?.hover($0, size) }
+        if next != hovered { hovered = next }
     }
 
     func redraw() { picture &+= 1 }

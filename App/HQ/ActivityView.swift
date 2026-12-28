@@ -53,11 +53,10 @@ struct ActivityView: View {
             .accessibilityIdentifier("activity-kind")
             Divider()
             if activity.entries.isEmpty {
-                ContentUnavailableView(
-                    activity.isRead ? "Nothing yet. What your team does lands here." : "Reading…",
-                    systemImage: "clock"
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                EmptyPage(
+                    activity.isRead ? "Nothing yet. What your team does lands here." : "Reading…", "clock",
+                    activity.isRead ? "New goal" : nil
+                ) { model.showNewGoal = true }
             } else {
                 list
             }

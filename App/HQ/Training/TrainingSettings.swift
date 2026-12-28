@@ -18,8 +18,8 @@ struct TrainingSettings: View {
                 DatePicker("Until", selection: time(\.end), displayedComponents: .hourAndMinute).disabled(!shift.isOn)
             } footer: {
                 note(
-                    "Employees train in these hours, while this Mac is awake and no goal has work ready. Nobody is "
-                        + "there to ask, so anything that needs your yes is refused.")
+                    "Employees train while this Mac is awake and no goal has work ready. Anything that needs your yes "
+                        + "is refused.")
             }
             Section {
                 Stepper(
@@ -31,9 +31,7 @@ struct TrainingSettings: View {
             } header: {
                 Text("Training")
             } footer: {
-                note(
-                    "When that isn't enough, the rest train on the next nights and nobody is skipped. The report comes "
-                        + "on Monday morning.")
+                note("The report comes on Monday morning.")
             }
         }
         .formStyle(.grouped)
@@ -66,10 +64,7 @@ struct LevelLine: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(person.level.rawValue).font(Theme.label)
-                .padding(.horizontal, 6).padding(.vertical, 2)
-                .background(Theme.surfaceRaised, in: .rect(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.separator))
+            Text(person.level.rawValue)
                 .help("From the average of the last 5 exercises: Senior from 8, Mid from 6. New until there are 3.")
             if person.scores.count > 1 {
                 let scores = Array(person.scores.suffix(30).enumerated())

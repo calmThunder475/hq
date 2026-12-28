@@ -2,17 +2,17 @@
 `together.py` draws exactly this, and HQBuilding holds the same numbers. In metres: x runs across, y from the entrance to the far wall."""
 import math
 
-RADIUS, GAP = 4.6, 3.0                     # a floor, and the way between two floors: as wide as a main walkway
+RADIUS, GAP = 4.6, 4.633                   # a floor, and the way between two floors: wider than a main walkway (owner change 22)
 STEP = RADIUS * math.sqrt(3) + GAP
-BAY, BAYS = 6.8, 8                         # the window rhythm of round 4, two bays more
-WEST, EAST, LONG = -19.6, 20.1, BAY * BAYS
-EDGE, BACK = -14.05, 48.6                  # the gallery's inner edges
+BAY, BAYS = 6.8, 9                         # the window rhythm of round 4, three bays more
+WEST, EAST, LONG = -19.6, 28.5, BAY * BAYS
+EDGE, BACK = -14.05, 55.4                  # the gallery's inner edges
 START = 14.2                               # where the left gallery begins: the entrance is open up to the roof
-COLS = (-5.7, -5.7 + STEP * math.sqrt(3) / 2, -5.7 + STEP * math.sqrt(3))
-FIRST = 8.3
+COLS = (-3.8, -3.8 + STEP * math.sqrt(3) / 2, -3.8 + STEP * math.sqrt(3))
+FIRST = 9.5
 HUB_RADIUS = RADIUS + 0.42
 RUG, PLATFORM = (3.66, 3.2, 2.2), (4.3, 3.5, 3.0)  # half the width, half the depth and the corners' radius of a floor's rug and of the hub's wood platform
-LANE, WALK, PATH, PASS = 1.2, 3.0, 1.6, 2.4  # the robots' lane, a main walkway, the last steps to a floor, and the least between two floors
+LANE, WALK, PATH, PASS = 1.2, 4.0, 2.5, 3.0  # the robots' lane, a main aisle, a side aisle, and the least between two floors
 BEHIND = 1.2                               # clear behind every chair and dock
 
 
@@ -36,18 +36,18 @@ ZONES = {
 }
 # The other named places, each named once as well: (x0, y0, x1, y1)
 PLACES = {
-    "door": (WEST, 1.2, WEST + 0.4, 4.3), "unpacking": (-19.2, 10.0, -16.4, 12.6), "charging": (COLS[1] - 4.5, 1.5, COLS[1] + 4.5, 4.2),
-    "care": (9.6, 1.5, 11.8, 3.2), "outbox": (-19.2, 4.7, -18.65, 8.3), "lift": (-3.6, 46.35, -1.4, 48.55),
-    "library": (-12.2, 48.7, -5.8, 51.4), "coffee": (9.3, 48.2, 15.3, 51.7), "kitchen": (-19.4, 15.9, -16.2, 21.9), "server": (-19.3, 30.0, -16.0, 36.0),
-    "meeting": (-13.4, 49.7, -3.0, 54.0), "huddle": (8.4, 50.6, 14.4, 54.0), "focus": (-19.2, 30.2, -16.2, 31.6), "training": (-19.1, 20.4, -15.25, 27.2),
-    "balcony": (-19.1, 14.8, -14.3, 19.0), "shipped": (0.0, 54.2, 7.6, 54.4),
+    "door": (WEST, 1.2, WEST + 0.4, 4.3), "unpacking": (-19.2, 10.0, -16.4, 12.6), "reception": (-7.6, 0.6, -1.2, 5.0), "charging": (COLS[1] - 4.5, 1.5, COLS[1] + 4.5, 4.2),
+    "care": (12.9, 1.5, 15.1, 3.2), "outbox": (-19.2, 5.1, -18.65, 8.7), "lift": (-0.6, 53.15, 1.6, 55.35),
+    "library": (-11.2, 55.5, -4.8, 58.2), "coffee": (14.0, 55.0, 20.0, 58.5), "kitchen": (-19.4, 15.9, -16.2, 21.9), "server": (-19.3, 32.0, -16.0, 38.0),
+    "meeting": (-11.4, 56.5, -1.0, 60.8), "huddle": (14.4, 57.4, 20.4, 60.8), "focus": (-19.2, 30.2, -16.2, 31.6), "training": (-19.1, 20.4, -15.25, 27.2),
+    "balcony": (-19.1, 14.8, -14.3, 19.0), "shipped": (3.3, LONG - 0.2, 10.9, LONG),
 }
-ADDED = ("server", "balcony", "shipped")    # not in the pictures: they carry no name there, or stand for something real
+ADDED = ("server", "balcony", "shipped", "reception")    # not in the pictures: they carry no name there, or stand for something real
 UPSTAIRS = ("meeting", "huddle", "focus", "training", "balcony", "shipped")
 CLOCK = (COLS[1], LONG)                    # the round window in the far wall
 NEXT_HIRE = (cell(2, 0)[0] - 2.6, cell(2, 0)[1] + 2.8)  # the stand in the spare bay, on its far side, clear of the name
 BREAKS = ("lounge", "coffee", "library", "kitchen")   # where people go when they have no task
-STAIR = (cell(1, 2)[0], 45.0)              # around the tree, just behind the lounge
+STAIR = (cell(1, 2)[0], 51.8)              # around the tree, just behind the lounge
 STAIR_FOOT, STAIR_HEAD, STAIR_IN, STAIR_OUT = 320.0, 90.0, 1.75, 3.4
 GROWS_AT = 0.0                             # new bays join the entrance end, next to the spare bay
 BOOTHS = ((-18.5, 24.6), (-18.5, 26.2))    # phone booths on the ground, between the kitchen and Engineering
@@ -55,7 +55,7 @@ PADS, PITCH = 10, 0.9                      # the charging dock: places on each s
 
 # ---- Desks: V-shaped pods of four, two side by side on each floor
 
-PODS = ((-1.5, 0.0, (120, 240)), (1.5, 0.0, (60, 300)))  # where a pod's middle is, and the way its two desks point
+PODS = ((-1.75, 0.0, (120, 240)), (1.75, 0.0, (60, 300)))  # where a pod's middle is, and the way its two desks point
 DESK, REACH = (1.75, 1.45), 1.42           # a desk for two who face each other, and how far out its middle is
 STANDING = (("build", 3), ("product", 0), ("design", 0), ("marketing", 2))  # (zone, which desk): these are standing desks
 
@@ -106,9 +106,10 @@ SOFAS, ARMCHAIRS = ((90, 3), (-30, 3), (210, 3)), (30, 150)   # the lounge: (whi
 SOFA_OUT, ARMCHAIR_OUT = 2.5, 2.7
 GREENS = ((160, 3.9), (200, 3.9), (138, 3.95), (222, 3.95), (0, 3.9), (55, 4.1))  # its plants, a soft divider towards Engineering
 
-PLANTS = ((-18.7, 23.3), (-18.7, 27.6), (-18.7, 29.0), (-18.7, 37.6), (-4.7, 49.3), (19.3, 30.2), (19.3, 35.7), (19.3, 47.0), (-14.9, 13.4), (7.6, 6.4), (-0.6, 7.4))  # on the ground, beside the ways
-NOOKS = ((-17.0, 36.4), (-17.0, 43.2), (17.2, 51.6))    # easy chairs upstairs
-DECK_PLANTS = ((-14.8, 28.8), (-18.9, 33.4), (-14.8, 39.8), (1.0, 53.7), (7.2, 50.0), (19.3, 49.4), (-18.8, 47.6))
+PLANTS = ((-18.5, 23.2), (-18.5, 29.0), (-18.5, 40.6), (27.6, 20.4), (27.6, 41.6), (27.6, 52.4), (-7.0, 4.3), (-1.8, 4.3), (27.6, 7.4), (29.4, 22.7), (29.5, 30.9), (41.8, 25.0), (41.9, 42.2))  # on the ground, beside the ways: few and large
+BENCHES = ((-18.7, 43.6, 90), (27.7, 17.0, -90), (27.7, 44.6, -90), (-6.0, 1.2, 180), (34.0, 25.3, 0), (34.0, 29.3, 180))  # long oak benches along the walls, and one at the reception: x, y, turn
+NOOKS = ((-17.0, 38.0), (-17.0, 47.2), (25.2, 58.4))    # easy chairs upstairs
+DECK_PLANTS = ((-14.8, 28.8), (-18.9, 33.4), (-14.8, 42.6), (4.4, 60.5), (12.6, 56.8), (27.7, 56.2), (-18.8, 54.4))
 MEETING, MEETING_PITCH, MEETING_SCREEN = 5, 1.3, 4.3    # places on each side of the meeting table, how far apart, and its screen
 RAMP = 0.66                                # how far the hub's two ramps reach, on the door's side and on the other
 BADGES = {"hub": (-3.0, -2.0), "design": (6.6, -3.0), "people": (5.2, -1.7)}  # a zone's badge, from the middle of its floor: over empty floor
@@ -159,25 +160,27 @@ def corner(zone, turn):
     return x + dx, y + dy
 
 
+_street = EDGE + 2.3                       # the middle of the main aisle along the gallery
+_WEST, _EAST = _street + WALK / 2 + LANE / 2, cell(2, 0)[0] + RADIUS + 0.63   # the lanes along the aisles, on the floors' side
+_low = cell(1, 0)[1]                       # the middle of the gap between the first two rows of floors
 LANES = [
-    rounded([corner("hub", a) for a in range(0, 361, 60)], 0.9),
-    rounded([corner("hub", 120), corner("lounge", 180), corner("lounge", 120), (-2.3, 45.4), (-2.5, 46.2)], 1.2),        # Engineering, the lounge, the lift
-    [corner("hub", 60), corner("lounge", 0)],                                                                         # Marketing and sales
-    rounded([corner("design", a) for a in (120, 180, 240, 300, 360, 420)], 2.0),                                       # round Design, past the dock and the spare bay
-    rounded([(corner("design", 180)[0] + 0.2, HUB[1] - STEP), (-8.9, HUB[1] - STEP), (-9.9, 12.2), (-15.2, 12.2), (-15.2, 9.15), (-17.9, 9.15)], 1.0),  # People and admin, the unpacking spot, the outbox
+    rounded([corner("hub", a) for a in (0, 60, 120, 180, 240, 300, 0)], 1.6),                                                      # round the hub, half way to its neighbours
+    rounded([(-17.9, 9.35), (-15.2, 9.35), (-15.2, 12.3), (_WEST, 12.3), (_WEST, 51.95), (0.5, 51.95), (0.5, 53.0)], 1.0),  # the outbox, the unpacking spot, along the main aisle, along the back to the lift
+    [(_EAST, 9.5), (_EAST, 47.3)],                                                                                    # along the east aisle
+    rounded([corner("design", a) for a in (120, 180, 240, 300, 360, 420)], 1.6),                                       # round Design, past the dock
+    [corner("design", 180), (_WEST, _low)], [corner("design", 0), (_EAST, _low)],                                      # between the rows, to both aisles
     [(COLS[1], cell(1, 0)[1] - STEP / 2), (COLS[1], 4.8)],                                                            # into the dock
 ]
-_street = EDGE + 1.9
-WALKS = [  # the main walkways, 3 m wide
-    [(WEST + 0.1, 2.8), (_street, 2.8), (_street, BACK - 0.1)],                                   # the door, along the gallery, the Library
-    [(_street, 2.8), (COLS[1] - 6.2, 2.8)],                                                      # the charging dock
-    [(_street, HUB[1]), (-4.2, HUB[1])],                                                         # the hub
-    [(_street, HUB[1] + STEP), (-4.2, HUB[1] + STEP)],                                            # the lounge
+WALKS = [  # the main aisles, 4 m wide
+    [(WEST + 0.1, 2.75), (_street, 2.75), (_street, BACK - 0.1)],                                 # the door, along the gallery, the Library
+    [(_street, HUB[1]), (-2.4, HUB[1])],                                                         # the hub
+    [(_street, HUB[1] + STEP), (-2.4, HUB[1] + STEP)],                                            # the lounge
 ]
-PATHS = [  # the last steps to a floor, and the way along the east windows' side
-    [(-4.2, HUB[1]), (HUB[0] - PLATFORM[0], HUB[1])], [(-4.2, HUB[1] + STEP), (COLS[1] - RADIUS, HUB[1] + STEP)],
+PATHS = [  # the side aisles, 2.5 m wide
+    [(-2.4, HUB[1]), (HUB[0] - PLATFORM[0], HUB[1])], [(-2.4, HUB[1] + STEP), (COLS[1] - RADIUS, HUB[1] + STEP)],
     [(HUB[0] + PLATFORM[0], HUB[1]), (EAST - 0.6, HUB[1])],
-    [(5.9, 39.8), (7.6, 41.7), (9.0, 45.2), (9.0, 48.2)],                                        # the lounge, the stair, the coffee bar
+    [(25.4, 2.0), (25.4, BACK - 0.6)],                                                           # along the glass, to the wing's doors
+    [(9.9, 46.3), (11.95, 48.2), (12.15, 51.5), (13.4, 54.4)],                                   # the lounge, the stair, the coffee bar
 ]
 
 

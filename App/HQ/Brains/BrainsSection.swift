@@ -14,8 +14,9 @@ struct BrainsSection: View {
         } header: {
             Text("Brains")
         } footer: {
-            Text("\(BrainWords.leads(model.brains.first?.brain ?? .claudeCode)) \(BrainWords.fallback)")
+            Text(BrainWords.leads(model.brains.first?.brain ?? .claudeCode))
                 .font(Theme.label).foregroundStyle(Theme.textMuted)
+                .help(BrainWords.fallback).accessibilityHint(BrainWords.fallback)
         }
         .accessibilityIdentifier("brains")
     }
@@ -92,7 +93,7 @@ struct BrainRow<Items: View>: View {
         } label: {
             name
             Label {
-                Text(words).font(Theme.label).foregroundStyle(isFailed ? Theme.brick : Theme.textMuted)
+                Text(words).font(Theme.label).foregroundStyle(isFailed ? Theme.trouble : Theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             } icon: {
                 Image(systemName: symbol).foregroundStyle(isFailed ? Theme.brick : tint).accessibilityHidden(true)
@@ -119,7 +120,7 @@ struct BrainRow<Items: View>: View {
     }
 
     private var isFailed: Bool { if case .failed = line.state { true } else { false } }
-    private var tint: Color { line.state == .ready ? Theme.fern : Theme.textMuted }
+    private var tint: Color { line.state == .ready ? Theme.good : Theme.textMuted }
 
     private var words: String {
         if line.state == .off, place != nil { return "Chosen, not turned on yet" }
@@ -142,14 +143,14 @@ struct InstallerSaid: View {
     let text: String
 
     var body: some View {
-        ScrollView {
-            Text(text).font(Theme.mono).textSelection(.enabled).padding(8)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        GroupBox {
+            ScrollView {
+                Text(text).font(Theme.mono).textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .defaultScrollAnchor(.bottom)
+            .frame(height: 88)
         }
-        .defaultScrollAnchor(.bottom)
-        .frame(height: 96)
-        .background(Theme.surfaceRaised, in: .rect(cornerRadius: 4))
-        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.separator))
         .accessibilityLabel("What the installer said")
     }
 }
@@ -170,18 +171,11 @@ struct BrainSheetView: View {
 struct TurnOnBrain: View {
     let brain: Brain
     let model: AppModel
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Turn on \(brain.title)?").font(Theme.title)
+        AskSheet(title: "Turn on \(brain.title)?", cancel: "Not now") {
             if let warning = BrainWords.provider(brain) {
-                Label {
-                    Text(warning).font(Theme.body).fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.brick)
-                        .accessibilityLabel("Warning")
-                }
+                point("exclamationmark.triangle.fill", warning, tint: Theme.lamp, meaning: "Warning")
             }
             point("person.crop.circle", BrainWords.account(brain))
             point("chart.bar", BrainWords.plan(brain))
@@ -191,23 +185,18 @@ struct TurnOnBrain: View {
                 brain == .local
                     ? "HQ checks that only this Mac can reach it, then runs a short self-test."
                     : "A short self-test runs first and uses a little of that plan.")
-            HStack {
-                Spacer()
-                Button("Not now", role: .cancel) { dismiss() }
-                Button("Turn on \(brain.title)") { model.turnOn(brain) }
-                    .mainButton().accessibilityIdentifier("turn-on-brain")
-            }
-            .padding(.top, 4)
+        } action: {
+            Button("Turn on \(brain.title)") { model.turnOn(brain) }.accessibilityIdentifier("turn-on-brain")
         }
-        .padding(20)
-        .frame(width: 480)
     }
 
-    private func point(_ symbol: String, _ text: String) -> some View {
+    private func point(_ symbol: String, _ text: String, tint: Color = .accentColor, meaning: String = "") -> some View
+    {
         Label {
-            Text(text).font(Theme.body).fixedSize(horizontal: false, vertical: true)
+            Text(text).fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: symbol).foregroundStyle(Theme.textMuted).accessibilityHidden(true)
+            Image(systemName: symbol).foregroundStyle(tint).accessibilityLabel(meaning)
+                .accessibilityHidden(meaning.isEmpty)
         }
     }
 }
@@ -222,33 +211,29 @@ struct InstallBrain: View {
     private var install: BrainInstall { BrainInstall(brain, from: source) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Install \(brain.title)").font(Theme.title)
-            Picker("With", selection: $source) {
-                Text("npm").tag(BrainInstall.Source.npm)
-                Text("Homebrew").tag(BrainInstall.Source.homebrew)
-            }
-            .pickerStyle(.segmented).fixedSize()
-            Text("HQ runs this in your own login shell:").font(Theme.body)
-            Text(install.command).font(Theme.mono).textSelection(.enabled).padding(8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.surfaceRaised, in: .rect(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.separator))
-                .accessibilityIdentifier("install-command")
-            Text("It gets \(install.origin). It never asks for your Mac's password.")
-                .font(Theme.label).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
-                Button("Install") {
-                    model.install(install)
-                    dismiss()
+        AskSheet(title: "Install \(brain.title)") {
+            Section {
+                Picker("With", selection: $source) {
+                    Text("npm").tag(BrainInstall.Source.npm)
+                    Text("Homebrew").tag(BrainInstall.Source.homebrew)
                 }
-                .mainButton().accessibilityIdentifier("install-brain")
+                .pickerStyle(.segmented)
+                LabeledContent("HQ runs") {
+                    Text(install.command).font(Theme.mono).textSelection(.enabled)
+                        .accessibilityIdentifier("install-command")
+                }
+            } footer: {
+                Text(
+                    "It runs in your own login shell and gets \(install.origin). It never asks for your Mac's password."
+                )
+                .foregroundStyle(.secondary)
             }
-            .padding(.top, 4)
+        } action: {
+            Button("Install") {
+                model.install(install)
+                dismiss()
+            }
+            .accessibilityIdentifier("install-brain")
         }
-        .padding(20)
-        .frame(width: 480)
     }
 }

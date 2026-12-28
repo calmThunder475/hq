@@ -56,22 +56,18 @@ struct GeneralSettings: View {
 
     var body: some View {
         Form {
-            Section("This HQ") {
+            Section {
                 LabeledContent("Version", value: build.version)
                 Text(build.line).textSelection(.enabled).accessibilityIdentifier("build-line")
-                Text("A fix made after that time isn't in it: quit HQ, build it again and open it.")
-                    .font(Theme.label).foregroundStyle(Theme.textMuted)
+                    .help("A fix made after that time isn't in it: quit HQ, build it again and open it.")
             }
-            Section("History") {
+            Section {
                 Picker("Keep the history of finished goals for", selection: $keep) {
                     ForEach(HistoryKeep.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .accessibilityIdentifier("history-keep")
-                Text(
-                    "Once a day, HQ moves older logs, notes and records to the Trash, with a copy you can read. The "
-                        + "finished work, its Report and the usage numbers stay."
-                )
-                .font(Theme.label).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
+            } footer: {
+                Text("Older logs and notes go to the Trash. Finished work and its Report stay.")
             }
         }
         .onAppear { keep = model.office?.historyKeep ?? keep }

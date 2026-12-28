@@ -81,9 +81,11 @@ public struct OfficeSnapshot: Sendable, Equatable {
         self.items = items
     }
 
-    /// The menu bar line. While work is paused it says that, whatever the tasks' states say (trial finding 22).
+    /// The menu bar line. While work is paused it says that, whatever the tasks' states say (trial finding 22), and
+    /// still how many things wait for the owner.
     public func statusLine(paused: String?) -> String {
-        paused.map { "Work is paused: \($0)" } ?? statusLine
+        guard let paused else { return statusLine }
+        return "Work is paused: \(paused)" + (items.isEmpty ? "" : ", \(items.count) waiting")
     }
 
     /// The empty Inbox. "Your team is working" only when somebody is.
@@ -93,16 +95,16 @@ public struct OfficeSnapshot: Sendable, Equatable {
         return "No approvals waiting. \(statusLine)."
     }
 
-    /// DESIGN.md's menu bar line: "Office is quiet", "3 working · 1 waiting", or "1 goal under way".
+    /// DESIGN.md's menu bar line: "Office is quiet", "3 working, 1 waiting", or "1 goal under way".
     public var statusLine: String {
         if isPaused, working == 0 {
-            return items.isEmpty ? "Everyone is paused" : "Everyone is paused · \(items.count) waiting"
+            return items.isEmpty ? "Everyone is paused" : "Everyone is paused, \(items.count) waiting"
         }
         var parts: [String] = []
         if working > 0 { parts.append("\(working) working") }
         if !items.isEmpty { parts.append("\(items.count) waiting") }
         if parts.isEmpty, goals > 0 { parts.append("\(goals) \(goals == 1 ? "goal" : "goals") under way") }
-        return parts.isEmpty ? "Office is quiet" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "Office is quiet" : parts.joined(separator: ", ")
     }
 }
 

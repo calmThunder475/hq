@@ -109,14 +109,12 @@ struct StaffDetail: View {
             .accessibilityIdentifier("save-card")
         }
         TextEditor(text: Binding(get: { text }, set: { draft = $0 == saved ? nil : $0 }))
-            .font(Theme.mono).scrollContentBackground(.hidden).padding(4)
-            .background(Theme.surfaceRaised, in: .rect(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.separator))
+            .font(Theme.mono)
             .accessibilityLabel("Role card")
             .accessibilityIdentifier("role-card")
         ForEach(problems, id: \.self) { problem in
             Label(problem, systemImage: "exclamationmark.triangle.fill")
-                .font(Theme.mono).foregroundStyle(Theme.brick)
+                .font(Theme.mono).foregroundStyle(Theme.trouble)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -166,9 +164,7 @@ struct HandbookSettings: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Every employee reads this before each task.").font(Theme.body).foregroundStyle(Theme.textMuted)
             TextEditor(text: $text)
-                .font(Theme.mono).scrollContentBackground(.hidden).padding(4)
-                .background(Theme.surfaceRaised, in: .rect(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.separator))
+                .font(Theme.mono)
                 .accessibilityLabel("Handbook")
                 .accessibilityIdentifier("handbook")
             HStack {

@@ -103,7 +103,7 @@ import Testing
         let plain = Self.plain
         var walker = Walker(Spot(Ways.flight(.upper)!.before))
         walker.move(Point(-2, 0), plain)
-        #expect(walker.footing == .floor(.hall) && walker.point.x < 16.5)
+        #expect(walker.footing == .floor(.hall) && walker.point.x < 21.3)
     }
 
     @Test func theLiftGoesToTheRoof() {
@@ -121,10 +121,10 @@ import Testing
         let ways = Self.full
         #expect(ways.isFree(Wing.slideEnd.point, .hall))
         #expect(abs(Wing.ride[0].height - FloorPlan.deck) < 0.1 && Wing.ride.last!.height < 0.5)
-        var walker = Walker(Spot(Point(30, 27.6), deck: .gallery))
+        var walker = Walker(Spot(Point(38.4, 34.4), deck: .gallery))
         for _ in 0..<30 where !Wing.isOnSlide(walker.point, walker.deck) { walker.move(Point(-0.1, 0), ways) }
         #expect(Wing.isOnSlide(walker.point, walker.deck))
-        var plain = Walker(Spot(Point(30, 27.6), deck: .gallery))
+        var plain = Walker(Spot(Point(38.4, 34.4), deck: .gallery))
         for _ in 0..<30 { plain.move(Point(-0.1, 0), Self.plain) }
         #expect(!Wing.isOnSlide(plain.point, plain.deck))
     }

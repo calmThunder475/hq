@@ -60,7 +60,7 @@ struct TrainingViewsTests {
         for open in [false, true] {
             let card = ScrollView {
                 TrainingReportCard(report: report, opensAll: open).padding(.horizontal, 16).background(
-                    Theme.needsYouRow)
+                    Theme.surface)
             }.background(Theme.surface)
             _ = try await Picture.draw(
                 card, "training-report\(open ? "-open" : "")", CGSize(width: 760, height: open ? 820 : 460), dark: dark)

@@ -23,9 +23,8 @@ struct MiniMap: View {
                     .contentShape(.rect)
                     .onTapGesture { hall.go(to: map.place($0), here.deck) }
             }
-            .padding(8)
-            .background(Theme.surfaceRaised, in: .rect(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.separator, lineWidth: 1))
+            .padding(12)
+            .glassEffect(.regular, in: .rect(cornerRadius: 16))
             .help("Click a place to go there. M hides the map.")
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Map. You are here: \(hall.stage?.whereabouts ?? "")")
@@ -97,9 +96,9 @@ struct MiniMap: View {
         look.move(to: dot)
         for turn in [-28.0, 28] { look.addLine(to: map.point(here.point + Point(0, 7).turned(here.facing + turn))) }
         look.closeSubpath()
-        context.fill(look, with: .color(Theme.fern.opacity(0.35)))
+        context.fill(look, with: .color(Theme.accent.opacity(0.35)))
         let mark = Path(ellipseIn: CGRect(x: dot.x - 5, y: dot.y - 5, width: 10, height: 10))
-        context.fill(mark, with: .color(Theme.fern))
+        context.fill(mark, with: .color(Theme.accent))
         context.stroke(mark, with: .color(.white), lineWidth: 1.5)
     }
 

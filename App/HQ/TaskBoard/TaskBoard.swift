@@ -26,10 +26,8 @@ struct TaskBoard: View {
 
     var body: some View {
         if goals.isEmpty {
-            ContentUnavailableView {
-                Label("No goals yet. Press ⌘N to give the CEO one.", systemImage: "list.bullet.rectangle")
-            } actions: {
-                Button("New goal") { model.showNewGoal = true }
+            EmptyPage("No goals yet. Give the CEO one.", "list.bullet.rectangle", "New goal") {
+                model.showNewGoal = true
             }
         } else {
             ScrollView { content }.background(Theme.surface)
@@ -97,6 +95,8 @@ struct GoalRow: View {
     let isOpen: Bool
     let toggle: () -> Void
     @State private var isBringing = false
+    @State private var isDiscarding = false
+    @State private var isBudgeting = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -136,7 +136,7 @@ struct GoalRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let problem = goal.problem {
-                Text(problem).font(Theme.mono).foregroundStyle(Theme.brick)
+                Text(problem).font(Theme.mono).foregroundStyle(Theme.trouble)
                     .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }
             if goal.queued, model.selfTestNeeded {
@@ -145,18 +145,37 @@ struct GoalRow: View {
         }
     }
 
-    @ViewBuilder private var buttons: some View {
-        if goal.report != nil {
-            Button("Open report") { model.openReport(goal.id) }.accessibilityIdentifier("open-report-\(goal.id)")
-        }
-        if goal.isFinished {
-            Button("Review and bring into your project…") { isBringing = true }
-                .accessibilityIdentifier("bring-\(goal.id)")
-        } else {
-            if [.planning, .awaitingApproval, .running, .budgetPaused].contains(goal.state) {
-                BudgetButton(goal: goal) { model.setBudget(goal.id, $0) }
+    /// The next thing to do is a button; the rest is in the menu beside it.
+    private var buttons: some View {
+        HStack(spacing: 8) {
+            if goal.report != nil {
+                Button("Open report") { model.openReport(goal.id) }.accessibilityIdentifier("open-report-\(goal.id)")
             }
-            DiscardButton(goal: goal, model: model, id: "discard-goal")
+            Menu {
+                if goal.isFinished {
+                    Button("Review and bring into your project…") { isBringing = true }
+                        .accessibilityIdentifier("bring-\(goal.id)")
+                } else {
+                    if [.planning, .awaitingApproval, .running, .budgetPaused].contains(goal.state) {
+                        Button("Budget…") { isBudgeting = true }.accessibilityIdentifier("budget-\(goal.id)")
+                    }
+                    Button("Discard…", role: .destructive) { isDiscarding = true }
+                        .accessibilityIdentifier("discard-goal")
+                }
+            } label: {
+                Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly)
+            }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            .help("More for this goal")
+            .accessibilityIdentifier("goal-more-\(goal.id)")
+            .popover(isPresented: $isBudgeting) {
+                BudgetEditor(budget: goal.budget) {
+                    model.setBudget(goal.id, $0)
+                } close: {
+                    isBudgeting = false
+                }
+            }
+            .discardQuestion(goal, model, isPresented: $isDiscarding)
         }
     }
 }

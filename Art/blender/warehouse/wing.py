@@ -81,15 +81,15 @@ def more(k, pose, thing=None):
 
 def shell(cut):
     """The hall's own shell over hall and wing together; only the inner side is glass."""
-    grown = dict(EAST=W.EAST, WIDE=W.EAST - F.WEST, MID=(F.WEST + W.EAST) / 2, LOW=(*hive.LOW, 32.2), HIGH=(*hive.HIGH, 32.2), NEAR=(*hive.NEAR, 24.0))
+    grown = dict(EAST=W.EAST, WIDE=W.EAST - F.WEST, MID=(F.WEST + W.EAST) / 2, LOW=(*hive.LOW, 40.6), HIGH=(*hive.HIGH, 40.6), NEAR=(*hive.NEAR, 32.4))
     with swapped(hive, **grown):
         PLAIN_SHELL(cut)
-    x, tall, s = W.WEST, 7.2, black()
+    x, tall, s = W.WEST, 10.6, black()
     gaps = sorted(y for _, y in W.DOORS)
     edges = [0.0, *W.GARAGE[1:], *W.PLAY[1:], F.LONG]
     for a, b in zip(edges, edges[1:]):
         door = next(y for y in gaps if a < y < b)
-        hive.panes((x, a + 0.05), (x, b - 0.05), 0, tall, (door - a - 0.6, door - a + 0.6), (0.03, 2.15, 4.3))
+        hive.panes((x, a + 0.05), (x, b - 0.05), 0, tall, (door - a - 0.6, door - a + 0.6), (0.03, 2.15, 5.0, 7.8))
         with at(x - 0.05, door + 1.1, 1.0, 90):
             box((0.95, 0.02, 2.1), (0, 0, -0.98), paint.glass(mirror=0.9), bevel=0)
     box((0.22, F.LONG, 0.4), (x, F.LONG / 2, tall), green(), bevel=0)
@@ -97,7 +97,7 @@ def shell(cut):
         if y == W.GARAGE[1]:
             box((wide, 0.16, 2.6), (MID, y, 0), plain("#E9E5DC", 0.7), bevel=0)
         else:
-            for a, b in ((W.WEST, 21.2), (29.3, W.EAST)) if LEVEL[0] >= 4 else ((W.WEST, 27.5), (29.3, W.EAST)):
+            for a, b in ((W.WEST, 29.6), (37.7, W.EAST)) if LEVEL[0] >= 4 else ((W.WEST, 35.9), (37.7, W.EAST)):
                 hive.panes((a, y), (b, y), 0, 2.9)
     roller(cut)
 
@@ -136,10 +136,10 @@ def garage():
             with at(x, y, 0.004, -90):
                 cars.CARS[name]()
         box((0.14, 1.7, 0.1), (x - 2.62, y, 0.004), plain("#2A2B2D", 0.8), bevel=0.02)
-    with at(33.3, 11.6, 0, -90):  # a bench and a tyre rack against the outer wall
+    with at(41.7, 11.6, 0, -90):  # a bench and a tyre rack against the outer wall
         box((2.4, 0.6, 0.06), (0, 0, 0.86), T.timber(), bevel=0.01), box((2.2, 0.5, 0.8), (0, 0.02, 0.05), plain("#41574C", 0.5), bevel=0.01)
     for k in range(4):
-        cyl(0.34, 0.24, (33.3, 8.6, 0.004 + 0.25 * k), plain(cars.RUBBER, 0.85), sides=36, bevel=0.03)
+        cyl(0.34, 0.24, (41.7, 8.6, 0.004 + 0.25 * k), plain(cars.RUBBER, 0.85), sides=36, bevel=0.03)
 
 
 # ---- The play zone
@@ -489,13 +489,13 @@ def deck():
         hive.rail((*a, DECK), (*b, DECK))
     hive.rail((x0, y0, DECK), (x1, y0, DECK)), hive.rail((x0, y1, DECK), (W.STEPS[0], y1, DECK))
     steps(W.STEPS[0], W.STEPS[2], W.STEPS[1], W.STEPS[3])
-    with at(31.7, 31.2, DECK):  # a place to sit, at every level
+    with at(40.1, 38.0, DECK):  # a place to sit, at every level
         box((3.2, 2.4, 0.004), (0, 0, 0), cloth("#C9C3B6", 160.0, 0.2), bevel=0)
         for a, t in ((-0.85, -60), (0.85, 60)):
             with at(a, 0.2, 0, t):
                 T.armchair("#7C8288")
         T.lowtable(0.32, 0.42)
-    for x, y in ((33.2, 29.0), (30.0, 34.0), (30.0, 44.2)):
+    for x, y in ((41.6, 35.8), (38.4, 40.8), (38.4, 51.0)):
         with at(x, y, DECK):
             T.paddle(1)
 
@@ -604,7 +604,7 @@ def ledwall():
 
 def barista():
     """Behind the coffee bar: a cream column with two arms and a cup."""
-    x, y = 13.6, 49.95
+    x, y = 18.3, 56.75
     cream, s = plain("#EFE9DB", 0.35), plain("#8A8C8F", 0.3, 0.8)
     with at(x, y, 0, 0, 1.15 if CUT[0] else 1):
         cyl(0.24, 1.05, (0, 0, 0), plain("#2A2B2D", 0.5), sides=40), cyl(0.2, 0.42, (0, 0, 1.05), cream, sides=40, bevel=0.03)
@@ -689,9 +689,9 @@ def terrace():
         for y in (y0 + 0.3, y1 - 0.3):
             box((0.26, 0.26, z - 0.6), (x, y, 0), green(), bevel=0.01)
         box((0.2, deep, 0.35), (x, (y0 + y1) / 2, z - 0.6), green(), bevel=0)
-    with at(-2.5, y0 + 1.2, z):  # the lift's head
+    with at(0.5, y0 + 1.2, z):  # the lift's head
         box((2.3, 2.1, 2.5), (0, 0, 0), plain("#41574C", 0.5), bevel=0.02), box((1.3, 0.05, 2.05), (0, 1.06, 0), plain("#8F928F", 0.35, 0.7))
-    for x, t in ((-7.3, 0), (1.8, 0)):
+    for x, t in ((-4.3, 0), (4.8, 0)):
         with at(x, y0 + 3.6, z, t):
             box((3.8, 3.4, 0.01), (0, 0, 0), cloth("#C9BBA3", 160.0, 0.2), bevel=0)
             with at(0, 1.1, 0, 180):
@@ -701,7 +701,7 @@ def terrace():
                     T.armchair("#C99A5B")
             T.lowtable(0.5)
             bar((0, 0.1, 0), (0, 0.1, 2.5), 0.03, T.timber("z")), cyl(1.7, 0.5, (0, 0.1, 2.25), cloth("#E6DCC4", 160.0, 0.1), top=0.05, sides=8)
-    for k, x in enumerate((-9.4, -5.4, -0.6, 3.9)):
+    for k, x in enumerate((-6.4, -2.4, 2.4, 6.9)):
         with at(x, y1 - 0.7, z):
             T.palm(k % 3, 1.9) if k % 2 else T.bush(k % 3, 0.9, "#2A2B2D")
 

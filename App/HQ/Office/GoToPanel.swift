@@ -27,70 +27,88 @@ struct GoToPanel: View {
             Row(id: place.id, name: place.name, group: place.group.rawValue, open: { hall.go(to: place) })
         }
         let words = search.split(separator: " ")
-        return (saved + places).filter { row in words.allSatisfy { row.name.localizedStandardContains($0) } }
+        // Each heading once, in the order the building first names them.
+        let groups = places.map(\.group).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        let sorted = groups.flatMap { group in places.filter { $0.group == group } }
+        return (saved + sorted).filter { row in words.allSatisfy { row.name.localizedStandardContains($0) } }
     }
 
     var body: some View {
         let rows = Self.rows(model, search: search)
         let current = rows.first { $0.id == chosen } ?? rows.first
         VStack(spacing: 0) {
-            TextField("Go to a place or a person", text: $search)
-                .textFieldStyle(.plain).font(Theme.section).padding(12)
-                .focused($isTyping)
-                .onSubmit { current.map(go) }
-                .onKeyPress(.downArrow) { move(1, rows, current) }
-                .onKeyPress(.upArrow) { move(-1, rows, current) }
-                .onExitCommand(perform: close)
-                .accessibilityIdentifier("go-to-search")
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                TextField("Go to a place or a person", text: $search)
+                    .textFieldStyle(.plain)
+                    .focused($isTyping)
+                    .onSubmit { current.map(go) }
+                    .onKeyPress(.downArrow) { move(1, rows, current) }
+                    .onKeyPress(.upArrow) { move(-1, rows, current) }
+                    .onExitCommand(perform: close)
+                    .accessibilityIdentifier("go-to-search")
+            }
+            .font(.title2).padding(16)
             Divider()
             if rows.isEmpty {
-                Text("No place with that name.").font(Theme.body).foregroundStyle(Theme.textMuted).padding(16)
+                ContentUnavailableView.search(text: search).frame(height: 180)
+            } else {
+                ScrollViewReader { reader in
+                    list(rows, current)
+                        .onChange(of: chosen) { _, id in id.map { reader.scrollTo($0) } }
+                }
             }
-            ScrollViewReader { reader in
-                ScrollView { list(rows, current) }
-                    .onChange(of: chosen) { _, id in id.map { reader.scrollTo($0) } }
-            }
-            .frame(maxHeight: 340)
         }
-        .frame(width: 380)
-        .background(Theme.surfaceRaised, in: .rect(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.separator, lineWidth: 1))
-        .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
+        .frame(width: 460)
+        .clipShape(.rect(cornerRadius: 24))
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
         .onAppear { isTyping = true }
         .onChange(of: search) { chosen = nil }
         .accessibilityIdentifier("go-to")
     }
 
     private func list(_ rows: [Row], _ current: Row?) -> some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                if index == 0 || rows[index - 1].group != row.group {
-                    Text(row.group).font(Theme.label).foregroundStyle(Theme.textMuted)
-                        .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 4)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                HStack {
-                    Button {
-                        go(row)
-                    } label: {
-                        Text(row.name).font(Theme.body).frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    if let saved = row.saved {
-                        Button("Remove \(saved.name)", systemImage: "xmark") {
-                            model.savedViews.removeAll { $0.id == saved.id }
-                        }
-                        .labelStyle(.iconOnly).buttonStyle(.borderless).help("Remove this saved view")
-                    }
-                }
-                .padding(.horizontal, 12).padding(.vertical, 5)
-                .background(row.id == current?.id ? Theme.fern.opacity(0.16) : .clear)
-                .id(row.id)
-                .accessibilityIdentifier("go-\(row.id)")
+        let groups = Dictionary(grouping: rows, by: \.group)
+        let names = rows.map(\.group).reduce(into: [String]()) { if $0.last != $1 { $0.append($1) } }
+        return List(selection: Binding(get: { current?.id }, set: { chosen = $0 })) {
+            ForEach(names, id: \.self) { name in
+                Section(name) { ForEach(groups[name] ?? []) { line($0) } }
             }
         }
-        .padding(.bottom, 8)
+        .listStyle(.inset).scrollContentBackground(.hidden)
+        .frame(height: min(360, CGFloat(rows.count * 28 + names.count * 32 + 16)))
+    }
+
+    private func line(_ row: Row) -> some View {
+        HStack {
+            Button {
+                go(row)
+            } label: {
+                Label(row.name, systemImage: Self.symbol(row.group)).foregroundStyle(.primary).frame(
+                    maxWidth: .infinity, alignment: .leading
+                )
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            if let saved = row.saved {
+                Button("Remove \(saved.name)", systemImage: "xmark") {
+                    model.savedViews.removeAll { $0.id == saved.id }
+                }
+                .labelStyle(.iconOnly).buttonStyle(.borderless).help("Remove this saved view")
+            }
+        }
+        .tag(row.id).id(row.id).listRowSeparator(.hidden)
+        .accessibilityIdentifier("go-\(row.id)")
+    }
+
+    private static func symbol(_ group: String) -> String {
+        switch Destination.Group(rawValue: group) {
+        case .departments: "building.2"
+        case .rooms: "door.left.hand.open"
+        case .floors: "square.stack.3d.up"
+        case .people: "person"
+        case nil: "bookmark"
+        }
     }
 
     private func move(_ step: Int, _ rows: [Row], _ current: Row?) -> KeyPress.Result {

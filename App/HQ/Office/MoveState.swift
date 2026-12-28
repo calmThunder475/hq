@@ -17,8 +17,7 @@ struct MoveState: View {
             }
         }
         .padding(12)
-        .background(Theme.surfaceRaised, in: .rect(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.separator, lineWidth: 1))
+        .glassEffect(.regular, in: .rect(cornerRadius: 16))
         .allowsHitTesting(false)
         .accessibilityIdentifier("move-state")
     }

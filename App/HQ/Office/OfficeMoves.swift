@@ -71,9 +71,7 @@ struct OfficeMoves: View {
 
     private struct Plate: ViewModifier {
         func body(content: Content) -> some View {
-            content.padding(.horizontal, 12).padding(.vertical, 7)
-                .background(Theme.surfaceRaised, in: .rect(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.separator, lineWidth: 1))
+            content.padding(.horizontal, 14).padding(.vertical, 8).glassEffect(.regular, in: .capsule)
         }
     }
 }
@@ -99,7 +97,7 @@ struct MoveHelp: View {
                 ForEach(Self.rows, id: \.keys) { row in
                     GridRow {
                         Text(row.keys).font(Theme.headline)
-                        Text(row.what).font(Theme.body).foregroundStyle(Theme.textMuted)
+                        Text(row.what).font(Theme.body)
                     }
                 }
             }
@@ -107,18 +105,16 @@ struct MoveHelp: View {
                 "Walk into the spiral stair to climb it. Step into the lift to choose a floor. "
                     + "Speed and Comfort are in Settings, Office."
             )
-            .font(Theme.label).foregroundStyle(Theme.textMuted)
+            .font(Theme.label)
             .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
-                Button("Close", action: close).accessibilityIdentifier("close-help")
+                Button("Close", action: close).keyboardShortcut(.cancelAction).accessibilityIdentifier("close-help")
             }
         }
-        .padding(16)
-        .frame(width: 400)
-        .background(Theme.surfaceRaised, in: .rect(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.separator, lineWidth: 1))
-        .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
+        .padding(20)
+        .frame(width: 420)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
         .accessibilityIdentifier("move-help")
     }
 }
@@ -132,6 +128,8 @@ extension AppModel {
 
     /// What the hall tells while the owner moves: the controls once, and the place for VoiceOver.
     func listenToMoves() {
+        hall.showsBadges = preferences.showsBadges
+        hall.onBadges = { [weak self] in self?.preferences.showsBadges = $0 }
         hall.onMove = { [weak self] _ in
             guard let self, !preferences.knowsMoves else { return }
             preferences.knowsMoves = true

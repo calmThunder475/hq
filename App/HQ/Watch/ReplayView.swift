@@ -62,11 +62,13 @@ struct ReplayView: View {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     ForEach(replay.steps) { line in
                         Text(line.text).font(line.kind == .said ? Theme.body : Theme.mono)
-                            .foregroundStyle(line.kind == .trouble ? Theme.brick : Theme.ink)
+                            .foregroundStyle(line.kind == .trouble ? Theme.trouble : Theme.ink)
                             .lineLimit(line.id == step ? nil : 2)
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(line.id == step ? Theme.fern.opacity(0.14) : .clear, in: .rect(cornerRadius: 4))
+                            .background(
+                                line.id == step ? Theme.accent.opacity(0.14) : .clear, in: .rect(cornerRadius: 4)
+                            )
                             .contentShape(Rectangle())
                             .onTapGesture { step = line.id }
                             .accessibilityAddTraits(line.id == step ? [.isButton, .isSelected] : .isButton)

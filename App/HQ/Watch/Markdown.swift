@@ -134,7 +134,6 @@ struct MarkdownView: View {
         case .code(let text):
             Text(text).font(Theme.mono).padding(8).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.surfaceRaised, in: .rect(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.separator))
         case .table(let rows): table(rows)
         case .rule: Divider()
         }

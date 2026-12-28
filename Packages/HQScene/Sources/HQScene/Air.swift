@@ -252,7 +252,7 @@ extension Hall {
                 to: Vec(Point(box.right + 0.6, box.near - 0.2), floor + 4), surfaces: surfaces,
                 start: [Vec(middle, floor + 3)])
         }
-        return Airs(hall: air(-0.2, 12.6, front, Vec(-1, 5.6, -20), Wing.east), levels: above)
+        return Airs(hall: air(-0.2, FloorPlan.peak - 0.4, front, Vec(-1, 5.6, -20), Wing.east), levels: above)
     }
 }
 

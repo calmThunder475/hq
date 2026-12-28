@@ -72,6 +72,13 @@ import RealityKit
         return material
     }
 
+    /// The concrete where everyone walks: the same, a little darker and warmer.
+    var trodden: any RealityKit.Material {
+        guard var material = material("concrete") as? PhysicallyBasedMaterial else { return flat("BDBAB1") }
+        material.baseColor.tint = NSColor(red: 0.90, green: 0.885, blue: 0.86, alpha: 1)
+        return material
+    }
+
     /// Something that is a light itself: a screen's picture, a pad, a lamp.
     func glow(_ hex: String, _ power: Float) -> PhysicallyBasedMaterial {
         var material = flat("000000")

@@ -89,7 +89,7 @@ struct HistoryRow: View {
                         passed ? "Passed its last check" : "Didn't pass its last check",
                         systemImage: passed ? "checkmark.circle.fill" : "xmark.circle.fill"
                     )
-                    .foregroundStyle(passed ? Theme.fern : Theme.brick)
+                    .foregroundStyle(passed ? Theme.textMuted : Theme.trouble)
                 }
                 links
             }

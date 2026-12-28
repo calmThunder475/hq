@@ -4,20 +4,23 @@ import Foundation
 /// the same as `Art/blender/warehouse/floorplan.py`, which the pictures are drawn from. A hall that has grown adds rows of
 /// floors at the entrance end; the starting plan never moves.
 public enum FloorPlan {
-    public static let radius = 4.6, gap = 3.0
+    public static let radius = 4.6, gap = 4.633
     public static let step = radius * 3.0.squareRoot() + gap
-    /// The window rhythm: eight bays.
+    /// The window rhythm: nine bays.
     public static let bay = 6.8
-    public static let west = -19.6, east = 20.1, long = bay * 8
+    public static let west = -19.6, east = 28.5, long = bay * 9
     /// The gallery's inner edges, where its left side begins, and its height.
-    public static let edge = -14.05, back = 48.6, galleryStart = 14.2, deck = 4.3
-    public static let columns = [-5.7, -5.7 + step * 3.0.squareRoot() / 2, -5.7 + step * 3.0.squareRoot()]
-    public static let first = 8.3
+    public static let edge = -14.05, back = 55.4, galleryStart = 14.2, deck = 5.0
+    /// The roof (owner change 22): its valleys and crests, the top of the far wall, and what a further floor stands above
+    /// the one below it.
+    public static let valley = 13.0, peak = 17.0, top = 17.4, storey = 18.4, clockHeight = 13.6
+    public static let columns = [-3.8, -3.8 + step * 3.0.squareRoot() / 2, -3.8 + step * 3.0.squareRoot()]
+    public static let first = 9.5
     public static let hubRadius = radius + 0.42, hubHeight = 0.12
     /// Half the width and depth of a floor's rug and of the hub's wood platform, and how round their corners are.
     static let rug = Soft(wide: 3.66, deep: 3.2, round: 2.2), platform = Soft(wide: 4.3, deep: 3.5, round: 3.0)
-    /// The robots' lane, a main walkway, the last steps to a floor, and the least between two floors.
-    public static let lane = 1.2, walk = 3.0, path = 1.6, pass = 2.4
+    /// The robots' lane, a main aisle, a side aisle, and the least between two floors.
+    public static let lane = 1.2, walk = 4.0, path = 2.5, pass = 3.0
     /// Clear behind every chair and dock.
     public static let behind = 1.2
     /// Floors lie this much above the concrete.
@@ -75,7 +78,8 @@ public enum FloorPlan {
     }
 
     public enum Place: String, CaseIterable, Sendable {
-        case door, unpacking, charging, care, outbox, lift, library, coffee, kitchen, server, meeting, huddle, focus,
+        case door, unpacking, reception, charging, care, outbox, lift, library, coffee, kitchen, server, meeting,
+            huddle, focus,
             training, balcony, shipped
 
         public var upstairs: Bool { [.meeting, .huddle, .focus, .training, .balcony, .shipped].contains(self) }
@@ -87,20 +91,21 @@ public enum FloorPlan {
             return switch self {
             case .door: made(west, 1.2, west + 0.4, 4.3)
             case .unpacking: made(-19.2, 10.0, -16.4, 12.6)
+            case .reception: made(-7.6, 0.6, -1.2, 5.0)
             case .charging: made(columns[1] - 4.5, 1.5, columns[1] + 4.5, 4.2)
-            case .care: made(9.6, 1.5, 11.8, 3.2)
-            case .outbox: made(-19.2, 4.7, -18.65, 8.3)
-            case .lift: made(-3.6, 46.35, -1.4, 48.55)
-            case .library: made(-12.2, 48.7, -5.8, 51.4)
-            case .coffee: made(9.3, 48.2, 15.3, 51.7)
+            case .care: made(12.9, 1.5, 15.1, 3.2)
+            case .outbox: made(-19.2, 5.1, -18.65, 8.7)
+            case .lift: made(-0.6, 53.15, 1.6, 55.35)
+            case .library: made(-11.2, 55.5, -4.8, 58.2)
+            case .coffee: made(14.0, 55.0, 20.0, 58.5)
             case .kitchen: made(-19.4, 15.9, -16.2, 21.9)
-            case .server: made(-19.3, 30.0, -16.0, 36.0)
-            case .meeting: made(-13.4, 49.7, -3.0, 54.0)
-            case .huddle: made(8.4, 50.6, 14.4, 54.0)
+            case .server: made(-19.3, 32.0, -16.0, 38.0)
+            case .meeting: made(-11.4, 56.5, -1.0, 60.8)
+            case .huddle: made(14.4, 57.4, 20.4, 60.8)
             case .focus: made(-19.2, 30.2, -16.2, 31.6)
             case .training: made(-19.1, 20.4, -15.25, 27.2)
             case .balcony: made(-19.1, 14.8, -14.3, 19.0)
-            case .shipped: made(0, 54.2, 7.6, 54.4)
+            case .shipped: made(3.3, long - 0.2, 10.9, long)
             }
         }
         public var center: Point { Point((box.left + box.right) / 2, (box.near + box.far) / 2) }
@@ -114,7 +119,7 @@ public enum FloorPlan {
 
     public static let clock = Point(columns[1], long)
     public static let nextHire = Cell(2, 0).center + Point(-2.6, 2.8)
-    public static let stair = Point(Cell(1, 2).center.x, 45.0)
+    public static let stair = Point(Cell(1, 2).center.x, 51.8)
     static let stairFoot = 320.0, stairHead = 90.0, stairOut = 3.4, stairMiddle = 2.575, stairInner = 2.05
 
     public static func corners(of cell: Cell, radius across: Double = radius) -> [Point] {
@@ -155,6 +160,7 @@ public enum FloorPlan {
         case _ where Wing.Zone(rawValue: place) != nil: Wing.Zone(rawValue: place)?.name ?? hub
         case "charging": Place.charging.center + Point(-2.4, -2.1)
         case "unpacking": Place.unpacking.center + Point(0.2, 2.2)
+        case "outbox": Place.outbox.center + Point(1.4, 0)
         default: Place.care.center + Point(0.2, -1.6)
         }
     }
@@ -210,50 +216,62 @@ public enum FloorPlan {
     /// The middle of the gap between the first two rows of floors.
     private static let low = Cell(1, 0).center.y
 
-    /// The robots' lane, as middle lines. The first is the loop round the hub.
+    /// The middle of the main aisle along the gallery, and of the side aisle along the glass wall.
+    private static let street = edge + 2.3, glass = 25.4
+    /// The lanes beside those aisles, on the floors' side.
+    static let beside = (west: street + walk / 2 + lane / 2, east: Cell(2, 0).center.x + radius + 0.63)
+
+    /// The robots' lane, as middle lines. The first is the loop round the hub, half way to its neighbours; the next two run
+    /// along the edges of the aisles, which is most of it (owner change 22).
     public static let lanes: [[Point]] = [
-        rounded(round(centre, [0, 60, 120, 180, 240, 300]) + [corner(centre, 0)], 0.9),
-        // Engineering, the lounge, the lift.
-        rounded(
-            [corner(centre, 120), corner(lounge, 180), corner(lounge, 120), Point(-2.3, 45.4), Point(-2.5, 46.2)], 1.2),
-        // Marketing and sales.
-        [corner(centre, 60), corner(lounge, 0)],
-        // Round Design, past the dock and the spare bay.
-        rounded(round(design, [120, 180, 240, 300, 0, 60]), 2.0),
-        // People and admin, the unpacking spot, the outbox.
+        rounded(round(centre, [0, 60, 120, 180, 240, 300]) + [corner(centre, 0)], 1.6),
+        // The outbox, the unpacking spot, the main aisle, then along the back to the lift.
         rounded(
             [
-                Point(corner(design, 180).x + 0.2, low), Point(-8.9, low), Point(-9.9, 12.2), Point(-15.2, 12.2),
-                Point(-15.2, 9.15), Point(-17.9, 9.15),
+                Point(-17.9, 9.35), Point(-15.2, 9.35), Point(-15.2, 12.3), Point(beside.west, 12.3),
+                Point(beside.west, 51.95), Point(0.5, 51.95), Point(0.5, 53.0),
             ], 1.0),
+        [Point(beside.east, 9.5), Point(beside.east, 47.3)],
+        // Round Design, past the dock.
+        rounded(round(design, [120, 180, 240, 300, 0, 60]), 1.6),
+        // Between the rows, to both aisles.
+        [corner(design, 180), Point(beside.west, low)], [corner(design, 0), Point(beside.east, low)],
         // Into the dock.
         [Point(columns[1], low - step / 2), Point(columns[1], 4.8)],
     ]
 
-    /// New rows get a branch on each side: past the door on the left, along the east wall on the right.
+    /// New rows get the two outer lanes, carried on.
     public static func lanes(rows: Int) -> [[Point]] {
         guard rows > 0 else { return lanes }
         let end = Cell(0, -rows).center.y
-        let left = [Point(-15.2, 9.6), Point(-15.2, -0.4), Point(-11.8, -0.4), Point(-11.8, end)]
-        let right = [corner(design, 0), Point(19.1, low), Point(19.1, end)]
-        return lanes + [rounded(left, 1.0), rounded(right, 1.0)]
+        return lanes + [
+            [Point(beside.west, 12.3), Point(beside.west, end)], [Point(beside.east, 9.5), Point(beside.east, end)],
+        ]
     }
 
-    private static let street = edge + 1.9, end = -4.2
-    /// The main walkways, 3 m wide: from the door along the gallery to the Library, and to the dock, the hub and the lounge.
+    private static let end = -2.4
+    /// The main aisles, 4 m wide: from the door along the gallery to the Library, and to the hub and the lounge.
     public static let walks: [[Point]] = [
-        [Point(west + 0.1, 2.8), Point(street, 2.8), Point(street, back - 0.1)],
-        [Point(street, 2.8), Point(columns[1] - 6.2, 2.8)],
+        [Point(west + 0.1, 2.75), Point(street, 2.75), Point(street, back - 0.1)],
         [Point(street, hub.y), Point(end, hub.y)],
         [Point(street, hub.y + step), Point(end, hub.y + step)],
     ]
-    /// The last steps to a floor, the way towards the east windows, and from the lounge past the stair to the coffee bar.
+    /// The side aisles, 2.5 m wide: the last steps to the hub and the lounge, to the east side, along the glass wall to the
+    /// wing's doors, and from the lounge past the stair to the coffee bar.
     public static let paths: [[Point]] = [
         [Point(end, hub.y), Point(hub.x - platform.wide, hub.y)],
         [Point(end, hub.y + step), Point(hub.x - radius, hub.y + step)],
         [Point(hub.x + platform.wide, hub.y), Point(east - 0.6, hub.y)],
-        [Point(5.9, 39.8), Point(7.6, 41.7), Point(9.0, 45.2), Point(9.0, 48.2)],
+        [Point(glass, 2.0), Point(glass, back - 0.6)],
+        [Point(9.9, 46.3), Point(11.95, 48.2), Point(12.15, 51.5), Point(13.4, 54.4)],
     ]
+    /// A longer hall carries both long aisles on, as wide as before.
+    public static func walks(rows: Int) -> [[Point]] {
+        rows > 0 ? walks + [[Point(street, 2.75), Point(street, front(rows: rows) + 0.6)]] : walks
+    }
+    public static func paths(rows: Int) -> [[Point]] {
+        rows > 0 ? paths + [[Point(glass, 2.0), Point(glass, front(rows: rows) + 0.6)]] : paths
+    }
 
     public struct Crossing: Hashable, Sendable {
         public let point: Point
@@ -265,7 +283,7 @@ public enum FloorPlan {
     /// Every place where people cross the lane. Robots give way there.
     public static func crossings(rows: Int = 0) -> [Crossing] {
         var found: [Crossing] = []
-        for (walk, wide) in walks.map({ ($0, walk) }) + paths.map({ ($0, path) }) {
+        for (walk, wide) in walks(rows: rows).map({ ($0, walk) }) + paths(rows: rows).map({ ($0, path) }) {
             for (begin, finish) in zip(walk, walk.dropFirst()) {
                 for lane in lanes(rows: rows) {
                     for (third, fourth) in zip(lane, lane.dropFirst()) {

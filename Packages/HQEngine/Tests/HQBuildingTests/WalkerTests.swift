@@ -107,7 +107,7 @@ import Testing
     @Test func aPlaceIsCalledByItsName() {
         let building = Self.opening
         let build = FloorPlan.zone("build").cell.center
-        #expect(building.place(at: build, .hall) == ("Engineering, build and DevOps", true))
+        #expect(building.place(at: build, .hall) == ("Engineering: build and DevOps", true))
         #expect(building.place(at: FloorPlan.Place.meeting.center, .gallery) == ("Meeting room", true))
     }
 }

@@ -12,49 +12,53 @@ struct QuestionRow: View {
     private var asker: String? { model?.snapshot.items.first { $0.id == question.id }?.role }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.lamp)
-                .accessibilityLabel("Needs you")
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    if let asker { Face(who: asker) }
-                    Text(question.heading).font(Theme.headline)
-                }
-                Text(question.about).font(Theme.label).foregroundStyle(Theme.textMuted)
-                Text(question.text).font(Theme.body).textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-                ForEach(question.options, id: \.self) { option in
-                    HStack(alignment: .firstTextBaseline) {
-                        choice(option)
-                        Text(detail(option)).font(Theme.label).foregroundStyle(Theme.textMuted)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if question.recommended == label(option) {
-                            Text("Recommended").font(Theme.label)
-                                .padding(.horizontal, 4).background(Theme.surfaceRaised, in: .rect(cornerRadius: 4))
-                        }
+        NeedsYouCard(title: question.heading, about: question.about, asker: asker) {
+            Text(question.text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            if !question.options.isEmpty {
+                VStack(spacing: 8) {
+                    ForEach(question.options, id: \.self) { option in
+                        Divider()
+                        row(option)
                     }
+                    Divider()
                 }
-                HStack {
-                    TextField(question.options.isEmpty ? "Your answer" : "Something else…", text: $other)
-                        .textFieldStyle(.roundedBorder)
-                    Button("Send answer") { answer(other.trimmed) }
-                        .controlSize(.small).disabled(other.trimmed.isEmpty)
-                    if let again = question.anotherRound(other.trimmed) {
-                        Button("Ask another round") { answer(again) }
-                            .controlSize(.small).disabled(other.trimmed.isEmpty)
-                            .help("The team answers your question first, and you get a new card.")
-                    }
+            }
+            HStack {
+                TextField(question.options.isEmpty ? "Your answer" : "Something else…", text: $other)
+                    .textFieldStyle(.roundedBorder)
+                Button("Send answer") { answer(other.trimmed) }.disabled(other.trimmed.isEmpty)
+                if let again = question.anotherRound(other.trimmed) {
+                    Button("Ask another round") { answer(again) }
+                        .disabled(other.trimmed.isEmpty)
+                        .help("The team answers your question first, and you get a new card.")
                 }
             }
         }
-        .padding(.vertical, 8)
-        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("question-\(question.id)")
+    }
+
+    private func row(_ option: String) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(label(option)).fontWeight(.medium)
+                    if question.recommended == label(option) {
+                        Text("Recommended").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                if !detail(option).isEmpty {
+                    Text(detail(option)).font(.subheadline).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+            choice(option)
+        }
     }
 
     /// The recommendation is the card's one prominent button when it comes first.
     @ViewBuilder private func choice(_ option: String) -> some View {
-        let button = Button(Self.verb(label(option))) { answer(option) }.controlSize(.small)
+        let button = Button("Choose") { answer(option) }.accessibilityLabel(Self.verb(label(option)))
         if question.recommended == label(option), option == question.options.first {
             button.mainButton()
         } else {
@@ -83,24 +87,16 @@ struct PlanApprovalRow: View {
     let approve: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.lamp)
-                .accessibilityLabel("Needs you")
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Face(who: "ceo")
-                    Text("The CEO's plan for \u{201C}\(goal.title)\u{201D} is ready").font(Theme.headline)
-                }
-                Text(goal.approvalReason ?? "It waits for you before anyone starts.").font(Theme.body)
+        NeedsYouCard(
+            title: "The CEO's plan for \u{201C}\(goal.title)\u{201D} is ready",
+            about: goal.approvalReason ?? "It waits for you before anyone starts.", asker: "ceo"
+        ) {
+            if !goal.webTasks.isEmpty {
+                Text("Approving it also lets these tasks use the web: \(goal.webTasks.formatted()).")
                     .fixedSize(horizontal: false, vertical: true)
-                if !goal.webTasks.isEmpty {
-                    Text("Approving it also lets these tasks use the web: \(goal.webTasks.formatted()).")
-                        .font(Theme.body).fixedSize(horizontal: false, vertical: true)
-                }
-                Button("Approve plan") { approve() }.controlSize(.small)
             }
+            Button("Approve plan") { approve() }.mainButton()
         }
-        .padding(.vertical, 8)
     }
 }
 
@@ -110,16 +106,11 @@ struct ReportRow: View {
     let open: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.lamp)
-                .accessibilityLabel("Needs you")
-            VStack(alignment: .leading, spacing: 6) {
-                Text("\u{201C}\(report.title)\u{201D} is ready to merge").font(Theme.headline)
-                Text("Read the Report, then merge or discard the work.").font(Theme.body)
-                Button("Open the Report") { open() }.controlSize(.small)
-                    .accessibilityIdentifier("open-report")
-            }
+        NeedsYouCard(
+            title: "\u{201C}\(report.title)\u{201D} is ready to merge",
+            about: "Read the Report, then merge or discard the work."
+        ) {
+            Button("Open the Report") { open() }.mainButton().accessibilityIdentifier("open-report")
         }
-        .padding(.vertical, 8)
     }
 }

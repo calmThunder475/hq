@@ -22,6 +22,8 @@ public final class HallCanvas: NSView {
     private var pace = Stage.Pace.full
     private var skipped = 0
     private var underWay = 0
+    /// The camera of the last picture.
+    private var shownCamera: Camera?
     var pressed: NSPoint?
     var isDragging = false
     var down: Set<UInt16> = []
@@ -112,10 +114,20 @@ public final class HallCanvas: NSView {
     func wake() {
         guard isSeen else {
             link?.isPaused = true
-            return
+            return refresh()
         }
         pace = .full
         link?.isPaused = false
+    }
+
+    /// Behind other windows nothing moves, but a new view gets one picture where it ends, so the window is never stale
+    /// (owner change 22). News alone draws nothing.
+    private func refresh() {
+        guard window != nil, let painter = model.painter, painter.stage.camera != shownCamera, underWay < 2 else {
+            return
+        }
+        for _ in 0..<60 where painter.stage.camera.isMoving { painter.stage.step(0.1) }
+        draw(painter, 1.0 / 60)
     }
 
     public override func layout() {
@@ -174,6 +186,7 @@ public final class HallCanvas: NSView {
                 Task { @MainActor in self?.underWay -= 1 }
             }
             drawn += 1
+            shownCamera = painter.stage.camera
             model.drew()
         } catch { underWay -= 1 }
     }

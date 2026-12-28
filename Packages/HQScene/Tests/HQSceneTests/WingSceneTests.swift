@@ -69,7 +69,7 @@ import simd
         let stage = await stage(still: still)
         stage.show(.walk)
         for _ in 0..<60 { stage.step(1.0 / 30) }
-        stage.go(to: Spot(Point(30.2, 27.6), facing: 90, deck: .gallery))
+        stage.go(to: Spot(Point(38.6, 34.4), facing: 90, deck: .gallery))
         await arrive(stage, "to the slide")
         stage.camera.drive = .init(forward: 1)
         var lowest = 9.0, wasSliding = false

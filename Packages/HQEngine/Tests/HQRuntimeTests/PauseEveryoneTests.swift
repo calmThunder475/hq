@@ -51,7 +51,7 @@ struct PauseEveryoneTests {
         }
         #expect(try states(rig) == ["busy": .paused, "asks": .paused, "alone": .paused, "over": .done])
         let paused = try await office.snapshot()
-        #expect(paused.isPaused && paused.statusLine == "Everyone is paused · 1 waiting")
+        #expect(paused.isPaused && paused.statusLine == "Everyone is paused, 1 waiting")
 
         try await office.letEveryoneCarryOn()
         #expect(

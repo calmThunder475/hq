@@ -34,30 +34,35 @@ struct CrashCard: View {
     @State private var isCopied = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("The last run ended badly", systemImage: "exclamationmark.triangle.fill")
-                .font(Theme.headline).foregroundStyle(Theme.brick)
-            DisclosureGroup("Last lines") {
-                ScrollView {
-                    Text(lines).font(Theme.mono).textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        GroupBox {
+            VStack(alignment: .leading, spacing: 8) {
+                Label {
+                    Text("The last run ended badly").font(Theme.headline)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.brick)
                 }
-                .frame(maxHeight: 140)
-            }
-            .font(Theme.label)
-            Text(crash.logPath).font(Theme.mono).foregroundStyle(Theme.textMuted).lineLimit(1).truncationMode(.middle)
+                DisclosureGroup("Last lines") {
+                    ScrollView {
+                        Text(lines).font(Theme.mono).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 140)
+                }
+                .font(Theme.label)
+                Text(crash.logPath).font(Theme.mono).foregroundStyle(Theme.textMuted).lineLimit(1).truncationMode(
+                    .middle
+                )
                 .help("Session \(crash.sessionID)")
-            Button(isCopied ? "Copied" : "Copy diagnostics") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(text, forType: .string)
-                isCopied = true
+                Button(isCopied ? "Copied" : "Copy diagnostics") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(text, forType: .string)
+                    isCopied = true
+                }
+                .help("The session, the log's place and its last lines, with secrets removed.")
+                .accessibilityIdentifier("copy-crash")
             }
-            .help("The session, the log's place and its last lines, with secrets removed.")
-            .accessibilityIdentifier("copy-crash")
+            .padding(4).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.bannerError, in: .rect(cornerRadius: 8))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("crash-card")
     }
@@ -144,7 +149,7 @@ struct RunLog: View {
         switch kind {
         case .said: Theme.ink
         case .did, .ended: Theme.textMuted
-        case .trouble: Theme.brick
+        case .trouble: Theme.trouble
         }
     }
 }
@@ -165,7 +170,7 @@ struct MessageBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let problem = inspector.problem {
-                Text(problem).font(Theme.label).foregroundStyle(Theme.brick)
+                Text(problem).font(Theme.label).foregroundStyle(Theme.trouble)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("inspector-problem")
             }

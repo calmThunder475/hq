@@ -13,14 +13,21 @@ struct DiscardButton: View {
     var body: some View {
         Button("Discard…", role: .destructive) { asking = true }
             .accessibilityIdentifier(id)
-            .confirmationDialog("Discard \u{201C}\(goal.title)\u{201D}?", isPresented: $asking) {
-                Button("Discard goal", role: .destructive) { model.discard(goal.id) }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text(
-                    "HQ stops any work on it and moves its worktrees to the Trash. A copy of its history stays in "
-                        + "~/HQ/history.")
-            }
+            .discardQuestion(goal, model, isPresented: $asking)
+    }
+}
+
+extension View {
+    /// What Discard asks, wherever it is.
+    func discardQuestion(_ goal: GoalSummary, _ model: AppModel, isPresented: Binding<Bool>) -> some View {
+        confirmationDialog("Discard \u{201C}\(goal.title)\u{201D}?", isPresented: isPresented) {
+            Button("Discard goal", role: .destructive) { model.discard(goal.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(
+                "HQ stops any work on it and moves its worktrees to the Trash. A copy of its history stays in "
+                    + "~/HQ/history.")
+        }
     }
 }
 
@@ -35,10 +42,6 @@ struct TaskRow: View {
                 Text(task.title).font(Theme.body)
                 Text("\(task.role.replacingOccurrences(of: "-", with: " ")) · \(line)")
                     .font(Theme.label).foregroundStyle(Theme.textMuted)
-                if let model = task.modelLine {
-                    Text(model).font(Theme.label).foregroundStyle(Theme.textMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
                 if let detail = task.detail, case .blocked = task.state {
                     Text(detail).font(Theme.mono).foregroundStyle(Theme.textMuted).lineLimit(3)
                         .textSelection(.enabled)
@@ -46,7 +49,10 @@ struct TaskRow: View {
             }
         }
         .padding(.vertical, 2)
+        .contentShape(.rect)
+        .help(task.modelLine ?? "")
         .accessibilityElement(children: .combine)
+        .accessibilityHint(task.modelLine ?? "")
         .accessibilityIdentifier("task-\(task.id)")
     }
 }
@@ -59,52 +65,53 @@ struct NewGoalSheet: View {
     @State private var project = Project(name: Project.general)
     @State private var isNewProject = false
     @State private var hasBudget = false
+    /// Which project, which brain and the budget: most goals need none of them.
+    @State private var showsOptions = false
     @State private var budget = GoalBudget()
     @State private var brain: Brain?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("New goal").font(Theme.title)
-            Text(
-                "The team works in HQ's own scratch folder. Nothing touches your projects, and nothing leaves this Mac."
-            )
-            .font(Theme.body).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
-            TextField("Title", text: $title).textFieldStyle(.roundedBorder).accessibilityIdentifier("goal-title")
-            TextEditor(text: $prompt)
-                .font(Theme.body).frame(minHeight: 120)
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.separator))
-                .accessibilityIdentifier("goal-prompt")
-            ProjectPicker(projects: model.staff.projects, project: $project, isNew: $isNewProject)
-            GoalBrainPicker(brains: model.staff.brains, brain: $brain)
-            Toggle("Set a usage budget", isOn: $hasBudget).accessibilityIdentifier("goal-budget")
-            if hasBudget { BudgetFields(budget: $budget).padding(.leading, 20) }
+        AskSheet(
+            title: "New goal",
+            words: "Your projects stay as they are, and nothing leaves this Mac.",
+            width: 520
+        ) {
+            Section {
+                TextField("Title", text: $title).accessibilityIdentifier("goal-title")
+                LabeledContent("What you want") {
+                    TextEditor(text: $prompt).font(.body).scrollContentBackground(.hidden).frame(height: 110)
+                        .accessibilityLabel("What you want").accessibilityIdentifier("goal-prompt")
+                }
+            }
+            Section {
+                DisclosureGroup("Options", isExpanded: $showsOptions) {
+                    ProjectPicker(projects: model.staff.projects, project: $project, isNew: $isNewProject)
+                    GoalBrainPicker(brains: model.staff.brains, brain: $brain)
+                    Toggle("Set a usage budget", isOn: $hasBudget).accessibilityIdentifier("goal-budget")
+                    if hasBudget { BudgetFields(budget: $budget) }
+                }
+                .accessibilityIdentifier("goal-options")
+            }
             if let reason = model.waitReason {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.brick)
-                        .accessibilityLabel("Warning")
+                Label {
                     Text("\(reason) HQ will keep this goal in the queue and start it by itself.")
-                        .font(Theme.body).fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("goal-will-wait")
+                        .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("goal-will-wait")
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.lamp)
+                        .accessibilityLabel("Warning")
                 }
             }
-            HStack {
-                Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
-                Button(model.waitReason == nil ? "Give it to the CEO" : "Queue this goal") {
-                    model.startGoal(
-                        title: title.trimmed, prompt: prompt.trimmed, project: project,
-                        budget: hasBudget ? budget : GoalBudget(), brain: brain)
-                    dismiss()
-                }
-                .mainButton()
-                .keyboardShortcut(.defaultAction)
-                .disabled(missing != nil)
-                .help(missing ?? "")
-                .accessibilityIdentifier("give-to-ceo")
+        } action: {
+            Button(model.waitReason == nil ? "Give it to the CEO" : "Queue this goal") {
+                model.startGoal(
+                    title: title.trimmed, prompt: prompt.trimmed, project: project,
+                    budget: hasBudget ? budget : GoalBudget(), brain: brain)
+                dismiss()
             }
+            .disabled(missing != nil)
+            .help(missing ?? "")
+            .accessibilityIdentifier("give-to-ceo")
         }
-        .padding(20)
-        .frame(width: 500)
         .task { await model.readStaff() }
     }
 
@@ -122,19 +129,17 @@ struct GoalBrainPicker: View {
 
     var body: some View {
         if brains.count > 1 {
-            VStack(alignment: .leading, spacing: 4) {
-                Picker("Brain for this goal", selection: $brain) {
-                    Text("Default").tag(Brain?.none)
-                    ForEach(brains, id: \.self) { Text($0.title).tag(Brain?.some($0)) }
-                }
-                .fixedSize().accessibilityIdentifier("goal-brain")
+            Picker(selection: $brain) {
+                Text("Default").tag(Brain?.none)
+                ForEach(brains, id: \.self) { Text($0.title).tag(Brain?.some($0)) }
+            } label: {
+                Text("Brain for this goal")
                 Text(
                     brains.first == .claudeCode
                         ? "The CEO, the reviewers and work that needs the web stay on Claude Code."
-                        : "The CEO and the reviewers stay on \(brains[0].title), and only read."
-                )
-                .font(Theme.label).foregroundStyle(Theme.textMuted)
+                        : "The CEO and the reviewers stay on \(brains[0].title), and only read.")
             }
+            .accessibilityIdentifier("goal-brain")
         }
     }
 }
@@ -156,8 +161,7 @@ struct ReportsView: View {
 
     var body: some View {
         if reports.isEmpty {
-            ContentUnavailableView("No Reports yet. Finished goals land here.", systemImage: "doc.text")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            EmptyPage("No Reports yet. Finished goals land here.", "doc.text", "New goal") { model.showNewGoal = true }
         } else {
             VStack(spacing: 0) {
                 OnlyGoalLine(model: model)
@@ -213,16 +217,19 @@ struct ReportDetail: View {
             }
             Divider()
             HStack(spacing: 8) {
-                if let folder { OpenInButtons(folder: folder) }
-                if !isAlone {
-                    Button("Open in a window") { openWindow(id: ReportWindow.id, value: goal.id) }
-                        .keyboardShortcut("o").help("Open this Report in its own window (⌘O)")
-                        .accessibilityIdentifier("open-report-window")
+                Menu("Open in", systemImage: "arrow.up.forward.app") {
+                    if !isAlone {
+                        Button("Its own window") { openWindow(id: ReportWindow.id, value: goal.id) }
+                            .keyboardShortcut("o").accessibilityIdentifier("open-report-window")
+                    }
+                    if let folder { OpenInButtons(folder: folder) }
                 }
-                if folder != nil, goal.state == .readyToMerge {
-                    Text("Changes you make in the files now aren't merged.").font(Theme.label)
-                        .foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
-                }
+                .fixedSize()
+                .help(
+                    folder != nil && goal.state == .readyToMerge
+                        ? "Changes you make in the files now aren't merged." : "The Report, and the files it is about"
+                )
+                .accessibilityIdentifier("open-in")
                 Spacer(minLength: 8)
                 if goal.state == .readyToMerge {
                     DiscardButton(goal: goal, model: model, id: "discard")
@@ -247,28 +254,32 @@ struct UsageView: View {
                     "Couldn't read the usage. HQ tries again every two seconds.",
                     systemImage: "exclamationmark.triangle.fill")
             } else if model.usage.isEmpty {
-                ContentUnavailableView(
-                    "No usage yet. It appears here once an employee has run.", systemImage: "chart.bar")
+                EmptyPage("No usage yet. It appears after the first run.", "chart.bar", "New goal") {
+                    model.showNewGoal = true
+                }
             } else {
                 List {
                     Section {
                         ForEach(model.usage) { goal in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(goal.title).font(Theme.headline)
-                                Text(UsageView.line(goal)).font(Theme.label).foregroundStyle(Theme.textMuted)
-                                    .monospacedDigit()
-                                if !goal.brains.isEmpty {
-                                    Text(goal.brains.map(\.line).joined(separator: " · ")).font(Theme.label)
-                                        .foregroundStyle(Theme.textMuted).monospacedDigit()
-                                        .accessibilityIdentifier("usage-brains")
+                            DisclosureGroup {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(UsageView.line(goal))
+                                    if !goal.brains.isEmpty {
+                                        Text(goal.brains.map(\.line).joined(separator: " · "))
+                                            .accessibilityIdentifier("usage-brains")
+                                    }
+                                    if let split = goal.split {
+                                        Text(split.line).fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
-                                if let split = goal.split {
-                                    Text(split.line).font(Theme.label).foregroundStyle(Theme.textMuted)
-                                        .monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                                .font(Theme.label).foregroundStyle(Theme.textMuted).monospacedDigit()
+                            } label: {
+                                LabeledContent(goal.title) {
+                                    Text("\(goal.totalTokens.formatted(.number.notation(.compactName))) tokens")
+                                        .monospacedDigit()
                                 }
                             }
                             .padding(.vertical, 4)
-                            .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("usage-\(goal.id)")
                         }
                     } footer: {
@@ -277,7 +288,7 @@ struct UsageView: View {
                                 "Couldn't read the usage just now. These are the last numbers.",
                                 systemImage: "exclamationmark.triangle.fill"
                             )
-                            .font(Theme.label).foregroundStyle(Theme.brick)
+                            .font(Theme.label).foregroundStyle(Theme.trouble)
                         }
                         Text("Counted from the runs on your own plans. HQ never uses an API key.")
                             .font(Theme.label).foregroundStyle(Theme.textMuted)

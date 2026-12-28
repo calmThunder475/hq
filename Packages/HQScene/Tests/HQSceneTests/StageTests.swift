@@ -27,7 +27,7 @@ import Testing
         return calendar
     }
 
-    private func stage(_ building: Building = .opening()) async -> Stage {
+    func stage(_ building: Building = .opening()) async -> Stage {
         await Stage(building, await Shared.pieces())
     }
 
@@ -93,7 +93,7 @@ import Testing
         #expect(try #require(stage.crowd.figures["tech_lead"]).spot.point.distance(to: desk) < 1)
     }
 
-    @Test(arguments: 0..<12) func aRobotHasAFloatingMarkExactlyWhenItWaitsAndTheBadgesAreHidden(seed: Int) async {
+    @Test(arguments: 0..<12) func whoeverWaitsHasATagWithTheSignAndNobodyElseIsNamed(seed: Int) async {
         var numbers = Numbers(seed: UInt64(seed) + 7), scene = OfficeScene()
         let states: [OfficeScene.Job.State] = [.working, .waiting, .stuck, .asleep, .paused, .planned]
         let building = Building.opening()
@@ -105,15 +105,21 @@ import Testing
         let stage = await stage()
         show(stage, scene, still: true)
         pass(stage, 2)
-        #expect(!stage.signs(badgesShown: true).contains { $0.look == .toolbot })
-        let robots = stage.signs(badgesShown: false).filter { $0.look == .toolbot }
-        #expect(robots.allSatisfy { $0.mark == .waiting })
-        let waiting = stage.doing.filter { $0.value.mark == .waiting && building.workers[$0.key]?.look == .toolbot }
-        #expect(Set(robots.map(\.id)) == Set(waiting.keys))
-        // One badge for each zone, with everyone busy there in it.
-        let badges = stage.badges().map(\.badge)
+        let size = CGSize(width: 1400, height: 900)
+        let waiting = stage.doing.filter { $0.value.mark == .waiting }
+        for shows in [true, false] {
+            let tags = stage.overlay(size, .init(showsBadges: shows)).tags
+            // With a long row at the outbox, one tag speaks for all of them.
+            let asking = tags.filter(\.needsYou)
+            #expect(asking.map { $0.more + 1 }.reduce(0, +) == waiting.count)
+            #expect(asking.allSatisfy { waiting[$0.id] != nil && $0.name != nil && $0.strength == 1 })
+            #expect(
+                tags.filter { !$0.needsYou }.allSatisfy { $0.name == nil && building.workers[$0.id]?.look == .human })
+        }
+        // One badge for each department, with everyone busy there in it.
+        let badges = stage.badges()
         #expect(Set(badges.map(\.id)).count == badges.count)
-        #expect(badges.map(\.waiting).reduce(0, +) == stage.doing.values.filter { $0.mark == .waiting }.count)
+        #expect(badges.map(\.waiting).reduce(0, +) == waiting.count)
     }
 
     @Test func parcelsLightsAndCardsAreExactlyWhatIsThere() async {
@@ -166,10 +172,10 @@ import Testing
                     now: Self.noon.addingTimeInterval(hour * 3600), calendar: Self.calendar)
                 stage.show(view)
                 pass(stage, 1)
-                let overlay = stage.overlay(size, badgesShown: badges)
-                #expect(overlay.badges.isEmpty == !badges)
+                let overlay = stage.overlay(size, .init(showsBadges: badges))
+                #expect(badges || overlay.badges.allSatisfy { $0.badge == nil }, "B hides every department")
                 let picture = CGRect(origin: .zero, size: size), people = stage.silhouettes(size)
-                let signs = overlay.badges.map { ($0.id, $0.frame) } + overlay.marks.map { ("!" + $0.id, $0.frame) }
+                let signs = overlay.badges.map { ($0.id, $0.frame) } + overlay.tags.map { ("!" + $0.id, $0.frame) }
                 for (index, sign) in signs.enumerated() where picture.intersects(sign.1) {
                     let covered = people.filter { $0.frame.intersects(sign.1) }.map(\.id)
                     #expect(covered.isEmpty, "\(sign.0) covers \(covered), \(view), \(hour), \(size)")
@@ -180,14 +186,22 @@ import Testing
         }
     }
 
-    /// One name for each zone, on its badge: none painted on the floor, and no signs standing there.
-    @Test func eachZoneHasOneNameOnItsBadge() async {
-        let building = Building.opening(), stage = await stage()
+    /// One name for each department, on its badge: none painted on the floor, and no signs standing there. However many
+    /// floors a department has, its name is there once.
+    @Test(arguments: [0, 40]) func eachDepartmentIsNamedOnce(hires: Int) async {
+        var building = Building.opening()
+        for index in 0..<hires {
+            building.hire(Worker(role: Roster.all[index % 28].role, id: "t\(index)", temporary: true))
+        }
+        let stage = await stage(building)
         _ = stage.show(OfficeScene(), building: building, settings: .init(), now: Self.noon, calendar: Self.calendar)
         stage.goHome()
-        let names = stage.overlay(CGSize(width: 1400, height: 900), badgesShown: true).badges.map(\.name)
-        #expect(names.count == building.seats.count + ZoneBadge.names(building).count)
-        #expect(Set(names).count == names.count && !names.contains([]))
+        let names = stage.overlay(CGSize(width: 1400, height: 900)).badges.map(\.name)
+        #expect(names.count == 9 && Set(names).count == 9, "\(names)")
+        for team in ["build and DevOps", "quality and security"] { #expect(names.contains("Engineering: \(team)")) }
+        for department in Department.allCases where department != .engineering {
+            #expect(names.filter { $0 == department.title }.count == 1)
+        }
         var painted: [String] = []
         func look(_ entity: Entity) {
             if entity.name.hasPrefix("name") || entity.name == "sign" { painted.append(entity.name) }
@@ -275,8 +289,9 @@ import Testing
             }
             return (sums.reduce(0, +), sums[2] / sums[0])
         }
+        // At night every area is readable, and it still doesn't look like day (owner change 22).
         let noon = try await brightness(12), golden = try await brightness(17.6), night = try await brightness(22)
-        #expect(noon.light > golden.light && golden.light > night.light * 1.5)
+        #expect(noon.light > golden.light && golden.light > night.light * 1.2, "\(noon) \(golden) \(night)")
         #expect(golden.warmth > noon.warmth)
     }
 }

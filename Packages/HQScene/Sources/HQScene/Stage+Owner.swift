@@ -11,40 +11,10 @@ extension Stage {
         crowd.figures[worker].map { Vec($0.spot.point, $0.height + 0.9) }
     }
 
-    public struct Sign: Identifiable, Sendable {
-        public let id: String
-        public let mark: Doing.Mark
-        public let look: Look
-        public let place: Vec
-    }
-
-    /// Marks over heads. A robot shows its state on its face, so its "!" floats only while the badges are hidden.
-    public func signs(badgesShown: Bool) -> [Sign] {
-        crowd.figures.values.compactMap { figure in
-            guard let mark = figure.doing.mark, figure.presence > 0.5, let body = bodies[figure.id] else { return nil }
-            guard figure.look == .human || (mark == .waiting && !badgesShown) else { return nil }
-            let place = Vec(figure.spot.point, figure.height) + Vec(0, body.top - drop(figure), 0)
-            return Sign(id: figure.id, mark: mark, look: figure.look, place: place)
-        }.sorted { $0.id < $1.id }
-    }
-
     /// How much lower the head of someone who sits is. At a standing desk they stand.
     func drop(_ figure: Figure) -> Float {
         let stands = figure.doing.place == .desk && (hall.desks[figure.id]?.raise ?? 0) > 0
         return figure.look == .human && figure.hasSeat && !stands ? 0.4 * Float(figure.seated) : 0
-    }
-
-    /// Beside each zone's floor, never over people or a name.
-    public func badges() -> [(badge: ZoneBadge, place: Vec)] {
-        ZoneBadge.all(crowd.building, doing).compactMap { badge in
-            guard let cell = crowd.building.cell(of: badge.id) else { return nil }
-            return (badge, Vec(FloorPlan.badge(badge.id, in: cell), cell.deck.height + 0.4))
-        }
-    }
-
-    /// The other zones carry their name alone. It lies over empty floor beside them.
-    func nameplates() -> [(id: String, place: Vec)] {
-        ZoneBadge.names(crowd.building).map { ($0, Vec(FloorPlan.nameplate($0), 0.3)) }
     }
 
     public enum Hit: Hashable, Sendable { case worker(String), parcel(String), card(String), meeting(String) }

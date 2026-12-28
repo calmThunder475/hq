@@ -28,7 +28,7 @@ extension HallCanvas {
         guard !isCaptured, !model.showsHelp, !model.showsGoTo else { return }
         capturedAt = now
         pointer.hold()
-        updateTrackingAreas()
+        model.point(at: nil, bounds.size)
         model.capturesPointer = true
     }
 
@@ -36,19 +36,24 @@ extension HallCanvas {
         guard isCaptured else { return }
         capturedAt = nil
         pointer.release()
-        updateTrackingAreas()
         model.capturesPointer = false
     }
 
+    /// The pointer looks round while it is captured, and otherwise names what it is over.
     public override func updateTrackingAreas() {
         super.updateTrackingAreas()
         trackingAreas.forEach(removeTrackingArea)
-        guard isCaptured else { return }
         addTrackingArea(
-            NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self))
+            NSTrackingArea(
+                rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+                owner: self))
     }
 
-    public override func mouseMoved(with event: NSEvent) { if isCaptured { lookRound(event) } }
+    public override func mouseMoved(with event: NSEvent) {
+        if isCaptured { lookRound(event) } else { model.point(at: place(event), bounds.size) }
+    }
+
+    public override func mouseExited(with event: NSEvent) { model.point(at: nil, bounds.size) }
 
     func lookRound(_ event: NSEvent) { model.handle(.drag(event.deltaX, event.deltaY)) }
 

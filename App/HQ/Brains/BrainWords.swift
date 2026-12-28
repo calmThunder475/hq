@@ -66,8 +66,7 @@ enum BrainWords {
     /// Who can plan and review, said plainly.
     static func leads(_ main: Brain) -> String {
         guard main != .claudeCode else {
-            return "The CEO and the reviewers stay on Claude Code, because only its steps can be checked by HQ before "
-                + "they happen."
+            return "The CEO and the reviewers stay on Claude Code: HQ can check its steps before they happen."
         }
         return "HQ can check every step of Claude Code before it happens. It can't do that for \(main.title), so there "
             + "the CEO and the reviewers only read: they plan, review and comment, and can't change a file or run a "

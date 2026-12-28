@@ -40,7 +40,8 @@ public struct Deck: RawRepresentable, Hashable, Codable, Sendable, Comparable {
 
     /// Metres above the hall's floor.
     public var height: Double {
-        self == .hall ? 0 : self == .gallery ? FloorPlan.deck : self == .roof ? 12.9 : 14 * Double(rawValue - 1)
+        self == .hall
+            ? 0 : self == .gallery ? FloorPlan.deck : self == .roof ? 17.3 : FloorPlan.storey * Double(rawValue - 1)
     }
 }
 

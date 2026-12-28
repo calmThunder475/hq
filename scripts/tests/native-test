@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# scripts/tests/native-test: tries scripts/native-check on small made-up views, and on HQ's own.
+set -uo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+base="$(mktemp -d /private/tmp/hq-native-test.XXXXXX)"
+failed=0
+is() { # what, the exit code expected, the view
+  printf '%s\n' "$3" > "$base/View.swift"
+  "$here/native-check" "$base" >/dev/null 2>&1; local got=$?
+  if [ "$got" = "$2" ]; then echo "ok   $1"; else echo "FAIL $1: got $got, want $2"; failed=1; fi
+}
+is "a system box" 0 'GroupBox { Text("Hello") }'
+is "a stroked box" 1 '.overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gray))'
+is "a stroked box over two lines" 1 "$(printf 'RoundedRectangle(cornerRadius: 4)\n    .stroke(edge)')"
+is "a drop shadow" 1 '.shadow(color: .black, radius: 12)'
+is "one with its reason" 0 "$(printf '// native-check: the map has no system control\n.shadow(radius: 2)')"
+"$here/native-check" || failed=1
+exit "$failed"

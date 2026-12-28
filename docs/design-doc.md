@@ -188,3 +188,12 @@ to structured decision meetings, see `docs/owner-changes-2026-12-19-b.md`; since
 M0 → M1 → M2 → **M3 spike first** (approval round trip with one real `claude` call and one PreToolUse hook,
 before the rest of M3) → M3 → M4 → M5 → M6 → M7 → M8. The spike is the riskiest unknown in the project, so it
 should fail early if it's going to.
+
+## Pop-ups and panels (owner change 21, 27 December 2026)
+
+Everything over or beside the office is made of macOS's own parts, with the icon's teal as the only colour of HQ's: `DESIGN.md`, "Components".
+
+## A clean UI and a spacious office (owner change 22, 27 December 2026)
+
+Pages show what matters now and keep the rest one step away. The office is larger, higher and quieter: names and lights appear when they mean
+something. Numbers and rules: `DESIGN.md`, "The warehouse"; the brief: `docs/owner-changes-2026-12-27-clean-ui.md`.

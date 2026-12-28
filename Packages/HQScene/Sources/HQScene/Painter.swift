@@ -25,7 +25,7 @@ import RealityKit
     private func aim(_ size: CGSize) {
         let lens = stage.camera.lens
         var camera = PerspectiveCameraComponent(
-            near: 0.1, far: 220, fieldOfViewInDegrees: Float(lens.height(size) * 180 / .pi))
+            near: 0.1, far: 900, fieldOfViewInDegrees: Float(lens.height(size) * 180 / .pi))
         camera.fieldOfViewOrientation = .vertical
         eye.components.set(camera)
         eye.look(at: lens.target, from: lens.eye, relativeTo: nil)

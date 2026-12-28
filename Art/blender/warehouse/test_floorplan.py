@@ -24,14 +24,15 @@ TEAM = team()
 class Places(unittest.TestCase):
     def test_the_lane_reaches_everything(self):
         for name in [*F.ZONES, "lift", "charging", "unpacking", "outbox"]:
-            self.assertLessEqual(F.lane_to(F.outline(name)), 1.75, name)
+            self.assertLessEqual(F.lane_to(F.outline(name)), F.GAP / 2 + 0.05, name)
 
     def test_the_lane_is_one_piece_with_a_loop_around_the_hub(self):
         self.assertEqual(F.LANES[0][0], F.LANES[0][-1])
         self.assertTrue(F.inside(F.HUB, F.LANES[0][:-1]))
         joined, left = [F.LANES[0]], F.LANES[1:]
         while left:
-            nxt = next((l for l in left if any(F.to_line(p, a, b) < F.LANE / 2 for p in (l[0], l[-1]) for a, b in F.pieces(joined))), None)
+            nxt = next((l for l in left if any(F.to_line(p, a, b) < F.LANE / 2 for one, two in (([l], joined), (joined, [l]))
+                        for line in one for p in (line[0], line[-1]) for a, b in F.pieces(two))), None)
             self.assertIsNotNone(nxt, "a piece of lane that nothing leads to")
             joined.append(nxt)
             left.remove(nxt)
@@ -70,7 +71,7 @@ class Places(unittest.TestCase):
     def test_the_lounge_is_at_the_tree_with_the_coffee_bar_next_to_it(self):
         far = {z: math.dist(F.cell(*F.ZONES[z][0]), F.STAIR) for z in F.ZONES}
         self.assertEqual(min(far, key=far.get), "lounge")
-        self.assertLess(F.apart(F.outline("lounge"), F.outline("coffee")), 10)
+        self.assertLess(F.apart(F.outline("lounge"), F.outline("coffee")), 11.1)
 
     def test_the_lift_stops_by_the_meeting_room(self):
         others = {r: F.apart(F.outline("lift"), F.outline(r)) for r in F.UPSTAIRS}
@@ -161,8 +162,13 @@ class Space(unittest.TestCase):
         self.assertEqual((F.BAY, F.LONG), (6.8, F.BAY * F.BAYS))
         self.assertGreater(F.BAYS, 6)
 
-    def test_main_walkways_are_three_metres_wide_and_free(self):
-        self.assertGreaterEqual(F.WALK, 3)
+    def test_it_is_a_third_larger_than_before_change_22(self):
+        self.assertGreaterEqual((F.EAST - F.WEST) * F.LONG, 1.3 * 39.7 * 54.4)
+        self.assertGreaterEqual((F.EAST + 14 - F.WEST) * F.LONG, 1.3 * 53.7 * 54.4)   # with the wing
+
+    def test_main_aisles_are_four_metres_wide_and_free(self):
+        self.assertGreaterEqual(F.WALK, 4)
+        self.assertGreaterEqual(F.PATH, 2.5)
         for a, b in F.pieces(F.WALKS):
             turn = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
             way = corners((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, turn, math.dist(a, b) / 2 - 0.01, F.WALK / 2 - 0.01)
@@ -172,7 +178,7 @@ class Space(unittest.TestCase):
     def test_zones_are_apart(self):
         for i, one in enumerate(F.ZONES):
             for two in list(F.ZONES)[i + 1:]:
-                self.assertGreaterEqual(F.apart(F.outline(one), F.outline(two)), 2.4, (one, two))
+                self.assertGreaterEqual(F.apart(F.outline(one), F.outline(two)), 3, (one, two))
 
     def test_at_most_four_desks_a_pod_in_two_pods(self):
         for zone, seats in F.SEATS.items():
@@ -204,6 +210,26 @@ class Space(unittest.TestCase):
                 for thing in things + others:
                     self.assertFalse(overlap(free, thing), (zone, i, thing))
 
+    def test_nothing_crowds_the_hub(self):
+        things = [F.outline(n) for n in [*F.ZONES, *F.PLACES] if n != "hub" and n not in F.UPSTAIRS]
+        self.assertGreaterEqual(min(F.apart(F.outline("hub"), t) for t in things), 4)
+
+    def test_storage_charging_and_care_are_at_the_walls(self):
+        for name in ("charging", "care", "server", "outbox", "unpacking"):
+            x0, y0, x1, y1 = F.PLACES[name]
+            self.assertLessEqual(min(x0 - F.WEST, y0, F.EAST - x1, F.LONG - y1), 1.5, name)
+
+    def test_the_reception_is_by_the_door_and_belongs_to_people(self):
+        x0, y0, x1, y1 = F.PLACES["reception"]
+        far = {z: F.apart(F.outline(z), F.outline("reception")) for z in F.ZONES}
+        self.assertEqual(min(far, key=far.get), "people")
+        self.assertGreaterEqual(F.apart(F.outline("reception"), F.outline("charging")), 3)
+        self.assertGreater(x0, F.WALKS[0][1][0] + F.WALK / 2, "the main aisle stays free")
+
+    def test_lanes_run_along_the_aisles(self):
+        beside = sum(math.dist(a, b) for a, b in F.pieces(F.LANES[1:3]))
+        self.assertGreater(beside, 0.45 * sum(math.dist(a, b) for a, b in F.pieces(F.LANES)))
+
     def test_the_lane_is_wide_and_keeps_clear(self):
         self.assertEqual(F.LANE, 1.2)
         solid = [corners(*t, F.DESK[0] / 2, F.DESK[1] / 2) for z in F.SEATS if z != "hub" for t in F.tables(z)]
@@ -215,8 +241,8 @@ class Space(unittest.TestCase):
                 for c, d in F.pieces(F.LANES):
                     for k in range(41):
                         p = (c[0] + (d[0] - c[0]) * k / 40, c[1] + (d[1] - c[1]) * k / 40)
-                        if min(math.dist(p, m[:2]) for m in marks) > F.WALK / 2 + F.LANE / 2 + 0.7:
-                            self.assertGreaterEqual(F.to_line(p, a, b), wide / 2 + F.LANE / 2 + 0.6, p)
+                        if min(math.dist(p, m[:2]) for m in marks) > F.WALK / 2 + F.LANE / 2 + 0.9:
+                            self.assertGreaterEqual(F.to_line(p, a, b) + 1e-6, wide / 2 + F.LANE / 2, p)   # along the aisle, never on it
 
     def test_the_spare_bay_takes_a_whole_team(self):
         self.assertGreaterEqual(sum(len(ways) * 2 for _, _, ways in F.PODS), 6)

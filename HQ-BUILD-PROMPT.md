@@ -570,3 +570,15 @@ Start now with **/office-hours**.
     - Switching an item off removes it from the office and from Go to; switching it on brings it back.
     - With 60 employees and every item on: 60 fps on a 16 GB Mac, under 1% CPU at idle.
     - 60 fps while walking through the busiest zone.
+21. **Pop-ups that look like macOS** (owner change 21, 27 December 2026; `docs/owner-changes-2026-12-27-native-popups.md`):
+    - Every sheet, card, banner and panel is made of system parts, in light and dark, and with Reduce Transparency on.
+    - Every sheet closes with Esc and does what it asks for with Return.
+    - Teal, as in the icon, is the only accent. Green means done, orange waits for me, red is stuck.
+22. **A clean UI and a more spacious office** (owner change 22, 27 December 2026; `docs/owner-changes-2026-12-27-clean-ui.md`):
+    - Every page has one main button and shows only what matters now; an empty page has one line and one button.
+    - Main aisles are at least 4 m, side aisles 2.5 m, and zones 3 m apart, also after the office has grown.
+    - Robot lanes are thin paint that lights up only beside a moving robot, and can be hidden.
+    - Each department is named once, zero is never shown, and names of places and people appear only when they matter.
+    - "Needs you" over someone's head opens that very card.
+    - 60 pictures a second with 60 employees, and under 1% CPU when nothing happens.
+    - `scripts/native-check` finds no hand-drawn outline, border or shadow.

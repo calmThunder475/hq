@@ -30,9 +30,13 @@ extension Stage {
                 if places.allSatisfy({ simd_distance($0, above) > 5 }) { places.append(above) }
             }
         }
-        let over = zones.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.compactMap { zone, _ in
-            crowd.building.cell(of: zone).map { cell in
-                Light.Lamp(place: Vec(cell.center, cell.deck.height + 4.7), power: 130_000, reach: 13)
+        // A lamp over every group of desks, brighter where someone works (owner change 22).
+        let over = hall.pendants.keys.sorted { (zones[$0] ?? 0, $1) > (zones[$1] ?? 0, $0) }.compactMap { zone in
+            crowd.building.cell(of: zone).flatMap { cell -> Light.Lamp? in
+                guard isDrawn(cell.deck) else { return nil }
+                return Light.Lamp(
+                    place: Vec(cell.center, cell.deck.height + 4.7), power: zones[zone] == nil ? 260_000 : 420_000,
+                    reach: 13, wide: 104)
             }
         }
         let shared = places.sorted { ($0.x, $0.z) < ($1.x, $1.z) }.map {

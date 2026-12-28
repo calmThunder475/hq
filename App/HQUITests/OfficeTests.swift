@@ -35,7 +35,7 @@ final class OfficeTests: HQUITestCase {
     func testKeysMoveTheViewButNotWhileTyping() throws {
         let app = launch()
         openOffice(app)
-        let badges = app.buttons["office-badges"]
+        let badges = app.descendants(matching: .any)["office-badges"].firstMatch
         let walk = app.radioButtons["Walk"], overview = app.radioButtons["Overview"]
         XCTAssertTrue(overview.isSelected)
         app.descendants(matching: .any)["office"].firstMatch.click()

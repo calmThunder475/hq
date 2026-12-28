@@ -25,10 +25,14 @@ extension AppModel {
         settings.isGentle = preferences.comfort
         settings.pace = preferences.pace
         settings.isInverted = preferences.invertsLook
+        settings.showsLanes = preferences.robotLanes
         hall.looksByMouse = preferences.looksByMouse
+        if hall.showsPlaces != preferences.showsPlaceNames { hall.showsPlaces = preferences.showsPlaceNames }
         if hall.names != names { hall.names = names }
         hall.show(
             HallModel.News(scene: scene, building: building, settings: settings, boards: boards, owner: ownerSpot))
+        let working = ZoneBadge.all(building, doing).map(\.working).reduce(0, +)
+        if atWork != working { atWork = working }
     }
 
     /// The hub's screens: the Task board, Activity and Usage, one large number each.

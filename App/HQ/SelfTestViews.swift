@@ -61,19 +61,14 @@ struct SelfTestResultRow: View {
     let close: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: result.passed ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .foregroundStyle(result.passed ? Theme.fern : Theme.brick)
-                .accessibilityLabel(result.passed ? "Passed" : "Failed")
-            Text(result.text).font(Theme.body).fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("self-test-result")
-            Spacer(minLength: 12)
-            Button("Close") { close() }.controlSize(.small)
+        InlineMessage(
+            symbol: result.passed ? "checkmark.circle.fill" : "exclamationmark.triangle.fill",
+            tint: result.passed ? Theme.good : Theme.brick, meaning: result.passed ? "Passed" : "Failed"
+        ) {
+            Text(result.text).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("self-test-result")
+        } buttons: {
+            Button("Close") { close() }
         }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 12)
-        .background(result.passed ? Theme.surfaceRaised : Theme.bannerError, in: RoundedRectangle(cornerRadius: 6))
-        .accessibilityElement(children: .contain)
     }
 }
 
@@ -87,11 +82,8 @@ struct SelfTestSettings: View {
                 Toggle("Ask me before testing a new version", isOn: $model.asksBeforeSelfTest)
                     .accessibilityIdentifier("self-test-asks")
             } footer: {
-                Text(
-                    "New work waits until a new Claude Code version passes. The test uses \(CLICanary.expectedUse), in "
-                        + "HQ's scratch folder. HQ tells you only if it fails."
-                )
-                .font(Theme.label).foregroundStyle(Theme.textMuted)
+                Text("New work waits until a new Claude Code version passes. The test uses \(CLICanary.expectedUse).")
+                    .font(Theme.label).foregroundStyle(Theme.textMuted)
             }
         }
         .formStyle(.grouped)

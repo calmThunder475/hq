@@ -57,7 +57,9 @@ struct GstackSkillTests {
         // On this Mac's gstack, when installed, every mapped skill exists under its name.
         let home = FileManager.default.homeDirectoryForCurrentUser
         if let real = GstackInstall.scan(home.appending(path: ".claude/skills/gstack")) {
-            #expect(SkillMap.all.subtracting(real.skills.keys).isEmpty, "\(SkillMap.all.subtracting(real.skills.keys))")
+            // gstack 1.116 has no "qa"; the QA cards' own checklist takes its place (`SkillMap.missing`).
+            let gone = SkillMap.all.subtracting(real.skills.keys).subtracting(["qa"])
+            #expect(gone.isEmpty, "\(gone)")
         }
     }
 

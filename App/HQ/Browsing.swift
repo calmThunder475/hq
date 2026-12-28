@@ -66,6 +66,11 @@ extension AppModel {
         goalOnPage.map { "\(section.rawValue) · \($0.title)" } ?? section.rawValue
     }
 
+    /// The office's status line: the one thing that waits, or the list of them.
+    func openWhatWaits() {
+        if snapshot.items.count == 1 { open(snapshot.items[0]) } else { openWaiting() }
+    }
+
     /// ⌘I: the owner's own list in the Inbox, not what the CEO decided.
     func openWaiting() {
         inboxShowsCEO = false
@@ -134,7 +139,7 @@ struct GoalLabel: View {
         }
         if goal.state == .failed || goal.stalled { return ("exclamationmark.triangle.fill", Theme.brick) }
         if goal.queued || goal.waitsFor != nil { return ("clock", Theme.textMuted) }
-        return ("circle.fill", Theme.fern)
+        return ("circle.fill", Theme.accent)
     }
 }
 

@@ -273,27 +273,58 @@ private struct Facts {
     }
 }
 
-/// One zone's badge: a single plate, everyone busy there, and how many of them wait for the owner.
+/// A department's badge: how many of its people are busy, and how many of them wait for the owner.
 public struct ZoneBadge: Hashable, Sendable, Identifiable {
     public let id: String
     public let busy: Int
     public let waiting: Int
+    public var working: Int { busy - waiting }
 
     public init(id: String, busy: Int, waiting: Int) {
         (self.id, self.busy, self.waiting) = (id, busy, waiting)
     }
 
-    /// The zones where nobody has a desk: their badge is only a name.
-    public static let places = ["lounge", "spare", "charging", "unpacking", "care", "garage", "play", "gym"]
+    /// The places where nobody has a desk. Their names are hidden until the owner asks (owner change 22).
+    public static let places = [
+        "lounge", "spare", "charging", "unpacking", "care", "outbox", "garage", "play", "gym",
+    ]
     public static func names(_ building: Building) -> [String] {
         places.filter { $0 != "spare" || building.spare?.id == "spare" }
     }
 
+    /// One for every zone with desks.
     public static func all(_ building: Building, _ doing: [String: Doing]) -> [ZoneBadge] {
         building.staffedZones.map { zone in
             let here = (building.seats[zone] ?? []).compactMap { $0 }.compactMap { doing[$0] }
             let waiting = here.filter { $0.mark == .waiting }.count
             return ZoneBadge(id: zone, busy: here.filter(\.isBusy).count + waiting, waiting: waiting)
         }
+    }
+
+    /// One for every name: further floors of a department count with its first one, so no name is there twice.
+    public static func departments(_ building: Building, _ doing: [String: Doing]) -> [ZoneBadge] {
+        var out: [ZoneBadge] = []
+        for badge in all(building, doing) {
+            let name = building.badgeName(badge.id)
+            if let index = out.firstIndex(where: { building.badgeName($0.id) == name }) {
+                let first = out[index]
+                out[index] = ZoneBadge(
+                    id: first.id, busy: first.busy + badge.busy, waiting: first.waiting + badge.waiting)
+            } else {
+                out.append(badge)
+            }
+        }
+        return out
+    }
+}
+
+extension FloorPlan {
+    /// How far a point is from a place that has a name: 0 inside it.
+    public static func reach(of place: String, from point: Point) -> Double {
+        if let box = Place(rawValue: place)?.box ?? Wing.Zone(rawValue: place)?.box {
+            let across = max(box.left - point.x, 0, point.x - box.right)
+            return Point(across, max(box.near - point.y, 0, point.y - box.far)).length
+        }
+        return max(0, zone(place).cell.center.distance(to: point) - radius)
     }
 }

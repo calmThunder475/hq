@@ -67,7 +67,7 @@ struct OfficePageTests {
             OfficeOverlay(model: model)
             OfficeMoves(model: model)
             if let worker = model.hall.selected.flatMap({ model.building?.workers[$0] }) {
-                EmployeeInspector(model: model, worker: worker)
+                EmployeeInspector(model: model, worker: worker).frame(width: 300).background(Theme.surface)
             }
         }
         let renderer = ImageRenderer(content: page.frame(width: Self.size.width, height: Self.size.height))
@@ -101,7 +101,7 @@ struct OfficePageTests {
             id: "a1", goal: "g1", task: "t1", role: "devops-engineer", tool: "Bash", summary: "npm install",
             pattern: nil, domains: [], createdAt: Date())
         let view = VStack(alignment: .leading, spacing: 0) {
-            ApprovalRow(approval: call) { _ in }.padding(.horizontal, 16).background(Theme.needsYouRow)
+            ApprovalRow(approval: call) { _ in }.padding(.horizontal, 16)
             MeetingDetail(
                 meeting: MeetingViewTests.meeting(2, "Which storage?", .waiting), parts: MeetingViewTests.parts,
                 names: { Roster[Roster.key($0)]?.label ?? $0 }, send: { _ in }, openInbox: {})
@@ -119,17 +119,59 @@ struct OfficePageTests {
     @Test("no badge covers another, or a department's name, in the approved overview")
     func badgesStandApart() async throws {
         let model = try await model(OfficeScene()), stage = try #require(model.hall.stage)
-        let lens = stage.camera.lens
-        let boxes = stage.badges().compactMap { item in
-            lens.project(item.place, Self.size).map {
-                CGRect(x: $0.point.x - 34, y: $0.point.y - 18, width: 68, height: 36)
-            }
-        }
+        let boxes = stage.overlay(Self.size, model.hall.labels).badges.map(\.frame)
         #expect(boxes.count == 9)
         for (index, box) in boxes.enumerated() {
             #expect(CGRect(origin: .zero, size: Self.size).contains(box))
             for other in boxes.dropFirst(index + 1) { #expect(!box.intersects(other)) }
         }
+    }
+
+    @Test("the line at the bottom left says what the badges add up to, and opens what waits")
+    func theStatusLineIsReal() async throws {
+        let model = try await model(Self.busy(Self.date(11))), stage = try #require(model.hall.stage)
+        #expect(OfficeBar(model: model).line == "4 working")
+        model.snapshot.items = [OwnerItem(id: "q1", kind: .question, goal: "g", role: "tech-lead", title: "Which?")]
+        model.showOffice()
+        #expect(stage.badges().map(\.working).reduce(0, +) == 4)
+        #expect(OfficeBar(model: model).line == "4 working, 1 waiting" && model.waitingCount == 1)
+        model.section = .office
+        model.openWhatWaits()
+        #expect(model.section == .inbox && model.inboxFocus == "q1", "the one card itself")
+        model.snapshot.items.append(OwnerItem(id: "a1", kind: .heldCall, goal: "g", role: "qa-engineer", title: "npm"))
+        #expect(OfficeBar(model: model).line == "4 working, 2 waiting")
+        (model.section, model.inboxShowsCEO) = (.office, true)
+        model.openWhatWaits()
+        #expect(model.section == .inbox && !model.inboxShowsCEO, "with more, the list of them")
+        // The CEO planning a goal is somebody at work, although no task is.
+        var planning = OfficeScene()
+        planning.jobs = [
+            .init(goal: "g", task: "plan", title: "Plan", worker: "ceo", state: .working, since: try Self.date(11))
+        ]
+        (model.scene, model.snapshot.items) = (planning, [])
+        model.showOffice()
+        #expect(OfficeBar(model: model).line == "1 working")
+    }
+
+    @Test("the sign over someone's head opens the very card they brought")
+    func theSignOpensItsCard() async throws {
+        let now = try Self.date(11), model = try await model(Self.busy(now))
+        model.snapshot.items = [
+            OwnerItem(id: "a1", kind: .heldCall, goal: "g", role: "qa-engineer", title: "npm install"),
+            OwnerItem(id: "q1", kind: .question, goal: "g", role: "tech-lead", title: "Which storage?"),
+        ]
+        model.openWaiting(of: "tech_lead")
+        #expect(model.section == .inbox && model.inboxFocus == "q1")
+        model.section = .office
+        model.openWaiting(of: "qa_engineer")
+        #expect(model.section == .inbox && model.inboxFocus == "a1")
+        // Whoever is in the picture with a sign has a tag to click.
+        let stage = try #require(model.hall.stage)
+        for _ in 0..<4 { stage.step(1.0 / 20) }
+        #expect(stage.overlay(Self.size, model.hall.labels).tags.contains { $0.needsYou && $0.name != nil })
+        model.section = .office
+        model.openWaiting()
+        #expect(model.section == .inbox, "so does the line at the bottom left")
     }
 
     @Test("a parcel opens its card, a report and a card on the wall open the Report")
@@ -161,7 +203,9 @@ struct OfficePageTests {
         let building = Building.opening()
         let badge = ZoneBadge(id: "build", busy: 4, waiting: 1)
         let line = OfficeWords.summary(badge, in: building)
-        #expect(line == "Engineering, build and DevOps, 3 working, 1 waiting for you")
+        #expect(line == "Engineering: build and DevOps, 3 working, 1 waiting for you")
+        #expect(
+            OfficeWords.summary(ZoneBadge(id: "data", busy: 0, waiting: 0), in: building) == "Data", "zero isn't said")
         #expect(Set(building.staffedZones.map { OfficeWords.symbol(of: $0, in: building) }).count == 9)
     }
 
@@ -171,8 +215,11 @@ struct OfficePageTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         #expect(OfficePreferences(from: defaults) == OfficePreferences())
         #expect(!OfficePreferences().ownerFigure)
+        #expect(OfficePreferences().robotLanes && !OfficePreferences().showsPlaceNames)
+        #expect(OfficePreferences().showsBadges)
         var chosen = OfficePreferences()
         chosen.sound = false
+        (chosen.robotLanes, chosen.showsBadges, chosen.showsPlaceNames) = (false, false, true)
         chosen.evening = 20 * 60 + 15
         chosen.save(to: defaults)
         let read = OfficePreferences(from: defaults)

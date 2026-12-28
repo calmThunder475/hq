@@ -131,7 +131,7 @@ struct WatchContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(view.terminal) { line in
-                    Text(line.text).foregroundStyle(line.kind == .trouble ? Theme.brick : Theme.ink)
+                    Text(line.text).foregroundStyle(line.kind == .trouble ? Theme.trouble : Theme.ink)
                         .lineLimit(4).textSelection(.enabled)
                 }
             }

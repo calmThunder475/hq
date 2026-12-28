@@ -20,6 +20,12 @@ struct OfficePreferences: Codable, Equatable {
     var looksByMouse = true
     /// The controls for flying and walking have been shown.
     var knowsMoves = false
+    /// The lanes the robots drive on, painted on the floor.
+    var robotLanes = true
+    /// The departments' badges (B).
+    var showsBadges = true
+    /// The small names of places, all of them.
+    var showsPlaceNames = false
 
     static let key = "office.preferences"
 
@@ -46,6 +52,9 @@ struct OfficePreferences: Codable, Equatable {
         invertsLook = try saved.decodeIfPresent(Bool.self, forKey: .invertsLook) ?? invertsLook
         looksByMouse = try saved.decodeIfPresent(Bool.self, forKey: .looksByMouse) ?? looksByMouse
         knowsMoves = try saved.decodeIfPresent(Bool.self, forKey: .knowsMoves) ?? knowsMoves
+        robotLanes = try saved.decodeIfPresent(Bool.self, forKey: .robotLanes) ?? robotLanes
+        showsBadges = try saved.decodeIfPresent(Bool.self, forKey: .showsBadges) ?? showsBadges
+        showsPlaceNames = try saved.decodeIfPresent(Bool.self, forKey: .showsPlaceNames) ?? showsPlaceNames
     }
 
     func save(to defaults: UserDefaults) { defaults.set(try? JSONEncoder().encode(self), forKey: Self.key) }

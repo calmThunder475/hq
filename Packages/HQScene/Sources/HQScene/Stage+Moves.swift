@@ -213,7 +213,7 @@ extension Stage {
         ]
     }
 
-    /// "Engineering, build and DevOps, ground floor."
+    /// "Engineering: build and DevOps, ground floor."
     public var whereabouts: String {
         let here = camera.position, place = crowd.building.place(at: here.point, here.deck)
         return "\(place.isInside ? "" : "Near ")\(place.name), \(Building.title(of: here.deck))"

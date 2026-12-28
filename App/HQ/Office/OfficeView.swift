@@ -6,36 +6,26 @@ import SwiftUI
 struct OfficeView: View {
     let model: AppModel
     private var hall: HallModel { model.hall }
-    @State private var width: CGFloat = 0
-
-    /// A 1200pt window without its sidebar: from there on the inspector stands beside the office instead of over it.
-    static let wide: CGFloat = 980
-
     private var chosen: Worker? { hall.selected.flatMap { model.building?.workers[$0] } }
     private var showsInspector: Bool { chosen != nil || model.inspector.isPinned }
+    private func closeInspector() {
+        model.inspector.isPinned = false
+        if hall.selected != nil { hall.closeCard() }
+    }
 
     var body: some View {
-        HStack(spacing: 0) {
-            VStack(spacing: 0) {
-                ZStack(alignment: .topTrailing) {
-                    picture
-                    if hall.state == .ready { OfficeMoves(model: model) }
-                    if showsInspector, width < Self.wide {
-                        EmployeeInspector(model: model, worker: chosen)
-                            .shadow(color: .black.opacity(0.18), radius: 10, x: -3)
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipped()
-                Divider()
-                OfficeBar(model: model)
+        VStack(spacing: 0) {
+            ZStack(alignment: .topTrailing) {
+                picture
+                if hall.state == .ready { OfficeMoves(model: model) }
             }
-            if showsInspector, width >= Self.wide { EmployeeInspector(model: model, worker: chosen) }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+            Divider()
+            OfficeBar(model: model)
         }
-        .onGeometryChange(for: CGFloat.self) {
-            $0.size.width
-        } action: {
-            width = $0
+        .inspector(isPresented: Binding(get: { showsInspector }, set: { if !$0 { closeInspector() } })) {
+            EmployeeInspector(model: model, worker: chosen).inspectorColumnWidth(min: 270, ideal: 300, max: 420)
         }
         .task(id: model.building == nil) {
             guard model.building != nil else { return }
@@ -61,7 +51,7 @@ struct OfficeView: View {
                 .accessibilityIdentifier("office-loading")
         case .ready:
             HallView(model: hall)
-                .overlay { OfficeOverlay(model: model).allowsHitTesting(false).accessibilityHidden(true) }
+                .overlay { OfficeOverlay(model: model).accessibilityHidden(true) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("The office")
                 .accessibilityValue(model.statusLine)
@@ -78,7 +68,7 @@ struct OfficeView: View {
     }
 }
 
-/// What is going on in a line, and the picture's few controls. Everything here is also in the View menu.
+/// What is going on in a line, how to move, and the picture's three switches. Everything here is also in the View menu.
 struct OfficeBar: View {
     let model: AppModel
     private var hall: HallModel { model.hall }
@@ -90,24 +80,41 @@ struct OfficeBar: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(line).font(Theme.body).lineLimit(1).truncationMode(.tail)
-                .accessibilityIdentifier("office-status")
+        HStack(spacing: 12) {
+            status
             if !hall.missing.isEmpty {
                 Label("\(hall.missing.count) models missing", systemImage: "exclamationmark.triangle.fill")
-                    .font(Theme.label).foregroundStyle(Theme.brick)
+                    .foregroundStyle(Theme.trouble)
                     .help(hall.missing.joined(separator: ", "))
             }
-            Spacer(minLength: 16)
             if model.selfTestNeeded { SelfTestControl(model: model, id: "office-self-test") }
-            Button("Run demo goal") { model.runDemo() }
-                .help("A recorded goal with made-up work. It uses no quota.")
+            Spacer(minLength: 16)
             if hall.state == .ready { controls }
         }
-        .controlSize(.small)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(Theme.surface)
+        .background(.bar)
+    }
+
+    /// With something waiting, the line is a button that opens it.
+    @ViewBuilder private var status: some View {
+        let words = Text(line).lineLimit(1).truncationMode(.tail)
+        if model.waitingCount > 0 {
+            Button {
+                model.openWhatWaits()
+            } label: {
+                Label {
+                    words
+                } icon: {
+                    NeedsYouSymbol()
+                }
+            }
+            .buttonStyle(.borderless).foregroundStyle(.primary)
+            .help("Open what is waiting for you")
+            .accessibilityIdentifier("office-status")
+        } else {
+            words.accessibilityIdentifier("office-status")
+        }
     }
 
     @ViewBuilder private var controls: some View {
@@ -116,25 +123,30 @@ struct OfficeBar: View {
                 Text("Hall").tag(Deck.hall)
                 ForEach(levels, id: \.self) { Text("Floor \($0.rawValue)").tag($0) }
             }
-            .fixedSize()
+            .labelsHidden().fixedSize()
         }
         Picker("Move", selection: Binding(get: { shownView }, set: { move(to: $0) })) {
             Text("Overview").tag(Camera.View.overview)
             Text("Fly").tag(Camera.View.fly)
             Text("Walk").tag(Camera.View.walk)
         }
-        .pickerStyle(.segmented).fixedSize()
+        .pickerStyle(.segmented).labelsHidden().fixedSize()
         .help("See the whole hall, fly through it (F) or walk in it (V). ? shows the controls.")
         .accessibilityIdentifier("office-view")
-        Button("Go to", systemImage: "location") { hall.showsGoTo.toggle() }
-            .help("Every place and person by name (⌘K)")
-            .accessibilityIdentifier("office-go-to")
-        Button(hall.showsMap ? "Hide map" : "Show map", systemImage: "map") { hall.showsMap.toggle() }
-            .help("Where you are in the building (M)")
-            .accessibilityIdentifier("office-show-map")
-        Button(hall.showsBadges ? "Hide badges" : "Show badges", systemImage: "hexagon") { hall.toggleBadges() }
-            .help("The badges beside each department (B). A person's own mark stays.")
+        ControlGroup {
+            Button("Go to", systemImage: "magnifyingglass") { hall.showsGoTo.toggle() }
+                .help("Go to a place or a person (⌘K)")
+                .accessibilityIdentifier("office-go-to")
+            Toggle("Map", systemImage: "map", isOn: Binding(get: { hall.showsMap }, set: { hall.showsMap = $0 }))
+                .help(hall.showsMap ? "Hide the map (M)" : "Show the map (M)")
+                .accessibilityIdentifier("office-show-map")
+            Toggle(
+                "Badges", systemImage: "tag", isOn: Binding(get: { hall.showsBadges }, set: { hall.showsBadges = $0 })
+            )
+            .help(hall.showsBadges ? "Hide the department badges (B)" : "Show the department badges (B)")
             .accessibilityIdentifier("office-badges")
+        }
+        .labelStyle(.iconOnly).toggleStyle(.button).fixedSize()
     }
 
     private var shownView: Camera.View {

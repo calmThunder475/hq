@@ -6,7 +6,6 @@ import SwiftUI
 /// The panel beside the office: who they are, then what they do now or what they did. The same for a person and a
 /// robot.
 struct EmployeeInspector: View {
-    static let width: CGFloat = 300
     let model: AppModel
     let worker: Worker?
     private var hall: HallModel { model.hall }
@@ -29,18 +28,15 @@ struct EmployeeInspector: View {
                 case .history: InspectorHistory(model: model)
                 }
             } else {
-                Text("Click someone in the office, or press ⌥⌘1–⌥⌘9.")
-                    .font(Theme.body).foregroundStyle(Theme.textMuted).multilineTextAlignment(.center)
-                    .padding(24)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .accessibilityIdentifier("inspector-empty")
+                ContentUnavailableView(
+                    "Nobody chosen", systemImage: "person.crop.circle",
+                    description: Text("Click someone in the office, or press ⌥⌘1–⌥⌘9.")
+                )
+                .accessibilityIdentifier("inspector-empty")
             }
         }
         .controlSize(.small)
-        .frame(width: Self.width, alignment: .topLeading)
-        .frame(maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.surfaceRaised)
-        .overlay(alignment: .leading) { Rectangle().fill(Theme.separator).frame(width: 1) }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onExitCommand { close() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("employee-card")

@@ -64,7 +64,7 @@ public struct Lens: Equatable, Sendable {
     }
 
     /// Inside the hall the whole building is drawn; from above, the roof and the near walls aren't.
-    public func isInside(front: Double, under top: Float = 7.2) -> Bool {
+    public func isInside(front: Double, under top: Float = 11) -> Bool {
         let ground = eye.ground
         return eye.y < top && Ways.isIndoors(ground, front: front)
     }
