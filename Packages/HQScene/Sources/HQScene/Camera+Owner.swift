@@ -60,7 +60,7 @@ extension Camera {
             return ease()
         case .walk: stand(at: spot, world)
         case .fly:
-            let place = Vec(spot.point, spot.deck.height + 1.9)
+            let place = Vec(spot.point, spot.deck.height) + Vec(0, Self.hover, 0)
             eye = world.airs?.at(place)?.nearest(place) ?? place
         }
         (heading, nod) = (spot.facing * .pi / 180, view == .walk ? -0.02 : -0.12)
@@ -87,15 +87,33 @@ extension Camera {
         journey = .glide(points: points, from: from, length: max(0.9, min(3.2, 0.8 + long / 13)))
     }
 
-    /// The lift: up or down with the platform, and a fade to a level above the roof.
+    /// On the platform, or in the air inside the shaft.
+    var isInLift: Bool {
+        guard view == .fly else { return view == .walk && walker.isInLift }
+        let local = eye.ground - Wing.shaft
+        return abs(local.x) < 0.95 && abs(local.y) < 0.95
+    }
+    /// How high the camera flies over a floor when it goes there.
+    static let hover: Float = 1.9
+
+    /// The lift: up or down with the platform, through the roof to the terrace too, and a fade to a level above it.
     mutating func ride(to deck: Deck, in world: World) {
-        guard view == .walk, walker.isInLift, journey == nil, deck != walker.deck else { return }
-        let from = walker.height, before = lens
-        walker.ride(to: deck)
+        let begin = self.deck
+        guard isInLift, journey == nil, deck != begin else { return }
+        let from = Double(eye.y), before = lens
         (passed, speed) = (0, .zero)
-        eye = Vec(walker.point, walker.height) + Vec(0, Self.eyes, 0)
-        let isShort = max(from, walker.height) <= FloorPlan.deck && !world.isStill
-        journey = isShort ? .ride(from: from, length: 3) : .fade(from: before)
+        if view == .walk {
+            walker.ride(to: deck)
+            eye = Vec(walker.point, walker.height) + Vec(0, Self.eyes, 0)
+        } else {
+            let place = Vec(eye.ground, deck.height) + Vec(0, Self.hover, 0)
+            eye = world.airs?.at(place)?.nearest(place) ?? place
+        }
+        let hasShaft = [begin, deck].allSatisfy { [.hall, .gallery, .roof].contains($0) }
+        let far = abs(Double(eye.y) - from)
+        journey =
+            hasShaft && !world.isStill
+            ? .ride(from: from, length: 3 + max(0, far - FloorPlan.deck) * 0.2) : .fade(from: before)
     }
 
     /// A click glides to the employee; the camera stays with them until Esc or a drag. Inside it turns to them.

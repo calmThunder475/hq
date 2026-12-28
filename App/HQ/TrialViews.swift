@@ -60,9 +60,11 @@ struct TaskRow: View {
 struct NewGoalSheet: View {
     @Environment(\.dismiss) private var dismiss
     let model: AppModel
-    @State private var title = ""
-    @State private var prompt = ""
-    @State private var project = Project(name: Project.general)
+    @State private var title: String
+    @State private var prompt: String
+    @State private var project: Project
+    /// Files in the project's folder that a goal wouldn't see.
+    @State private var uncommitted = 0
     @State private var isNewProject = false
     @State private var hasBudget = false
     /// Which project, which brain and the budget: most goals need none of them.
@@ -70,22 +72,56 @@ struct NewGoalSheet: View {
     @State private var budget = GoalBudget()
     @State private var brain: Brain?
 
+    init(model: AppModel, draft: GoalDraft? = nil) {
+        let draft = draft ?? GoalDraft()
+        self.model = model
+        (_title, _prompt) = (State(initialValue: draft.title), State(initialValue: draft.prompt))
+        let known = model.staff.projects.first { $0.name == draft.project }
+        _project = State(initialValue: known ?? Project(name: draft.project))
+    }
+
+    /// The chosen project's folder, when it has one.
+    private var folder: ProjectPage? { isNewProject ? nil : model.projects.first { $0.name == project.name } }
+    private var picker: some View {
+        // The Staff page may not have read a project that was just added.
+        let known = model.staff.projects
+        let added = model.projects.filter { page in !known.contains { $0.name == page.name } }
+        return ProjectPicker(
+            projects: known + added.map { Project(name: $0.name) }, project: $project, isNew: $isNewProject)
+    }
+
     var body: some View {
         AskSheet(
             title: "New goal",
-            words: "Your projects stay as they are, and nothing leaves this Mac.",
+            words: "Your folders change only when you click Merge, and nothing is pushed or published.",
             width: 520
         ) {
             Section {
                 TextField("Title", text: $title).accessibilityIdentifier("goal-title")
                 LabeledContent("What you want") {
                     TextEditor(text: $prompt).font(.body).scrollContentBackground(.hidden).frame(height: 110)
+                        .multilineTextAlignment(.leading)
                         .accessibilityLabel("What you want").accessibilityIdentifier("goal-prompt")
                 }
             }
+            // With folders of the owner's to work in, where a goal goes matters; without, it's an option.
+            if !model.projects.isEmpty {
+                Section {
+                    picker
+                    if let folder {
+                        LabeledContent {
+                            Text(folder.shortPath).font(Theme.mono).lineLimit(1).truncationMode(.middle)
+                        } label: {
+                            Text("Folder")
+                            Text(folder.access.title(folder.kind))
+                        }
+                    }
+                }
+                if uncommitted > 0 { UncommittedNote(count: uncommitted) }
+            }
             Section {
                 DisclosureGroup("Options", isExpanded: $showsOptions) {
-                    ProjectPicker(projects: model.staff.projects, project: $project, isNew: $isNewProject)
+                    if model.projects.isEmpty { picker }
                     GoalBrainPicker(brains: model.staff.brains, brain: $brain)
                     Toggle("Set a usage budget", isOn: $hasBudget).accessibilityIdentifier("goal-budget")
                     if hasBudget { BudgetFields(budget: $budget) }
@@ -113,6 +149,11 @@ struct NewGoalSheet: View {
             .accessibilityIdentifier("give-to-ceo")
         }
         .task { await model.readStaff() }
+        .task(id: folder?.name) {
+            uncommitted = 0
+            guard let name = folder?.name, let office = model.office else { return }
+            uncommitted = await office.uncommitted(in: name)
+        }
     }
 
     /// Why the goal can't be given yet.
@@ -194,6 +235,7 @@ struct ReportDetail: View {
     @Environment(\.openWindow) private var openWindow
     @State private var meetings: [MeetingEntry] = []
     @State var folder: URL?
+    @State private var isMerging = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -233,13 +275,16 @@ struct ReportDetail: View {
                 Spacer(minLength: 8)
                 if goal.state == .readyToMerge {
                     DiscardButton(goal: goal, model: model, id: "discard")
-                    Button("Merge into main") { model.merge(goal.id) }
-                        .mainButton()
-                        .accessibilityIdentifier("merge")
+                    if goal.project == nil {
+                        Button("Merge into main") { model.merge(goal.id) }.mainButton().accessibilityIdentifier("merge")
+                    } else {
+                        Button("Merge…") { isMerging = true }.mainButton().accessibilityIdentifier("merge")
+                    }
                 }
             }
             .padding(12)
         }
+        .sheet(isPresented: $isMerging) { MergeSheet(goal: goal, model: model) }
     }
 }
 

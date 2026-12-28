@@ -42,8 +42,16 @@ def cell(col, row):
 
 
 def crest(i):
-    """Where a tooth is highest: just before the next bay. The last one runs up to the far wall and its clock."""
-    return (i + 1) * BAY - LEAN if i < BAYS - 1 else LONG
+    """Where a tooth is highest: just before the next bay."""
+    return (i + 1) * BAY - LEAN
+
+
+def outline():
+    """A side wall from the entrance to the far wall and back: a tooth for each bay, and the last one flat, with a parapet."""
+    edge = [(0, 0), (LONG, 0), (LONG, TOP), (crest(BAYS - 2), TOP), (crest(BAYS - 2), PEAK), ((BAYS - 2) * BAY, VALLEY)]
+    for i in reversed(range(BAYS - 2)):
+        edge += [(crest(i), PEAK), (i * BAY, VALLEY)]
+    return edge
 
 
 def green():
@@ -76,9 +84,7 @@ def shell(cut):
     for x, tone, away in ((WEST - 0.17, False, False), (EAST + (1.1 if cut else 0.17), True, cut)):
         if tone and not EASTWALL:
             continue
-        edge = [(0, 0), (LONG, 0)]
-        for i in reversed(range(BAYS)):
-            edge += [((i + 1) * BAY, VALLEY), (crest(i), PEAK), (i * BAY, VALLEY)] if i < BAYS - 1 else [(LONG, PEAK), (i * BAY, VALLEY)]
+        edge = outline()
         these = panes if not tone else [(BAY * (i + 0.5), 0.95, 4.2, 9.8, 6, 11, True) for i in range(BAYS)]
         cuts = [(arch if p[6] and p[3] > p[2] / 2 else square)(*p[:4]) for p in these]
         with hidden(away), at(x, 0, 0, 90):
@@ -105,12 +111,8 @@ def shell(cut):
         box((WIDE + 0.68, 0.34, 0.34), (MID, -0.17, 0), foot)
         if EASTWALL:
             box((0.34, LONG + 0.3, 0.34), (EAST + 0.17, LONG / 2, 0), foot)
-    for i in range(BAYS):
-        with hidden(cut):
-            tooth(i)
-    for i in range(1, BAYS):
-        with hidden(cut):
-            girder(i * BAY)
+    with hidden(cut):
+        roof()
 
 
 def clock(x, z, r):
@@ -134,11 +136,36 @@ def clock(x, z, r):
         slab(disc, [], 0.008, glass(mirror=0.8), rot=(90, 0, 0))
 
 
+SHAFT = None                      # the lift's hole in the flat part: x0, y0, x1, y1
+
+
+def roof():
+    """A tooth for each bay but the last, which is flat: the terrace is there, over the far gallery."""
+    for i in range(BAYS - 1):
+        tooth(i)
+    for i in range(1, BAYS - 1):
+        girder(i * BAY)
+    flat()
+
+
+def flat():
+    """From the last crest to the far wall, on a girder and joists."""
+    a, s = crest(BAYS - 2), green()
+    hole = [square((SHAFT[0] + SHAFT[2]) / 2, SHAFT[1], SHAFT[2] - SHAFT[0], SHAFT[3] - SHAFT[1])] if SHAFT and WEST < SHAFT[0] < EAST else []
+    slab([(WEST - 0.3, a - 0.15), (EAST + 0.3, a - 0.15), (EAST + 0.3, LONG), (WEST - 0.3, LONG)], hole, 0.16, plain("#8E8F8B", 0.9), loc=(0, 0, PEAK - 0.05))
+    girder(a - 0.3, PEAK - 0.45)
+    n = max(2, round(WIDE / 3.7))
+    for k in range(n + 1):
+        x = WEST + WIDE * k / n
+        if not (hole and SHAFT[0] - 0.1 < x < SHAFT[2] + 0.1):
+            box((0.14, LONG - a, 0.34), (x, (a + LONG) / 2, PEAK - 0.44), s, bevel=0)
+
+
 def tooth(i):
     """One bay of roof: a long slope of tin that rises away from the entrance, and steep glass where it ends."""
     y, a, b, s = (i + 1) * BAY, crest(i), i * BAY, green()
     n, wave = 240, 0.24
-    verts, faces, last = [], [], a == y
+    verts, faces, last = [], [], i == BAYS - 2  # the flat roof begins at its crest
     for i in range(n + 1):
         x, up = WEST - 0.4 + (WIDE + 0.8) * i / n, 0.03 * math.sin(math.tau * (WIDE + 0.8) * i / n / wave)
         verts += [(x, a, PEAK + 0.12 + up), (x, b, VALLEY + 0.12 + up)]
@@ -162,18 +189,19 @@ def tooth(i):
     mesh(("light", round(y, 2)), [(WEST, y, VALLEY), (EAST, y, VALLEY), (EAST, a, PEAK), (WEST, a, PEAK)], [(0, 1, 2, 3)], glass("#F2F6F6", 0.6))
 
 
-def girder(y):
+def girder(y, top=None):
     """A riveted lattice girder in each valley, from the gallery's column to the east wall."""
-    s, low, n = green(), VALLEY - 1.25, 18
-    for z in (low, VALLEY - 0.05):
+    top = top or VALLEY - 0.05
+    s, low, n = green(), top - 1.2, 18
+    for z in (low, top):
         for dy in (-0.11, 0.11):
             box((WIDE, 0.09, 0.16), (MID, y + dy, z - 0.08), s, bevel=0)
     for k in range(n):
         a, b = WEST + WIDE * k / n, WEST + WIDE * (k + 1) / n
-        up, down = (low, VALLEY - 0.05) if k % 2 else (VALLEY - 0.05, low)
+        up, down = (low, top) if k % 2 else (top, low)
         bar((a, y, up), (b, y, down), 0.045, s, 4)
         box((0.4, 0.26, 0.3), (a, y, down - 0.15), s, bevel=0)
-    rivets([(WEST + 0.1 + k * 0.2, y - 0.157, z) for k in range(int(WIDE / 0.2)) for z in (low, VALLEY - 0.05)], (0, -1, 0), s, 0.018)
+    rivets([(WEST + 0.1 + k * 0.2, y - 0.157, z) for k in range(int(WIDE / 0.2)) for z in (low, top)], (0, -1, 0), s, 0.018)
 
 
 def column(x, y, tall, number=None):

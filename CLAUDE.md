@@ -31,7 +31,8 @@ Not used here: `/qa` and `/benchmark` are web-only (this app uses XCUITest and I
   Subscriptions I already have are the default brains.
 - **Nothing leaves the office without me.** Employees never send emails or messages, post anywhere, push to a
   remote, open pull requests, deploy, or buy anything. Those become drafts or Inbox requests.
-- **Never merge into my main branch** or change my files outside a worktree without my approval in the Inbox.
+- **Never merge into my main branch** or change my files outside a worktree: only by the owner's own click on Merge. HQ works
+  only in folders the owner added in Projects, at the access they chose there. *(Changed by owner change 23, gate 3.)*
 - **Stay in the workspace.** Employees work only in their worktree or HQ's scratch area. Reading or writing anywhere
   else, installing global packages, or changing system settings needs an Inbox approval.
 - **No skipping permissions.** Never run any agent with its "skip all permission checks" mode. Use allowlists per

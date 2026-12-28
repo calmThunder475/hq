@@ -17,6 +17,7 @@ extension Office {
                 try? await self?.openTrainingReport()
                 await self?.trainIfNight()
                 try? await self?.checkGstack()
+                await self?.checkProjects()
             }
         }
     }

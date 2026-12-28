@@ -2,6 +2,12 @@ import Foundation
 import GRDB
 import HQModel
 
+/// Goals HQ gives itself.
+public enum GoalPurpose: String, Codable, Sendable {
+    /// Getting to know a project the owner added, or what changed in it (owner change 23).
+    case onboarding
+}
+
 /// A row of `goals`.
 public struct GoalRecord: Codable, Sendable, Equatable, FetchableRecord, PersistableRecord {
     public static let databaseTableName = "goals"
@@ -29,6 +35,8 @@ public struct GoalRecord: Codable, Sendable, Equatable, FetchableRecord, Persist
     public var restartOf: String?
     /// The brain the owner chose for this goal (v18); nil means each role's own.
     public var brain: Brain?
+    /// What HQ itself gave the goal for (v19); nil for the owner's own goals.
+    public var purpose: GoalPurpose?
     public var createdAt: Date
     public var updatedAt: Date
 

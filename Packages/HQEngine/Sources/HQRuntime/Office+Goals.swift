@@ -39,6 +39,11 @@ public struct GoalSummary: Sendable, Equatable, Identifiable {
     public var used = GoalUse()
     /// When the owner gave it to the CEO.
     public var started = Date.distantPast
+    /// In a project of the owner's: which, and what the CEO understood of it (owner change 23).
+    public var project: String?
+    public var understood: String?
+    /// How it was merged there, in words.
+    public var mergedAs: String?
 
     public init(
         id: String, title: String, state: GoalState, report: String?, done: Int, planned: Int, problem: String?
@@ -60,7 +65,7 @@ public struct GoalSummary: Sendable, Equatable, Identifiable {
         case .running: (stalled ? "Not moving · " : "") + "\(done) of \(planned) tasks done"
         case .budgetPaused: "Paused: its budget is used up"
         case .readyToMerge: "Report ready"
-        case .merged: "Merged into HQ's copy"
+        case .merged: mergedAs ?? "Merged into HQ's copy"
         case .discarded: "Discarded"
         case .failed: "Stopped"
         }
@@ -91,6 +96,7 @@ public struct GoalSummary: Sendable, Equatable, Identifiable {
         case .running: "Next: the team finishes the tasks. Then the Report comes to your Inbox."
         case .budgetPaused: "Next: raise its budget or stop it, in your Inbox."
         case .readyToMerge: "Next: read the Report, then merge or discard the work."
+        case .merged where project != nil: "Next: press ⌘N for the next goal in \u{201C}\(project ?? "")\u{201D}."
         case .merged, .discarded: "Next: bring the work into your project, or press ⌘N for a new goal."
         case .failed: "Next: read what went wrong, then discard the goal or give it again."
         }
@@ -119,7 +125,7 @@ public struct PendingQuestion: Sendable, Equatable, Identifiable {
     public var about: String {
         if goal == CapAdvice.goal { return "The office" }
         let title = goalTitle.isEmpty ? goal : goalTitle
-        return ["plan", "web", "after"].contains(kind) ? title : "\(title) · \(task)"
+        return ["plan", "web", "after", "understand"].contains(kind) ? title : "\(title) · \(task)"
     }
 
     public var heading: String {
@@ -128,6 +134,7 @@ public struct PendingQuestion: Sendable, Equatable, Identifiable {
         case "brain": "A brain reached its limit"
         case "stuck": "A task is stuck and needs you"
         case "plan": "The CEO couldn't make a plan"
+        case "understand": "The CEO has a question before it plans"
         case CapAdvice.kind: "Work is waiting for a free slot"
         case "gstack": "There is a newer gstack"
         case "web": "This goal needs the web"
@@ -188,26 +195,44 @@ extension Office {
                     ?? stall)
             summary.tasks = summaries
             summary.started = goal.createdAt
+            if goal.workspaceKind != .none {
+                (summary.project, summary.understood) = (goal.project, plan?.understood)
+                if goal.state == .merged { summary.mergedAs = try mergedAs(goal.id) }
+            }
             (summary.budget, summary.used) = (goal.budget, try store.use(goal: goal.id))
             if goal.state == .awaitingApproval, let plan, !orchestrator.webAlwaysAllowed() {
                 summary.webTasks = Orchestrator.webTasks(plan, staff: staff).map(\.title)
             }
             if goal.state == .awaitingApproval { summary.approvalReason = try approvalReason(goal.id) }
             (summary.stalled, summary.waitsFor) = (stall != nil, Self.waitsFor(goal, among: records))
-            guard goal.state == .planning else { return summary }
-            let planning = try planning(goal.id)
-            summary.needsOwner = planning.needsOwner
-            summary.queued = paused != nil && planning.activity == nil && !planning.needsOwner
-            if planning.needsOwner {
-                summary.problem = "The CEO couldn't make a plan. Answer the card in the Inbox, or discard the goal."
-            } else if let activity = planning.activity {
-                summary.problem = lastError[goal.id]
-                summary.activity = activity.line(now: setup.clock.now())
-            } else if !summary.queued, summary.problem == nil {
-                summary.activity = "Starting the CEO's planning run"
-            }
+            if goal.state == .planning { try addPlanning(to: &summary, paused: paused != nil) }
             return summary
         }
+    }
+
+    private func addPlanning(to summary: inout GoalSummary, paused: Bool) throws {
+        let planning = try planning(summary.id)
+        summary.needsOwner = planning.needsOwner
+        summary.queued = paused && planning.activity == nil && !planning.needsOwner
+        if planning.asks {
+            summary.problem = "The CEO has a question first. Answer it in the Inbox."
+        } else if planning.needsOwner {
+            summary.problem = "The CEO couldn't make a plan. Answer the card in the Inbox, or discard the goal."
+        } else if let activity = planning.activity {
+            summary.problem = lastError[summary.id]
+            summary.activity = activity.line(now: setup.clock.now())
+        } else if !summary.queued, summary.problem == nil {
+            summary.activity = "Starting the CEO's planning run"
+        }
+    }
+
+    /// "Merged into main", or "In your project as the branch hq/…".
+    private func mergedAs(_ goal: String) throws -> String? {
+        let event = try store.events(goal: goal).last { $0.kind == "goal.merged" }
+        let fields = event.flatMap { try? JSONDecoder().decode([String: JSONValue].self, from: Data($0.payload.utf8)) }
+        if let branch = fields?["into"]?.stringValue { return "Merged into \(branch)" }
+        if let branch = fields?["branch"]?.stringValue { return "In your project as the branch \(branch)" }
+        return "Merged into your folder"
     }
 
     private static func waitsFor(_ goal: GoalRecord, among records: [GoalRecord]) -> String? {
@@ -244,25 +269,38 @@ extension Office {
     }
 
     /// What a goal in Planning is doing: whether its plan's card waits for the owner, and its CEO run.
-    func planning(_ goal: String) throws -> (needsOwner: Bool, activity: PlanActivity?) {
+    struct Planning {
+        var needsOwner: Bool
+        /// The card is the CEO's one question, not a plan that failed.
+        var asks: Bool
+        var activity: PlanActivity?
+    }
+
+    func planning(_ goal: String) throws -> Planning {
         try store.read { db in
             let mine = Column("goal_id") == goal && Column("task_id") == "plan"
-            let card = try QuestionRecord.filter(mine && Column("state") == "pending").fetchCount(db) > 0
+            let open = try QuestionRecord.filter(mine && Column("state") == "pending").fetchAll(db)
+            let (card, asks) = (!open.isEmpty, open.contains { $0.kind == "understand" })
             let runs = try SessionRecord.filter(mine).order(Column("rowid")).fetchAll(db)
-            guard let run = runs.last, run.state == "running" else { return (card, nil) }
-            return (card, PlanActivity(run: runs.count, started: run.startedAt, log: run.logPath))
+            guard let run = runs.last, run.state == "running" else {
+                return Planning(needsOwner: card, asks: asks)
+            }
+            let activity = PlanActivity(run: runs.count, started: run.startedAt, log: run.logPath)
+            return Planning(needsOwner: card, asks: asks, activity: activity)
         }
     }
 
-    /// Starts a goal in HQ's own scratch (no workspace: gate 3 comes before goals in the owner's folders).
+    /// Starts a goal: in HQ's own copy of the project's folder when the owner added one, else in HQ's own work folder.
     @discardableResult
     public func startGoal(
         title: String, prompt: String, project: String = Project.general, budget: GoalBudget = GoalBudget(),
         brain: Brain? = nil
     ) async throws -> String {
         let id = Self.goalID(title, suffix: String(UUID().uuidString.prefix(6)).lowercased())
+        let folder = try store.projectFolder(project)
         try await orchestrator.createGoal(
-            id: id, title: title, prompt: prompt, kind: .none, budget: budget, project: project, brain: brain)
+            id: id, title: title, prompt: prompt, kind: folder?.kind ?? .none,
+            source: folder.map { URL(filePath: $0.path) }, budget: budget, project: project, brain: brain)
         Task { await self.kick(id) }
         return id
     }
@@ -329,7 +367,7 @@ extension Office {
     }
 
     /// Goals that waited for this one: they start from its merged files, or ask the owner when it was discarded.
-    private func kickWaiting(for goal: String) {
+    func kickWaiting(for goal: String) {
         let waiting = (try? store.goals(after: goal)) ?? []
         for next in waiting { Task { await self.kick(next.id) } }
     }

@@ -7,7 +7,7 @@ import HQStore
 /// Merge and Discard, the owner's two answers to a Report (M4's trial list).
 extension Orchestrator {
     /// Merges a goal with no workspace: `main` in its HQ work repo fast-forwards to the goal branch, and the goal
-    /// is retired (history bundled, worktrees to the Trash). Goals in the owner's folders wait for gate 3.
+    /// is retired (history bundled, worktrees to the Trash). Goals in the owner's projects go through `merge(goal:way:)`.
     public func merge(goal id: String) throws {
         let goal = try load(id)
         guard goal.state == .readyToMerge else { throw OrchestratorError.notMergeable(id) }

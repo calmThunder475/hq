@@ -13,7 +13,10 @@ struct HQAppTests {
     func sidebarOrder() {
         #expect(
             SidebarItem.allCases.map(\.rawValue)
-                == ["Office", "Task board", "Inbox", "Reports", "Usage", "Office items", "Activity", "Meetings"])
+                == [
+                    "Office", "Task board", "Projects", "Inbox", "Reports", "Usage", "Office items", "Activity",
+                    "Meetings",
+                ])
     }
 
     @Test("the menu bar status line reads as DESIGN.md writes it")
@@ -52,9 +55,9 @@ struct HQAppTests {
         #expect(UsageView.line(usage) == "3 runs · 17 tool calls · 452,310 tokens (440,100 from cache)")
     }
 
-    @Test("⌘1 to ⌘7 follow the sidebar's order")
+    @Test("⌘1 to ⌘8 stay as they were, and Projects is ⌘9")
     func sectionShortcuts() {
-        #expect(SidebarItem.allCases.map(\.shortcut.character) == ["1", "2", "3", "4", "5", "6", "7", "8"])
+        #expect(SidebarItem.allCases.map(\.shortcut.character) == ["1", "2", "9", "3", "4", "5", "6", "7", "8"])
     }
 
     @Test("the self-test's result says pass or fail in words (trial finding 12)")

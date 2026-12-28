@@ -60,7 +60,7 @@ public struct PlanContext: Sendable {
 /// The authoritative plan validator. `plan.schema.json` mirrors its structural rules, and a shared corpus test
 /// checks both report the same JSON paths.
 public enum PlanValidator {
-    static let topLevelKeys: Set<String> = ["size", "ui", "tasks", "touches_sensitive", "after_goal"]
+    static let topLevelKeys: Set<String> = ["size", "ui", "tasks", "touches_sensitive", "after_goal", "understood"]
     static let requiredTaskKeys = [
         "id", "role", "title", "instructions", "depends_on", "done_when", "size", "phase", "touches",
     ]

@@ -227,3 +227,14 @@ extension StreamParser {
         return windows?.max() ?? info["utilization"]?.doubleValue
     }
 }
+
+extension AgentEvent {
+    /// The same event without what a tool or the model said, for a run that may read a private file.
+    public var withoutWords: AgentEvent {
+        switch self {
+        case .text: .text("(not kept: this task may read a private file)")
+        case .toolResult(let id, let isError, _): .toolResult(id: id, isError: isError, summary: "(not kept)")
+        default: self
+        }
+    }
+}

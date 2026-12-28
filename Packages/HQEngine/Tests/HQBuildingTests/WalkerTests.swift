@@ -87,7 +87,8 @@ import Testing
             #expect(walker.isInLift)
             walker.ride(to: deck)
             #expect(walker.height == deck.height)
-            walker.move(Point(0, deck == .hall ? -2 : 2), ways, .init(lift: deck.height))
+            // A further floor ends before the roof terrace, so there the way out is on the hall's side.
+            walker.move(Point(0, deck == .gallery ? 2 : -2), ways, .init(lift: deck.height))
             #expect(!walker.isInLift && walker.deck == deck)
         }
     }

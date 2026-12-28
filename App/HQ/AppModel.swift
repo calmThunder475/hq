@@ -47,6 +47,12 @@ final class AppModel {
     /// How the last self-test ended, until the owner closes it.
     var selfTest: SelfTestResult?
     var showNewGoal = false
+    /// The owner's projects, the one on the page, and the folder they just picked (owner change 23).
+    var projects: [ProjectPage] = []
+    var projectShown: String?
+    var projectOffer: ProjectOffer?
+    var looksAtFolder = false
+    var goalDraft: GoalDraft?
 
     /// Everyone's name, by the id the office draws them with.
     var names: [String: String] = [:]
@@ -231,6 +237,7 @@ final class AppModel {
         canaryRunning = await office.canaryRunning || startingCanary
         goals = (try? await office.goals()) ?? goals
         questions = (try? await office.questions()) ?? questions
+        projects = (try? await office.projectPages()) ?? projects
         let counted = try? await office.usage()
         (usage, usageUnreadable) = (counted ?? usage, counted == nil)
         let lines = await office.brainLines()
@@ -266,12 +273,6 @@ final class AppModel {
 
     // MARK: Owner actions
 
-    func recheck() async {
-        guard let office else { return }
-        await office.refresh()
-        await pull(office)
-    }
-
     func answer(_ id: String, _ answer: ApprovalAnswer) {
         guard let office else { return queued.append((id, answer)) }
         Task { await send(id, answer, to: office) }
@@ -285,16 +286,6 @@ final class AppModel {
             notice = "That answer didn't go through: \(error)"
         }
         await pull(office)
-    }
-
-    func runDemo() {
-        showReadiness = false
-        defaults.set(true, forKey: Self.readinessSeenKey)
-        guard let office else { return }
-        Task {
-            do { try await office.runDemo() } catch { notice = "The demo couldn't start: \(error)" }
-            await pull(office)
-        }
     }
 
     /// Runs only after the owner said yes to `CLICanary.expectedUse`.

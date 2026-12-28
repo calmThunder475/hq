@@ -17,7 +17,7 @@ from base import at, ball, bar, box, cyl, hidden, lamp, slab, tube
 from hall import NIGHT
 from hive import DECK, black, green, oak
 from letters import write
-from paint import cloth, glow, once, plain, planks
+from paint import cloth, glass, glow, old, once, plain, planks
 from together import CUT, strip, swapped
 
 LEVEL = [1]
@@ -679,20 +679,21 @@ def podcast():
 
 
 def terrace():
-    """On the roof behind the brick wall, where the lift comes out."""
+    """On the flat last bay of the roof, over the far gallery: a wood deck with a rail all round, and the lift's tower up through it."""
     x0, y0, x1, y1, z = W.TERRACE
-    mid, wide, deep = (x0 + x1) / 2, x1 - x0, y1 - y0
-    box((wide, deep, 0.25), (mid, (y0 + y1) / 2, z - 0.25), planks("#A98A63", "#86683F"), bevel=0.01)
-    for a, b in (((x0, y1), (x1, y1)), ((x0, y0), (x0, y1)), ((x1, y0), (x1, y1))):
+    x, y, high = W.TOWER
+    half, s = 1.17, green()
+    hole = [(x - half, y - half), (x + half, y - half), (x + half, y + half), (x - half, y + half)]
+    # The roof under it, from the west wall to beside the clock: it is drawn from above too, where the rest of the roof isn't
+    slab([(F.WEST - 0.3, y0 - 0.12), (x1 + 0.2, y0 - 0.12), (x1 + 0.2, F.LONG), (F.WEST - 0.3, F.LONG)], [hole], 0.36, plain("#8E8F8B", 0.9), loc=(0, 0, z - 0.42))
+    box((x1 - F.WEST + 0.5, 0.1, 0.62), ((F.WEST + x1 - 0.1) / 2, y0 - 0.14, z - 0.84), s, bevel=0)
+    box((0.1, F.LONG - y0 + 0.1, 0.62), (x1 + 0.2, (F.LONG + y0) / 2, z - 0.84), s, bevel=0)
+    slab([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], [hole], 0.24, planks("#A98A63", "#86683F"), loc=(0, 0, z - 0.12))
+    for a, b in (((x0, y0), (x - half, y0)), ((x + half, y0), (x1, y0)), ((x0, y0), (x0, y1)), ((x1, y0), (x1, y1)), ((x0, y1), (x1, y1))):
         hive.rail((*a, z), (*b, z))
-    for x in (x0 + 0.3, hive.CLOCK - 5.3, x1 - 0.3):  # on steel, clear of the clock
-        for y in (y0 + 0.3, y1 - 0.3):
-            box((0.26, 0.26, z - 0.6), (x, y, 0), green(), bevel=0.01)
-        box((0.2, deep, 0.35), (x, (y0 + y1) / 2, z - 0.6), green(), bevel=0)
-    with at(0.5, y0 + 1.2, z):  # the lift's head
-        box((2.3, 2.1, 2.5), (0, 0, 0), plain("#41574C", 0.5), bevel=0.02), box((1.3, 0.05, 2.05), (0, 1.06, 0), plain("#8F928F", 0.35, 0.7))
-    for x, t in ((-4.3, 0), (4.8, 0)):
-        with at(x, y0 + 3.6, z, t):
+    tower(x, y, z, high)
+    for k, x in enumerate(W.TERRACE_SEATS):
+        with at(x, y0 + 4.6, z):
             box((3.8, 3.4, 0.01), (0, 0, 0), cloth("#C9BBA3", 160.0, 0.2), bevel=0)
             with at(0, 1.1, 0, 180):
                 T.sofa(3)
@@ -701,9 +702,38 @@ def terrace():
                     T.armchair("#C99A5B")
             T.lowtable(0.5)
             bar((0, 0.1, 0), (0, 0.1, 2.5), 0.03, T.timber("z")), cyl(1.7, 0.5, (0, 0.1, 2.25), cloth("#E6DCC4", 160.0, 0.1), top=0.05, sides=8)
-    for k, x in enumerate((-6.4, -2.4, 2.4, 6.9)):
-        with at(x, y1 - 0.7, z):
+    for k, (x, up) in enumerate(W.TERRACE_PLANTS):
+        with at(x, y0 + up, z):
             T.palm(k % 3, 1.9) if k % 2 else T.bush(k % 3, 0.9, "#2A2B2D")
+
+
+def tower(x, y, z, high):
+    """The lift's lattice shaft goes on from the far gallery through the roof, and ends in a roof of its own with the hoist on it."""
+    s, w, low, top = green(), 1.1, DECK + 2.7, z + high
+    with at(x, y):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                box((0.12, 0.12, top - low), (sx * w, sy * w, low), s, bevel=0.004)
+        for up in (low + 2.3, low + 4.6, low + 6.9, z - 0.3, top - 0.16):
+            for k in (-1, 1):
+                box((2 * w, 0.1, 0.14), (0, k * w, up), s, bevel=0), box((0.1, 2 * w, 0.14), (k * w, 0, up), s, bevel=0)
+        n = round((top - low) / 0.84)
+        rise = (top - low - 0.1) / n
+        for sx in (-1, 1):  # lattice on the closed sides
+            for k in range(n):
+                a = low + k * rise
+                bar((sx * w, -w, a), (sx * w, w, a + rise), 0.012, s, 4), bar((sx * w, w, a), (sx * w, -w, a + rise), 0.012, s, 4)
+            bar((sx * 0.88, 0, low), (sx * 0.88, 0, top), 0.012, black(), 6)
+        for sx in (-1, 1):  # glass against the wind; out is on the far side
+            box((0.02, 2 * w - 0.14, high - 0.3), (sx * (w - 0.02), 0, z + 0.05), glass(mirror=0.8), bevel=0)
+        hive.rail((-w, -w, z), (w, -w, z))
+        box((2 * w + 0.5, 2 * w + 0.5, 0.12), (0, 0, top), s, bevel=0.01)
+        yellow = old("#C9952A", "#6E4A2A", 0.66, 1.8)
+        box((0.7, 1.0, 0.3), (-0.2, 0, top + 0.12), yellow, bevel=0.03), cyl(0.2, 0.12, (0.5, 0, top + 0.32), yellow, rot=(90, 0, 0))
+        with at(0, w + 0.08, z + 2.45):
+            box((1.5, 0.05, 0.34), (0, 0, 0), plain("#33415C", 0.6), bevel=0.004)
+            with at(0, 0, 0, 180):
+                write("LIFT", 0.2, plain("#F6F3EC", 0.6), (0, -0.03, 0.07), bold=0.5)
 
 
 def upper():

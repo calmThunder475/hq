@@ -122,6 +122,39 @@ Claude Code's list doesn't have that model. Open Settings → Models, press **Re
 Your main brain isn't Ready, so new work waits. Press **Open Brains** (or open Settings → Models → Brains) and use the button in its row:
 install, sign in or run the self-test. You can also drag another Ready brain to the top.
 
+## hq-git-020
+The folder isn't one of your projects (any more), so HQ doesn't open it. Add it in **Projects**.
+
+## hq-git-021
+The project is Read only, so nothing can be merged into it. Change its access in **Projects**, or in the Merge sheet.
+
+## hq-git-022
+You made commits since the goal started. Press **Bring in and test** in the Merge sheet: HQ adds them to its own copy first.
+
+## hq-git-023
+Your project has a branch with the goal's name that HQ didn't make, and HQ never replaces it. Rename yours, then merge again.
+
+## hq-project-001
+HQ's own folders can't be a project. Pick a folder of yours.
+
+## hq-project-002
+The folder holds much more than one project, such as your home folder. Pick the project's own folder.
+
+## hq-project-003
+The folder is already in **Projects**.
+
+## hq-project-004
+It isn't a folder, or HQ can't open it.
+
+## hq-project-005
+The folder was moved or deleted while HQ was closed and couldn't be found again. Remove the project and add it again.
+
+## hq-project-006
+The project was removed meanwhile. Add its folder again.
+
+## hq-project-007
+HQ never opens folders that hold keys and passwords, such as `.ssh`.
+
 ## hq-share-001
 `scripts/share-check` found something that shouldn't be shared; each line names the file or commit and what kind of thing it is, never the
 detail itself. Remove it from the files. If it is only in the history, share a copy made by `scripts/share-copy` instead.

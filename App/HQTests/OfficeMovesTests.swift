@@ -33,7 +33,7 @@ struct OfficeMovesTests {
     @Test("a click on the map is the place it shows", arguments: [0.0, -10.97])
     func map(front: Double) {
         for spot in Building.opening().destinations().map(\.spot) {
-            let back = spot.deck == .roof ? Wing.terrace.far : FloorPlan.long
+            let back = FloorPlan.long
             let map = MiniMap.Map(front: front, back: back, size: MiniMap.size)
             let place = spot.point, point = map.point(place)
             #expect(CGRect(origin: .zero, size: MiniMap.size).contains(point))

@@ -40,7 +40,7 @@ struct HQStoreTests {
                 "goals", "tasks", "task_edges", "sessions", "events", "approvals", "grants", "questions", "usage",
                 "settings", "route_results", "employees", "projects", "workload", "training_sessions", "drill_scores",
                 "card_proposals", "training_nights",
-                "training_hurry", "ceo_decisions", "pruned_goals",
+                "training_hurry", "ceo_decisions", "pruned_goals", "project_folders",
             ])
         #expect(try backups().isEmpty)
     }

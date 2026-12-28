@@ -126,6 +126,13 @@ extension Stage {
         let lens = camera.lens, way = lens.ray(point, size)
         let facing = atan2(Double(-way.x), Double(-way.z)) * 180 / .pi
         guard camera.view != .overview else {
+            let box = Wing.terrace
+            if crowd.building.perks.contains(.terrace), isDrawn(.roof),
+                let place = lens.floor(point, size, height: Float(Deck.roof.height))?.ground,
+                place.x > box.left, place.x < box.right, place.y > box.near, place.y < box.far
+            {
+                return Spot(place, facing: facing, deck: .roof)
+            }
             for deck in [camera.level, .gallery, .hall] where deck <= max(camera.level, .gallery) {
                 guard let place = lens.floor(point, size, height: Float(deck.height))?.ground else { continue }
                 let building = crowd.building
@@ -142,11 +149,11 @@ extension Stage {
         return Spot(stop.ground, facing: facing, deck: camera.deck(under: stop + Vec(0, 0.3, 0)))
     }
 
-    /// The floors the lift can take the owner to, while they stand in it.
+    /// The floors the lift can take the owner to, while they stand in it or fly in its shaft.
     public var liftStops: [Deck] {
-        guard camera.view == .walk, camera.walker.isInLift, camera.journey == nil else { return [] }
-        let building = crowd.building
-        return [.hall, .gallery] + building.levels + (building.perks.contains(.terrace) ? [.roof] : [])
+        guard camera.isInLift, camera.journey == nil else { return [] }
+        let building = crowd.building, further = camera.view == .walk ? building.levels : []
+        return [.hall, .gallery] + further + (building.perks.contains(.terrace) ? [.roof] : [])
     }
 
     /// The open space is being read: flying waits for it.

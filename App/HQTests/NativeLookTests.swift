@@ -96,6 +96,8 @@ struct NativeLookTests {
             ("turn-on", AnyView(TurnOnBrain(brain: .gemini, model: model))),
             ("install", AnyView(InstallBrain(brain: .codex, model: model))),
             ("new-goal", AnyView(NewGoalSheet(model: model))),
+            ("add-project", AnyView(AddProjectSheet(offer: ProjectViewsTests.offer, model: model))),
+            ("merge", AnyView(MergeSheet(goal: ProjectViewsTests.goal, model: model, look: ProjectViewsTests.look()))),
             (
                 "bring",
                 AnyView(
@@ -145,6 +147,50 @@ struct NativeLookTests {
             Page("set-self-test", tall, SelfTestSettings(model: empty)),
         ]
         for page in views { try await take("page-\(page.name)", page.size, dark: dark, page.view) }
+    }
+
+    /// Owner change 23: the Projects page, the access picker, a brief, and the sheets around them.
+    @Test("projects", arguments: [false, true])
+    func projects(dark: Bool) async throws {
+        let model = ProjectViewsTests.model(), size = CGSize(width: 1120, height: 820)
+        func window(_ model: AppModel) -> some View {
+            NavigationSplitView {
+                Sidebar(model: model).navigationSplitViewColumnWidth(220)
+            } detail: {
+                ProjectsPage(model: model)
+            }
+        }
+        model.section = .projects
+        try await take("projects", size, dark: dark, window(model))
+        let empty = AppModel()
+        empty.section = .projects
+        try await take("projects-empty", size, dark: dark, window(empty))
+        try await take(
+            "project-brief", CGSize(width: 700, height: 1320), dark: dark,
+            ProjectDetail(project: ProjectViewsTests.projects[0], model: model, showsFiles: true))
+        var folder = ProjectViewsTests.look { ($0.behind, $0.branch) = (2, "main") }
+        folder.problems = ["You have uncommitted changes in 1 file."]
+        let sheets: [(String, AnyView)] = [
+            ("add", AnyView(AddProjectSheet(offer: ProjectViewsTests.offer, model: model))),
+            (
+                "merge",
+                AnyView(MergeSheet(goal: ProjectViewsTests.goal, model: model, look: ProjectViewsTests.look()))
+            ),
+            ("merge-behind", AnyView(MergeSheet(goal: ProjectViewsTests.goal, model: model, look: folder))),
+            (
+                "goal",
+                AnyView(
+                    NewGoalSheet(
+                        model: model,
+                        draft: GoalDraft(title: "Continue where I left off", prompt: "Go on.", project: "Notes app")))
+            ),
+        ]
+        for (name, view) in sheets {
+            try await take(
+                "project-\(name)", CGSize(width: 860, height: 760), dark: dark,
+                Color(nsColor: .windowBackgroundColor)
+                    .sheet(isPresented: .constant(true)) { view.environment(\.appearsActive, true) })
+        }
     }
 
     @Test("the Inbox", arguments: [false, true])
@@ -282,7 +328,9 @@ struct GlassSpeedTests: OfficeInAWindow {
 @Suite("Sheets by keyboard", .serialized, .disabled(if: screenIsLocked()))
 @MainActor
 struct SheetKeyTests: OfficeInAWindow {
-    @Test("Esc leaves every sheet", arguments: ["readiness", "turn-on", "install", "new-goal", "bring"])
+    @Test(
+        "Esc leaves every sheet",
+        arguments: ["readiness", "turn-on", "install", "new-goal", "add-project", "merge", "bring"])
     func escape(name: String) async throws {
         let view = try #require(NativeLookTests.sheets().first { $0.name == name }).view
         #expect(try await isClosed(view, by: "\u{1b}", code: 53))

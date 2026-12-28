@@ -34,6 +34,12 @@ public struct RunScope: Sendable, Equatable {
     public var sites: [String]?
     /// True at night: a call that would need the owner is refused, so no card waits for them in the morning.
     public var unattended = false
+    /// In one of the owner's projects: what HQ leaves out, so a call that names such a file waits for the owner.
+    public var leftOut: LeftOut?
+    /// The owner's folder, only to see whether a file missing from HQ's copy is there. It is never opened.
+    public var source: URL?
+    /// Left-out files the owner allowed for this task, by their path in the project.
+    public var allowedFiles: Set<String> = []
 
     public init(
         goal: String, task: String, employee: String, tools: Set<String>, worktree: URL, writable: [URL] = [],

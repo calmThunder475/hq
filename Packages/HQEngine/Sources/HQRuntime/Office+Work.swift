@@ -24,6 +24,9 @@ extension Office {
         guard let record = try store.goal(goal), let repo = try goalRepo(goal) else { return nil }
         let folder: URL? =
             switch record.state {
+            // Merged into a project of the owner's: their own folder, as long as it is one of their projects.
+            case .merged where repo.kind != .none:
+                try repo.source.flatMap { try store.projectAccess($0) == nil ? nil : $0 }
             case .merged: repo.repo
             case .discarded: nil
             default: repo.goalWorktree

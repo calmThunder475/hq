@@ -168,6 +168,7 @@ let states = try store.tasks(goal: "g1").sorted { $0.id < $1.id }
 say("TASKS \(states.joined(separator: " "))")
 switch progress {
 case .readyToMerge: say("PROGRESS ready")
+case .onboarded: say("PROGRESS onboarded")
 case .waiting: say("PROGRESS waiting")
 case .budgetPaused: say("PROGRESS budget")
 case .waitingForGoal(let id): say("PROGRESS after \(id)")

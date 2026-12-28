@@ -197,3 +197,18 @@ Everything over or beside the office is made of macOS's own parts, with the icon
 
 Pages show what matters now and keep the rest one step away. The office is larger, higher and quieter: names and lights appear when they mean
 something. Numbers and rules: `DESIGN.md`, "The warehouse"; the brief: `docs/owner-changes-2026-12-27-clean-ui.md`.
+
+## The owner's own projects (owner change 23, 27 December 2026; gate 3)
+
+The owner adds a folder in Projects with the macOS picker or by dropping it on HQ, as Read only (the default) or Work on a branch.
+`project_folders` in HQ's database holds its path, bookmark, access and brief; nothing of it is in this repository.
+
+- **One door.** `HQGit` asks for a folder's access before every read and every merge, so a folder without a grant can't be opened by any path
+  through the code.
+- **HQ's own clone.** Goals work in `~/HQ/repos/<goal>` with worktrees. The owner's `.git` changes only at Merge, which brings the work in
+  as `hq/<goal>/main`, or into the branch they are on when they choose that. Newer commits are brought in on HQ's side first.
+- **Two locks on private files.** They are never written into HQ's copy (a sparse checkout; the commits keep them), and the hook stops
+  any call that names one until the owner allows that file for that task. Its contents are left out of the run's log.
+  git's object store in HQ's clone does hold them, as the owner's does; the hook stops git commands that name one.
+- **The brief** comes from two small tasks (documents: one) with a budget of twice the estimate shown before. Looking for changes is local and uses no model.
+- **Plain folders** have no branches: HQ works in a copy, and Merge copies the changed files back after a three-way check and a backup.

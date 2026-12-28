@@ -127,6 +127,10 @@ struct ApprovalRow: View {
         NeedsYouCard(title: approval.headline, asker: approval.role) {
             Text(approval.summary).font(Theme.mono).textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
+            if let why = approval.leftOut {
+                Text("\(why). A yes is for this file and this task only.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let preview = approval.preview {
                 Text(preview).font(Theme.mono).foregroundStyle(.secondary).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)

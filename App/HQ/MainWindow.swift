@@ -6,6 +6,7 @@ import SwiftUI
 enum SidebarItem: String, CaseIterable, Identifiable {
     case office = "Office"
     case taskBoard = "Task board"
+    case projects = "Projects"
     case inbox = "Inbox"
     case reports = "Reports"
     case usage = "Usage"
@@ -19,6 +20,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         switch self {
         case .office: "building.2"
         case .taskBoard: "list.bullet.rectangle"
+        case .projects: "folder"
         case .inbox: "tray"
         case .reports: "doc.text"
         case .usage: "chart.bar"
@@ -28,9 +30,11 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         }
     }
 
-    /// ⌘1 to ⌘8, in sidebar order.
+    /// ⌘1 to ⌘8 are what they always were; Projects, which came later, is ⌘9.
     var shortcut: KeyEquivalent {
-        KeyEquivalent(Character(String((Self.allCases.firstIndex(of: self) ?? 0) + 1)))
+        if self == .projects { return "9" }
+        let others = Self.allCases.filter { $0 != .projects }
+        return KeyEquivalent(Character(String((others.firstIndex(of: self) ?? 0) + 1)))
     }
 }
 
@@ -137,7 +141,16 @@ struct MainWindow: View {
         }
         .navigationTitle(model.windowTitle)
         .sheet(isPresented: $model.showReadiness) { FirstLaunchSheet(model: model) }
-        .sheet(isPresented: $model.showNewGoal) { NewGoalSheet(model: model) }
+        .sheet(isPresented: $model.showNewGoal) {
+            NewGoalSheet(model: model, draft: model.goalDraft).onDisappear { model.goalDraft = nil }
+        }
+        .sheet(item: $model.projectOffer) { AddProjectSheet(offer: $0, model: model) }
+        // A folder dropped anywhere on HQ asks the same as "Add project…".
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let folder = urls.first(where: \.hasDirectoryPath) else { return false }
+            model.look(at: folder)
+            return true
+        }
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
                 Button("Back", systemImage: "chevron.left") { model.goBack() }
@@ -161,6 +174,7 @@ struct MainWindow: View {
         switch model.section {
         case .inbox: InboxList(model: model)
         case .taskBoard: GoalList(model: model)
+        case .projects: ProjectsPage(model: model)
         case .reports: ReportsView(model: model)
         case .usage: UsageView(model: model)
         case .items: OfficeItemsPage(perks: model.building?.perks ?? []) { model.setItem($0, $1) }

@@ -161,14 +161,18 @@ import RealityKit
             put("charging", Spot(FloorPlan.charging(rows: building.rows)[index]))
         }
         for level in building.levels {
-            // Open where the lift comes up.
+            // Open where the lift comes up, and over the terrace.
             let shaft = FloorPlan.Place.lift.box, height = level.height - 0.002
-            let slabs = [
-                Meshes.box(FloorPlan.west, 0, FloorPlan.east, shaft.near, height),
-                Meshes.box(FloorPlan.west, shaft.near, shaft.left, shaft.far, height),
-                Meshes.box(shaft.right, shaft.near, FloorPlan.east, shaft.far, height),
-                Meshes.box(FloorPlan.west, shaft.far, FloorPlan.east, FloorPlan.long, height),
-            ]
+            let hasTerrace = building.perks.contains(.terrace)
+            let slabs =
+                hasTerrace
+                ? [Meshes.box(FloorPlan.west, 0, FloorPlan.east, Wing.terrace.near, height)]
+                : [
+                    Meshes.box(FloorPlan.west, 0, FloorPlan.east, shaft.near, height),
+                    Meshes.box(FloorPlan.west, shaft.near, shaft.left, shaft.far, height),
+                    Meshes.box(shaft.right, shaft.near, FloorPlan.east, shaft.far, height),
+                    Meshes.box(FloorPlan.west, shaft.far, FloorPlan.east, FloorPlan.long, height),
+                ]
             let floor = Meshes.entity(slabs, pieces.material("planks"))
             self.floor(level).addChild(floor)
         }

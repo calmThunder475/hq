@@ -61,6 +61,15 @@ says "but not without being chosen" "$(HQ_SHARE_DETAILS="$base/handle" found)" "
 printf 'Write to zofia.kow@example.org\n' >> "$repo/docs/notes.md"; keep
 says "the chosen address stays out of files" "$(found --author "Zofia Kow <zofia.kow@example.org>")" "docs/notes.md: a detail"
 
+mkdir "$base/data"; what="An app that files the letters of a small museum."
+/usr/bin/sqlite3 "$base/data/hq.sqlite" "CREATE TABLE project_folders (path TEXT, brief_json TEXT);
+  INSERT INTO project_folders VALUES ('/Volumes/Work/letters', '{\"what\": \"$what\"}');"
+fresh project; says "no project named" "$(HQ_DATA_ROOT="$base/data" found)" "Fit to share"
+printf 'See /Volumes/Work/letters\n' > "$repo/docs/notes.md"; keep
+says "a project's folder" "$(HQ_DATA_ROOT="$base/data" found)" "docs/notes.md: the folder of a project"
+fresh brief; printf '%s\n' "$what" > "$repo/docs/notes.md"; keep
+says "a project's brief" "$(HQ_DATA_ROOT="$base/data" found)" "docs/notes.md: the brief of a project"
+
 fresh asset; printf 'x\0' > "$repo/App/car.usdc"; keep; says "art without a licence" "$(found)" "App/car.usdc: no licence"
 fresh bought; mkdir "$repo/App/Bought"; printf 'x\0' > "$repo/App/Bought/a.png"; keep
 says "art that can't be shared" "$(found)" "App/Bought/a.png: no licence"

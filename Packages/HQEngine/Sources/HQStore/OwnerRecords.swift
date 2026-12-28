@@ -30,6 +30,8 @@ public struct ApprovalRecord: Codable, Sendable, Equatable, FetchableRecord, Per
     public var domains: String?
     /// The first lines a held Write or Edit would change, or what a held search looks for (v7).
     public var preview: String?
+    /// The files HQ left out of its copy that a held call names, as a JSON array of paths in the project (v19).
+    public var files: String?
 
     public init(
         id: String, sessionId: String, goalId: String, taskId: String, tool: String, summary: String,

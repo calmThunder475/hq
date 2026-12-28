@@ -82,7 +82,7 @@ public enum Perk: String, Codable, CaseIterable, Sendable, Identifiable {
         case .barista: "Behind the coffee bar"
         case .climbingWall: "On the gym's brick wall"
         case .napPods: "Four pods on the wing's mezzanine"
-        case .terrace: "Behind the clock wall, by the lift"
+        case .terrace: "On the roof above the back mezzanine, by the lift"
         case .ledWall: "Your live Task board, large, in the hub"
         case .frostedGlass: "The meeting room turns milky while a meeting runs"
         case .coffeeDrone: "Brings a cup to whoever has worked longest without a break"

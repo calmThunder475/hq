@@ -109,7 +109,8 @@ struct RunExecutor: Sendable {
             brain: request.brain, allowed: scope.tools)
         for await event in run.events {
             watch.heard()
-            try record(event, to: sessionRow)
+            // What a private file says stays out of HQ's logs: only that something was read is kept.
+            try record(scope.allowedFiles.isEmpty ? event : event.withoutWords, to: sessionRow)
             live.hear(
                 event, goal: request.goal, task: request.task, held: gate.isHeld(session: run.sessionID),
                 at: store.now())

@@ -73,6 +73,7 @@ extension GoalProgress {
         case .budgetPaused: "budget_paused"
         case .failed: "failed"
         case .readyToMerge: "ready_to_merge"
+        case .onboarded: "onboarded"
         case .databasePaused: "database_paused"
         case .startsPaused: "starts_paused"
         }

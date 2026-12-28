@@ -189,6 +189,11 @@ everything and glowing objects are not.
   here needs the owner. Empty: "The CEO hasn't decided anything yet."
 - **An escalated card** starts with the CEO's recommendation as its one prominent button ("Do what the CEO suggests: …"), then the other
   options, then the owner's own words.
+- **Projects** (owner change 23): the owner's folders in a list, with "Add project…" as the page's one prominent button. A project is a
+  grouped form: its name, folder and how it stands; the access picker (radio buttons, each with one line on what it means for the
+  folder); then the brief: what it is, next steps, half done, known problems, finished, commands. The files read are in a disclosure.
+- **Add a project / Merge into a project:** both are `AskSheet`s. Adding says what HQ reads, what it leaves out and the estimated usage. Merging
+  offers "As a branch of its own" first, and "Into <branch>" only when nothing of the owner's is in the way.
 - **Settings → Approvals:** three groups in the owner's words. "Always you" has a lock symbol and no control. "You, unless you hand it over"
   has a picker per row (Ask me / The CEO decides). "The CEO decides" is a list, with the owner's "ask me" rules under it, each with Remove.
 - **Settings → Models → Brains:** a row per brain: its name, then where it stands in `label` with a symbol (circle for off, green tick for
@@ -247,6 +252,7 @@ there) was too close to the photos; the garage directions in `docs/gate-3d/` wer
 kept only as a record.
 
 - **Building:** a hall 48.1 m wide, 61.2 m long and 17 m at its highest, with the galleries at 5 m. The roof is a sawtooth: each bay is one tooth,
+  and the last one, over the far gallery, is flat;
   tin on the slope and glass on the steep side. Bottle-green riveted steel with old paint, laced columns on concrete feet
   with stencilled bay numbers, white-washed side walls with arched steel windows, and a brick far wall with a round window
   that is a working clock.
@@ -312,6 +318,8 @@ kept only as a record.
   - *Overview* (default): high 3/4 from the entrance corner. The roof and the two walls nearest the camera are
     not drawn, so the floor and people are always in sight. The
     hidden roof still shades the hall, so the light is the same in both views.
+    The roof terrace with its piece of flat roof and the lift's tower is drawn, beside the clock, and steps aside while it stands
+    between the camera and what it looks at.
   - *Walk:* eye level (1.65 m), a wider lens, the whole building drawn, a soft shadow at the owner's feet. Drag looks round, and right is right; W A S D or the
     arrows walk at 2.5 m a second, Shift at 5. Walls, desks and railings stop the owner gently; walking into the stair anywhere leads over it, the lift
     asks for a floor.
@@ -323,7 +331,9 @@ kept only as a record.
   - In the overview, drag orbits, two fingers pan, pinch and scroll zoom. A double-click goes to that place in every view.
 - **The east wing** (owner change 15): 14 m wide behind a glass wall, in the hall's own steel, glass and brick. Garage with four parked cars, play
   zone, gym, a mezzanine on the outer side. Everything is there from the first day (owner change 18). At night the garage has two showroom
-  lamps and the aquarium glows; the rest is dark. On the roof terrace, and only there, a flat made-up skyline in three paler rows stands behind the rail.
+  lamps and the aquarium glows; the rest is dark. The roof terrace is a wood deck on the flat last bay of the roof, over the far gallery, with
+  the galleries' own rail all round. The lift's lattice shaft goes on up through it and ends in a small roof with the yellow hoist on it; the ride
+  goes all the way up, on foot and in the air. On the terrace, and only there, a flat made-up skyline in three paler rows stands behind the rail.
 - **An item switched on again** is carried in under the roof, by the crane or from the garage's door, and let down on its place in 3.6 s. With Reduce
   Motion it is simply there. One that is switched off is gone at once.
 - **Office items page:** one section each for Furniture, Tech, Gym, Play zone and Rooms; per item its name and a
@@ -522,3 +532,4 @@ kept only as a record.
 | 2026-12-25 | Owner change 18: no office levels. Every item stands in the office from the first day, with a switch each; extra building floors are called "Floor 2", not "Level 2" | owner's decision: "remove all the upgrades or levels in the office and just update all of them now" |
 | 2026-12-27 | Owner change 21: pop-ups, cards, banners and panels are macOS's own (group boxes, grouped forms, sheets, glass over the office), colours and text sizes are the system's, and the accent is the icon's teal. The rows above about no cards and about panel colours from the office palette are superseded | owner's decision: the pop-ups "look like AI made them"; the four samples in `docs/gate-native` were approved on 27 December |
 | 2026-12-27 | Owner change 22: a clean UI (one main button a page, details behind a disclosure or menu), a hall 1.36 times as large and 17 m high, lanes as thin paint, a reception, a street and a sky, brighter nights, and names only when wanted. The rows above about the dark lane with yellow edges, badges as hexagons, one badge for each half of Engineering and place plates are superseded | owner's decision; the owner approved the pictures in `docs/gate-clean-ui` on 27 December, with real numbers in the status line, both Engineering names and a walk that starts past the rug |
+| 2026-12-28 | The roof terrace moves from posts behind the far wall onto the roof: the last bay is flat, and the lift's shaft rises through the deck | owner's decision: it looked as if it floated on one thin post |

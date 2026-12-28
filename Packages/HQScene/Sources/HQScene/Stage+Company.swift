@@ -26,12 +26,18 @@ extension Stage {
         if let rider = crowd.figures.values.first(where: { $0.isMoving && $0.spot.point.distance(to: shaft) < 0.4 }) {
             return rider.height
         }
+        if isRidingInTheAir { return max(0, Double(camera.lens.eye.y - Camera.hover)) }
         guard camera.view == .walk else { return 0 }
         if camera.walker.isInLift { return Double(camera.lens.eye.y - Camera.eyes) }
-        return camera.walker.point.distance(to: Wing.shaft(camera.walker.deck)) < 3 ? camera.walker.deck.height : 0
+        return camera.walker.point.distance(to: Wing.shaft) < 3 ? camera.walker.deck.height : 0
+    }
+    /// The platform comes along under someone who flies, too.
+    private var isRidingInTheAir: Bool {
+        guard camera.view == .fly, case .ride = camera.journey else { return false }
+        return true
     }
     var isRiding: Bool {
-        (camera.view == .walk && camera.walker.isInLift)
+        (camera.view == .walk && camera.walker.isInLift) || isRidingInTheAir
             || crowd.figures.values.contains {
                 $0.isMoving && $0.spot.point.distance(to: FloorPlan.Place.lift.center) < 0.4
             }

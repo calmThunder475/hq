@@ -63,6 +63,16 @@ public struct Lens: Equatable, Sendable {
             angle: angle + (goal.angle - angle) * share)
     }
 
+    /// From above: the terrace would stand between the camera and what it looks at.
+    var isUnderTheTerrace: Bool {
+        let roof = Float(Deck.roof.height), box = Wing.terrace
+        guard target.y < roof - 0.5 else { return false }
+        guard eye.y > roof + 4 else { return true }
+        let place = (eye + (target - eye) * ((eye.y - roof) / (eye.y - target.y))).ground
+        return place.x > FloorPlan.west && place.x < box.right + 2 && place.y > box.near - 2
+            && place.y < FloorPlan.long + 2
+    }
+
     /// Inside the hall the whole building is drawn; from above, the roof and the near walls aren't.
     public func isInside(front: Double, under top: Float = 11) -> Bool {
         let ground = eye.ground

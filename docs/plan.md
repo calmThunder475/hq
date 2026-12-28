@@ -423,7 +423,7 @@ concurrency cap.
 - Memory: notes appended to `Staff/<name>.notes.md` after each task, and per-workspace notes.
 - Any change to the CEO prompts or the role cards offers the 5-goal smoke eval before it's committed. The owner
   can skip it, because it uses quota.
-- **🛑 Gate 3** comes before the first run in one of the owner's existing project folders. The M4 eval and the
+- **🛑 Gate 3** (answered yes on 27 December 2026, owner change 23) comes before the first run in one of the owner's existing project folders. The M4 eval and the
   live tests use only `~/HQ/work/` scratch goals. This is enforced, not a convention: `HQGit` refuses any
   workspace outside `~/HQ/` while an `evalMode` or live-test flag is set, with a unit test.
 - **Trial run (taste d3, accepted at gate 1):** M4 ends with a deliberately plain SwiftUI list: an Inbox with Allow/Deny,
@@ -1281,6 +1281,18 @@ light and dark, glass with Reduce Transparency, Esc and Return on every sheet, t
   accessibility 8, open decisions 9. **Of the screenshots, by hand** (`/design-review` is for the web): hierarchy 9, type 9, spacing 8, colour 9, states 9,
   wording 9, office by day 9, office at night 8, light and dark 9. The review led to three fixes: the ground outside at night was a muddy
   olive, the Brains note was four lines long, and the empty Usage line wrapped.
+
+### Owner change 23: work on the owner's existing projects (27 December 2026)
+
+The owner's answer to gate 3 (`docs/owner-changes-2026-12-27-existing-projects.md`, with its review notes): yes, in folders they add, under rules.
+
+- [x] Projects page, the folder picker and drop, bookmarks, Read only or Work on a branch, remove
+- [x] Private files, build folders and files over 50 MB left out in code; an Inbox ask for one file and one task
+- [x] The brief for code and for documents, its budget, and its refresh after a merge or outside commits
+- [x] Goals in a project: what the CEO understood, one question, failing tests first
+- [x] Merge as a branch or into the current one, backups, Trash, newer commits, conflicts; Discard
+- [x] Tests for every line of part D
+- [ ] The owner's yes to the Projects page, the access picker and a brief, then the merge into main
 
 ### Eng review of the gate 1 changes (2026-12-19, after the M1 spike; auto-decided, binding)
 
@@ -4051,6 +4063,24 @@ Every rated pass is 8/10 or higher. The 3 open items belong to gate 1 and /desig
 | 481 | Sharing | `scripts/share-update` adds main to the shared copy as one commit by the copy's own author. It is made and checked in a temporary clone, and the copy moves forward only when it is fit to share | Owner's answer | — | the copy is public now, so its history must never be rewritten | a new copy each time |
 | 482 | Sharing | The before and after pictures of change 22 stay out of the shared copy, like those of earlier rounds | Consistency | P5 | decision 456 | share them |
 | 483 | Install | `scripts/install` makes HQ.xcodeproj anew before every build. `scripts/share-update` makes one from the shared files before it accepts the commit, and then in the copy | Owner's answer | — | the project isn't in git, so after a merge it lacked `Native.swift` and the build failed with HQ-INSTALL-003 | only check that it exists |
+| 484 | Owner change 23 | HQ works in its own clone in `~/HQ/repos`; Merge brings the work in as a branch, or into the owner's current branch when they choose that | Owner's answer | — | review note 1: nothing inside the owner's .git until Merge | worktrees in the owner's repo |
+| 485 | Owner change 23 | Private files never become files in HQ's copy: a sparse checkout leaves them out while the commits keep them | Two locks | P1 | the merge stays exact, and a hook alone could be talked around | rewrite the history without them, which breaks the merge |
+| 486 | Owner change 23 | A yes for a private file puts it in that task's worktree while a run lasts, and the run's log keeps no contents | Owner rule | P1 | that file and that task only, never in logs | a copy that stays |
+| 487 | Owner change 23 | The estimate is a guess from the size, shown before the first look; the budget is twice that | Owner rule | P5 | "show estimated usage, cap with a budget" | count tokens with a run, which uses quota |
+| 488 | Owner change 23 | A changed project is looked at again after 10 quiet minutes, checked every 15 | Low usage | P5 | a day of commits is one look | after every commit |
+| 489 | Owner change 23 | A project goal's plan still waits for the owner's yes (decision 302 stays) | Keep the guardrail | P1 | the brief didn't lift it | start by itself |
+| 490 | Owner change 23 | A plan in a project must say what it understood, and with failing tests a "continue" plan must fix them first; HQ checks both | Fits the brief | P1 | a prompt alone is a hope | prompt only |
+| 491 | Owner change 23 | Projects is ⌘9, so ⌘1 to ⌘8 keep their pages | Don't break habits | P5 | the page sits third in the sidebar | renumber |
+| 492 | Owner change 23 | Folders with keys (`.ssh`, `.aws`, Keychains), the home folder, `~/Library` and HQ's own can't be added | Safety | P1 | one wrong pick would grant everything | warn only |
+| 493 | Owner change 23 | `scripts/share-check` also looks for the paths and briefs of the owner's projects, read from HQ's database when it runs | Owner's answer | — | review note 9 | trust that nobody pastes one |
+| 494 | Owner change 23 | The Add sheet says that what employees read goes to Claude; New goal no longer says "nothing leaves this Mac" | Truth rule | P1 | with the owner's own files that sentence would mislead | keep it |
+| 495 | Install | `scripts/install` gives the app the date of the install, and tells macOS it changed | Root cause | P1 | the build folder kept its first date, from before HQ had an icon, so the Dock went on showing the blank icon it had remembered; every layer of the icon draws | redraw the icon's layers |
+| 496 | Roof terrace | The last bay of the roof is flat, over hall and wing, and the terrace stands on it with a rail all round | Owner's answer | — | the owner asked for a flat section over the back mezzanine; one strip for the whole width keeps both side walls and the far wall simple | only a flat patch between teeth |
+| 497 | Roof terrace | The terrace is left of the clock, 17.1 m by 8.1 m (it was 15.6 by 6.5) | Taste | P1 | from above it would cover the clock window otherwise; the lift is at its right end, where the shaft already was | in the middle, over the clock |
+| 498 | Roof terrace | The lift rides all the way to the roof, for the owner on foot, for the owner flying in the shaft, and for colleagues, who are now seen in it | Owner's answer | — | the shaft is in one place on every floor now, so nothing has to fade or vanish | keep the fade |
+| 499 | Roof terrace | From above, the terrace is drawn, and hidden only while it stands between the camera and what it looks at | Consistency | P5 | a reference picture showed the tower in front of someone in the meeting room; the rest of the roof is hidden from above for the same reason | always drawn; never drawn |
+| 500 | Roof terrace | A further floor of the building ends before the terrace while there is one; its lift door is on the hall's side | Mechanical | P3 | it would lie 1.1 m over the deck | move the terrace up with each floor |
+| 501 | Roof terrace | Two state pictures are made anew (talking and paused) | Mechanical | P1 | only the light moved a little with the new roof: 0.44 and 0.34 of 255, looked at side by side | raise the tolerance |
 
 ### Eng review of the gate 1 changes: record (2026-12-19)
 

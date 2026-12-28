@@ -31,9 +31,18 @@ extension Orchestrator {
         -> [GrantRecord]
     {
         switch answer {
-        case .allowOnce, .deny: return []
+        case .deny: return []
+        case .allowOnce:
+            // For that file and that task, and no longer.
+            return leftOutFiles(approval).map {
+                GrantRecord(
+                    kind: "file", sessionId: approval.sessionId, tool: approval.tool,
+                    match: "\(approval.goalId)/\(approval.taskId)/\($0)", approvalId: approval.id, createdAt: now,
+                    expiresAt: nil)
+            }
         case .alwaysForEmployee:
-            guard let pattern = approval.pattern, approval.ruleId != "bash:ask:path-outside" else {
+            guard let pattern = approval.pattern, approval.files == nil, approval.ruleId != "bash:ask:path-outside"
+            else {
                 throw OrchestratorError.notAnswerable(approval.id)
             }
             guard let task = try TaskRecord.fetchOne(db, key: ["goal_id": approval.goalId, "id": approval.taskId])
@@ -56,6 +65,11 @@ extension Orchestrator {
         }
     }
 
+    /// The files HQ left out that this call needs.
+    public static func leftOutFiles(_ approval: ApprovalRecord) -> [String] {
+        approval.files.flatMap { try? JSONDecoder().decode([String].self, from: Data($0.utf8)) } ?? []
+    }
+
     /// The domains an approval's card offers.
     public static func offeredDomains(_ approval: ApprovalRecord) -> [String] {
         guard let text = approval.domains, let data = text.data(using: .utf8),
@@ -67,6 +81,9 @@ extension Orchestrator {
     static func resumeNote(_ answer: ApprovalAnswer, _ approval: ApprovalRecord, _ ownerNote: String?) -> String {
         let call = approval.tool == "Bash" ? "`\(approval.summary)`" : "\(approval.tool) on `\(approval.summary)`"
         return switch answer {
+        case .allowOnce where approval.files != nil:
+            "The owner allowed \(call) for this task. HQ put the file in your worktree for as long as you work on it; "
+                + "it is never committed. Never repeat what it says. Run it again and continue."
         case .allowOnce: "The owner allowed \(call) once. Run it again and continue."
         case .alwaysForEmployee:
             "The owner allowed `\(approval.summary)`, and the same command from now on. Run it again and continue."

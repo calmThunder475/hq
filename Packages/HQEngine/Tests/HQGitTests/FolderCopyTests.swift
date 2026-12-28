@@ -30,12 +30,12 @@ struct FolderCopyTests {
 
     let approval = MergeApproval(approvalID: "a1", goal: "g1")
 
-    @Test func copyIsMadeInScratchWithoutIgnoredFolders() throws {
+    @Test func copyIsMadeInHQsReposWithoutIgnoredFolders() throws {
         let fixture = try GitFixture()
         let folder = try ownerFolder(fixture)
         let before = try GitFixture.snapshot(folder)
         let repo = try fixture.git.prepare(goal: "g1", kind: .folder, source: folder)
-        #expect(repo.repo == fixture.paths.scratch.appending(path: "g1/repo"))
+        #expect(repo.repo == fixture.paths.repos.appending(path: "g1/repo"))
         #expect(FileManager.default.fileExists(atPath: repo.repo.appending(path: "sub/b.txt").path))
         #expect(!FileManager.default.fileExists(atPath: repo.repo.appending(path: "node_modules").path))
         #expect(!FileManager.default.fileExists(atPath: folder.appending(path: ".git").path))
@@ -116,6 +116,6 @@ struct FolderCopyTests {
         #expect(throws: HQGitError.copyLimit("more than 1 files")) {
             _ = try git.prepare(goal: "g1", kind: .folder, source: try ownerFolder(fixture))
         }
-        #expect(!FileManager.default.fileExists(atPath: fixture.paths.scratch.appending(path: "g1").path))
+        #expect(!FileManager.default.fileExists(atPath: fixture.paths.repos.appending(path: "g1").path))
     }
 }

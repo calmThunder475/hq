@@ -68,7 +68,7 @@ import simd
         for place in stage.crowd.building.destinations() {
             stage.go(to: place)
             await stage.search?.value
-            // The terrace is outside: there the picture fades.
+            // The terrace is over the roof: there the picture fades, unless the owner takes the lift.
             if case .fade = stage.camera.journey, place.spot.deck != .roof {
                 Issue.record("no way to \(place.name) in \(view)")
             }

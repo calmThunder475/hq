@@ -7,6 +7,7 @@ public enum PreflightProblem: Sendable, Equatable, Codable, CustomStringConverti
     case operationInProgress(String)
     case detachedHead
     case missingSource(String)
+    case otherBranch(String)
 
     public var description: String {
         switch self {
@@ -15,6 +16,7 @@ public enum PreflightProblem: Sendable, Equatable, Codable, CustomStringConverti
         case .operationInProgress(let operation): "A \(operation) is in progress in your repo."
         case .detachedHead: "Your repo isn't on a branch (detached HEAD)."
         case .missingSource(let path): "Your repo is no longer at \(path)."
+        case .otherBranch(let branch): "Your repo is on another branch now (\(branch))."
         }
     }
 }
@@ -42,6 +44,14 @@ public struct MergeApproval: Sendable, Equatable {
     }
 }
 
+/// How the owner's click on Merge brings a goal in (owner change 23).
+public enum MergeWay: Sendable, Equatable {
+    /// As the branch `hq/<goal>/main`; the owner's own branch and files stay as they are.
+    case branch
+    /// Into the branch the owner is on, named as the sheet showed it.
+    case into(String)
+}
+
 extension HQGit {
     static let operationMarkers: [(String, String)] = [
         ("merge", "MERGE_HEAD"), ("rebase", "rebase-merge"), ("rebase", "rebase-apply"),
@@ -56,6 +66,7 @@ extension HQGit {
             return Preflight(
                 branch: nil, problems: [.missingSource(repo.source?.path ?? "")], ahead: 0, behind: 0)
         }
+        try requireAccess(source)
         return try attempt {
             var problems: [PreflightProblem] = []
             let dirty = try git.runInOwnerRepo(["status", "--porcelain=v1", "--untracked-files=no"], in: source).lines
@@ -87,20 +98,6 @@ extension HQGit {
             return Preflight(
                 branch: branch, problems: problems, ahead: counts.count == 2 ? counts[1] : 0,
                 behind: counts.first ?? 0)
-        }
-    }
-
-    /// After the owner's approval: re-runs the preflight, fetches `hq/<goal>/main` into the owner's repo and
-    /// merges it into the owner's current branch. A conflict aborts the merge and lists the files.
-    public func mergeIntoOwner(_ repo: GoalRepo, approval: MergeApproval) throws -> MergeOutcome {
-        guard approval.goal == repo.goal else { throw HQGitError.invalidName(approval.goal) }
-        let check = try preflight(repo)
-        guard check.canMerge, let source = repo.source else { throw HQGitError.preflightRefused(check.problems) }
-        return try attempt {
-            try git.runInOwnerRepo(
-                ["fetch", "-q", "--no-tags", repo.repo.path, "+\(repo.goalBranch):refs/heads/\(repo.goalBranch)"],
-                in: source)
-            return try merge(repo.goalBranch, message: "Merge HQ goal \(repo.goal)", in: source, owner: true)
         }
     }
 }

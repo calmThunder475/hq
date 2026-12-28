@@ -236,21 +236,26 @@ extension Hall {
 
     /// Where each floor's open space is looked for.
     nonisolated static func airs(_ surfaces: [Vec], front: Double, levels: [Deck], hasTerrace: Bool = false) -> Airs {
-        func air(_ low: Double, _ top: Double, _ near: Double, _ start: Vec, _ east: Double = FloorPlan.east) -> Air {
+        func air(
+            _ low: Double, _ top: Double, _ near: Double, _ start: Vec, _ east: Double = FloorPlan.east,
+            far: Double = FloorPlan.long
+        ) -> Air {
             Air(
-                from: Vec(Float(FloorPlan.west), Float(low), Float(-FloorPlan.long)),
+                from: Vec(Float(FloorPlan.west), Float(low), Float(-far)),
                 to: Vec(Float(east), Float(top), Float(-near)), surfaces: surfaces, start: [start])
         }
+        // The terrace has the space over it to itself.
+        let far = hasTerrace ? Wing.terrace.near - 0.6 : FloorPlan.long
         var above = Dictionary(
             uniqueKeysWithValues: levels.map {
-                ($0, air($0.height - 0.2, $0.height + 5, 0, Vec(-1, Float($0.height) + 3.6, -20)))
+                ($0, air($0.height - 0.2, $0.height + 5, 0, Vec(-1, Float($0.height) + 3.6, -20), far: far))
             })
         if hasTerrace {
             let box = Wing.terrace, floor = Deck.roof.height, middle = box.center
             above[.roof] = Air(
                 from: Vec(Point(box.left - 0.6, box.far + 0.6), floor - 0.2),
-                to: Vec(Point(box.right + 0.6, box.near - 0.2), floor + 4), surfaces: surfaces,
-                start: [Vec(middle, floor + 3)])
+                to: Vec(Point(box.right + 0.6, box.near - 0.6), floor + 4), surfaces: surfaces,
+                start: [Vec(middle, floor + 3.4)])
         }
         return Airs(hall: air(-0.2, FloorPlan.peak - 0.4, front, Vec(-1, 5.6, -20), Wing.east), levels: above)
     }

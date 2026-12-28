@@ -41,7 +41,7 @@ extension Camera {
 
     private mutating func ride(_ from: Double, _ length: Double, _ seconds: Double) {
         passed += seconds
-        let left = Vec(0, Float((from - walker.height) * (1 - Self.eased(passed / length))), 0)
+        let left = Vec(0, Float((from - Double(eye.y)) * (1 - Self.eased(passed / length))), 0)
         lens = Lens(eye: goal.eye + left, target: goal.target + left, angle: goal.angle)
         if passed >= length { (journey, lens) = (nil, goal) }
     }
@@ -126,7 +126,7 @@ extension Camera {
         let begin = walker.point
         // The plan knows the walls and the furniture; the models know the leaves that hang into the way.
         let air = world.airs?.at(eye)
-        let isAtLift = walker.point.distance(to: Wing.shaft(walker.deck)) < 2
+        let isAtLift = walker.point.distance(to: Wing.shaft) < 2
         let wasClear = air?.isSolid(eye) == false && !isAtLift
         for part in [way, Point(way.x, 0), Point(0, way.y)] {
             var next = walker

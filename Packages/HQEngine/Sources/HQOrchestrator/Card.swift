@@ -18,6 +18,8 @@ struct Card: Codable, Sendable {
     static let stuckKind = "stuck"
     /// A goal the CEO couldn't plan.
     static let planKind = "plan"
+    /// The CEO's one question before it plans in a project of the owner's.
+    static let understandKind = "understand"
 
     static let replan = HQQuestion.Option(
         label: "Ask the CEO to re-plan this task", detail: "The CEO changes who does it, what it gets or its steps")

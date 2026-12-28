@@ -108,9 +108,11 @@ public struct Plan: Sendable, Equatable, Codable {
     public var touchesSensitive: Bool
     /// The goal whose merged work this one builds on (trial finding 28): HQ starts it only then, from those files.
     public var afterGoal: String?
+    /// In a project of the owner's: what the CEO understood of it, in plain words (owner change 23).
+    public var understood: String?
 
     enum CodingKeys: String, CodingKey {
-        case size, ui, tasks
+        case size, ui, tasks, understood
         case afterGoal = "after_goal"
         case touchesSensitive = "touches_sensitive"
     }
@@ -130,6 +132,7 @@ public struct Plan: Sendable, Equatable, Codable {
         tasks = try container.decode([PlanTask].self, forKey: .tasks)
         touchesSensitive = try container.decodeIfPresent(Bool.self, forKey: .touchesSensitive) ?? false
         afterGoal = try container.decodeIfPresent(String.self, forKey: .afterGoal)
+        understood = try container.decodeIfPresent(String.self, forKey: .understood)
     }
 }
 

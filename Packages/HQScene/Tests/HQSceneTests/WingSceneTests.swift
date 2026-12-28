@@ -96,6 +96,13 @@ import simd
         stage.camera.drive = .init()
         #expect(stage.liftStops == [.hall, .gallery, .roof])
         stage.ride(to: .roof)
+        // The shaft goes on through the roof: a ride with the platform, not a fade.
+        guard case .ride = stage.camera.journey else {
+            Issue.record("no ride to the roof")
+            return
+        }
+        for _ in 0..<60 { stage.step(1.0 / 30) }
+        #expect(abs(stage.liftHeight - Double(stage.camera.lens.eye.y - Camera.eyes)) < 0.15)
         await arrive(stage, "to the roof")
         #expect(stage.camera.deck == .roof && Building.title(of: .roof) == "roof")
         stage.camera.heading = 0
@@ -104,6 +111,65 @@ import simd
         stage.camera.drive = .init()
         #expect(!stage.camera.walker.isInLift && stage.camera.walker.deck == .roof)
         #expect(stage.camera.walker.point.y < Wing.terrace.far)
+    }
+
+    @Test func whoeverFliesTakesTheLiftToTheTerraceToo() async {
+        let stage = await stage()
+        let shaft = FloorPlan.Place.lift.center
+        stage.show(.fly)
+        for _ in 0..<60 { stage.step(1.0 / 30) }
+        #expect(stage.liftStops.isEmpty)
+        stage.go(to: Spot(shaft + Point(0, -2.2)))
+        await arrive(stage, "to the lift")
+        stage.camera.drive = .init(forward: 1)
+        for _ in 0..<60 where !stage.camera.isInLift { stage.step(1.0 / 30) }
+        stage.camera.drive = .init()
+        for _ in 0..<10 { stage.step(1.0 / 30) }
+        #expect(stage.liftStops == [.hall, .gallery, .roof])
+        for deck in [Deck.gallery, .roof, .hall, .roof] {
+            stage.ride(to: deck)
+            await arrive(stage, "to \(deck)")
+            #expect(stage.camera.deck == deck && stage.camera.isInLift, "\(deck)")
+        }
+        stage.camera.heading = 0
+        stage.camera.drive = .init(forward: 1)
+        for _ in 0..<60 { stage.step(1.0 / 30) }
+        stage.camera.drive = .init()
+        #expect(!stage.camera.isInLift && stage.camera.deck == .roof)
+        #expect(stage.camera.position.point.y > Wing.liftDoor.y)
+    }
+
+    @Test func aDoubleClickOnTheTerraceFromAboveGoesThere() async throws {
+        let stage = await stage(), size = CGSize(width: 1000, height: 720), middle = Wing.terrace.center
+        let point = try #require(stage.camera.lens.project(Vec(middle, Deck.roof.height), size)?.point)
+        let spot = try #require(stage.floor(under: point, size))
+        #expect(spot.deck == .roof && spot.point.distance(to: middle) < 0.1)
+    }
+
+    /// It stands over the meeting room, so it isn't drawn while the owner looks at someone in there.
+    @Test func fromAboveTheTerraceIsNeverInTheWay() async {
+        let stage = await stage()
+        #expect(stage.isDrawn(.roof), "in the approved overview it is there")
+        stage.go(to: Spot(FloorPlan.Place.meeting.center, deck: .gallery))
+        await arrive(stage, "to the meeting room")
+        #expect(!stage.isDrawn(.roof))
+        stage.go(to: Spot(Wing.terrace.center, deck: .roof))
+        await arrive(stage, "to the terrace")
+        #expect(stage.isDrawn(.roof))
+        stage.goHome()
+    }
+
+    @Test func theRoofIsWholeWithoutTheTerrace() async {
+        let hall = Hall(Self.full, await Shared.pieces())
+        func parts() -> Set<String> {
+            var out: Set<String> = []
+            hall.root.each { if $0.name.hasPrefix("noterrace") { out.insert($0.name) } }
+            return out
+        }
+        #expect(parts().isEmpty)
+        hall.rebuild(Self.bare)
+        #expect(parts().contains("noterrace") && parts().contains("noterrace_cut"))
+        #expect(hall.root.findEntity(named: "terrace") == nil)
     }
 
     @Test func switchingAnItemOffTakesItsModelAway() async {

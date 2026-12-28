@@ -73,6 +73,22 @@ extension AppModel {
         }
     }
 
+    func recheck() async {
+        guard let office else { return }
+        await office.refresh()
+        await pull(office)
+    }
+
+    func runDemo() {
+        showReadiness = false
+        defaults.set(true, forKey: Self.readinessSeenKey)
+        guard let office else { return }
+        Task {
+            do { try await office.runDemo() } catch { notice = "The demo couldn't start: \(error)" }
+            await pull(office)
+        }
+    }
+
     // MARK: Models
 
     /// One change in Settings → Models or a task's pin; a refusal says why, in Settings and in the window.

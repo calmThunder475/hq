@@ -14,7 +14,7 @@ struct MiniMap: View {
         // Every new picture moves the dot along.
         if hall.picture >= 0, let building = model.building, let here = hall.stage?.camera.position {
             let map = Map(
-                front: building.front, back: here.deck == .roof ? Wing.terrace.far : FloorPlan.long, size: Self.size)
+                front: building.front, back: FloorPlan.long, size: Self.size)
             VStack(alignment: .leading, spacing: 6) {
                 Text(Building.title(of: here.deck).capitalizedFirst)
                     .font(Theme.label).foregroundStyle(Theme.textMuted)
@@ -34,11 +34,11 @@ struct MiniMap: View {
 
     private func draw(_ picture: GraphicsContext, _ map: Map, _ building: Building, _ here: Spot) {
         var context = picture
-        guard here.deck != .roof else { return drawTerrace(context, map, here) }
         let hall = map.path([
             Point(FloorPlan.west, building.front), Point(FloorPlan.east, building.front), Point(FloorPlan.east, 0),
             Point(Wing.east, 0), Point(Wing.east, FloorPlan.long), Point(FloorPlan.west, FloorPlan.long),
         ])
+        guard here.deck != .roof else { return drawTerrace(context, map, here, on: hall) }
         context.fill(hall, with: .color(Theme.surface))
         context.stroke(hall, with: .color(Theme.textMuted), lineWidth: 1)
         context.clip(to: hall)
@@ -78,8 +78,9 @@ struct MiniMap: View {
         }
     }
 
-    /// On the roof there is only the terrace.
-    private func drawTerrace(_ context: GraphicsContext, _ map: Map, _ here: Spot) {
+    /// On the roof there is only the terrace, in its place over the building.
+    private func drawTerrace(_ context: GraphicsContext, _ map: Map, _ here: Spot, on roof: Path) {
+        context.stroke(roof, with: .color(Theme.textMuted.opacity(0.5)), lineWidth: 1)
         let box = Wing.terrace
         let shape = map.path([
             Point(box.left, box.near), Point(box.right, box.near), Point(box.right, box.far), Point(box.left, box.far),

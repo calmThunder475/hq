@@ -3,7 +3,7 @@ import Foundation
 import HQBuilding
 import HQScene
 
-// office-shot <models folder> <overview|walk[:place]|fly[:place]|balcony|worker id> <hour> <out.jpg> [wide] [frames to time, -1 to time Go to] [staff copies]
+// office-shot <models folder> <overview|walk[:place]|fly[:place]|from:x,y,height,heading,nod|balcony|worker id> <hour> <out.jpg> [wide] [frames to time, -1 to time Go to] [staff copies]
 // A made-up busy office, for looking at pictures and for timing. The app never uses this.
 let arguments = CommandLine.arguments
 guard arguments.count > 4, let hour = Double(arguments[3]) else {
@@ -70,6 +70,39 @@ func point(_ text: String) -> Spot? {
     return Spot(Point(numbers[0], numbers[1]), facing: numbers[2], deck: deck)
 }
 
+/// A look at the building from anywhere, outside too: from:x,y,height,heading,nod in the plan's metres and degrees.
+func pose(_ text: String) throws -> Camera.Pose {
+    let numbers = text.split(separator: ",").compactMap { Double($0) }
+    guard numbers.count == 5 else { throw CocoaError(.formatting) }
+    let place = [numbers[0], numbers[2], -numbers[1]]
+    let fields: [String: Any] = [
+        "view": "fly", "eye": place, "target": place, "heading": numbers[3] * .pi / 180, "nod": numbers[4] * .pi / 180,
+        "turn": 0, "tilt": 1, "distance": 50, "level": 0, "deck": 0,
+    ]
+    return try JSONDecoder().decode(Camera.Pose.self, from: JSONSerialization.data(withJSONObject: fields))
+}
+
+/// To the place or the one that was asked for.
+@MainActor func look(_ stage: Stage, _ building: Building) async throws {
+    guard arguments[2] != "balcony" else {
+        _ = stage.step(0.01)
+        return
+    }
+    let parts = arguments[2].split(separator: ":").map(String.init)
+    if parts[0] == "from" {
+        try stage.show(pose(parts.last ?? ""))
+    } else if let view = Camera.View(rawValue: parts[0]), view != .overview {
+        await stage.readAir()
+        stage.show(view)
+        for _ in 0..<70 { stage.step(1.0 / 30) }
+        if let place = building.destinations().first(where: { $0.id == parts.last }) { stage.go(to: place) }
+        if let spot = point(parts.last ?? "") { stage.go(to: spot) }
+    } else if arguments[2] != "overview" {
+        stage.watch(arguments[2])
+    }
+    for _ in 0..<70 { stage.step(1.0 / 30) }
+}
+
 @MainActor func shoot() async throws {
     let start = Date()
     let pieces = await Pieces(folder: URL(filePath: arguments[1]))
@@ -96,21 +129,7 @@ func point(_ text: String) -> Spot? {
         Board(number: "6", caption: "people working", rows: ["Tech lead  editing", "Designer  reading"]),
         Board(number: "38%", caption: "of the 5-hour limit", rows: ["Coffee shop website  412 calls"]),
     ])
-    if arguments[2] != "balcony" {
-        let parts = arguments[2].split(separator: ":").map(String.init)
-        if let view = Camera.View(rawValue: parts[0]), view != .overview {
-            await stage.readAir()
-            stage.show(view)
-            for _ in 0..<70 { stage.step(1.0 / 30) }
-            if let place = building.destinations().first(where: { $0.id == parts.last }) { stage.go(to: place) }
-            if let spot = point(parts.last ?? "") { stage.go(to: spot) }
-        } else if arguments[2] != "overview" {
-            stage.watch(arguments[2])
-        }
-        for _ in 0..<70 { stage.step(1.0 / 30) }
-    } else {
-        stage.step(0.01)
-    }
+    try await look(stage, building)
     let painter = try Painter(stage)
     print("loaded in", Date().timeIntervalSince(start), "missing:", pieces.missing)
     if frames != 0 { try await measure(painter, now, building, settings, calendar) }

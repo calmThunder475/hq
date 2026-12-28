@@ -55,7 +55,7 @@ public enum CopyBackOutcome: Sendable, Equatable {
     case partial(copied: [String], notCopied: [String], message: String)
 }
 
-/// Content hashes of every file at copy time: `~/HQ/scratch/<goal>/copy-in.json`.
+/// Content hashes of every file at copy time: `~/HQ/repos/<goal>/copy-in.json`, outside every employee's folders.
 struct CopyInManifest: Codable {
     var source: String
     var files: [String: String]
@@ -85,11 +85,11 @@ extension HQGit {
         guard FileManager.default.fileExists(atPath: source.path, isDirectory: &isFolder), isFolder.boolValue else {
             throw HQGitError.notAGitRepo(source.path)
         }
-        let goalScratch = paths.scratch.appending(path: goal)
-        let repo = goalScratch.appending(path: "repo")
+        let folder = paths.repos.appending(path: goal)
+        let repo = folder.appending(path: "repo")
         try guardian.require(repo)
-        guard !FileManager.default.fileExists(atPath: goalScratch.path) else {
-            throw HQGitError.alreadyExists(goalScratch.path)
+        guard !FileManager.default.fileExists(atPath: folder.path) else {
+            throw HQGitError.alreadyExists(folder.path)
         }
         let files = try listFiles(in: source)
         try FileManager.default.createDirectory(at: repo, withIntermediateDirectories: true)
@@ -99,17 +99,28 @@ extension HQGit {
             hashes[file] = Self.hash(source.appending(path: file))
         }
         try Self.save(
-            CopyInManifest(source: source.path, files: hashes), to: goalScratch.appending(path: "copy-in.json"))
+            CopyInManifest(source: source.path, files: hashes), to: folder.appending(path: "copy-in.json"))
         try initRepo(repo)
         try git.run(["add", "--force", "-A", "."], in: repo)
         try git.run(["commit", "--allow-empty", "-q", "-m", "HQ copy of \(source.lastPathComponent)"], in: repo)
         return (repo, try git.run(["rev-parse", "HEAD"], in: repo).output)
     }
 
-    /// Relative paths of the files and links to copy, skipping ignored folders, within the limits.
-    func listFiles(in source: URL) throws -> [String] {
-        guard let walker = FileManager.default.enumerator(atPath: source.path) else { return [] }
+    /// Relative paths of the files and links to copy, within the limits. Secrets, build folders and anything over
+    /// 50 MB are left out before they are opened (owner change 23).
+    func listFiles(in source: URL) throws -> [String] { try walk(source).files }
+
+    struct Walk {
         var files: [String] = []
+        var leftOut = 0
+        var bytes: Int64 = 0
+    }
+
+    func walk(_ source: URL) throws -> Walk {
+        guard let walker = FileManager.default.enumerator(atPath: source.path) else { return Walk() }
+        let patterns = Self.patterns(of: source)
+        var files: [String] = []
+        var left = 0
         var bytes: Int64 = 0
         while let path = walker.nextObject() as? String {
             let attributes = walker.fileAttributes ?? [:]
@@ -118,15 +129,25 @@ extension HQGit {
                 if type == .typeDirectory { walker.skipDescendants() }
                 continue
             }
+            if type == .typeDirectory, patterns.skipsFolder(path) {
+                walker.skipDescendants()
+                left += 1
+                continue
+            }
             guard type == .typeRegular || type == .typeSymbolicLink else { continue }
+            let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+            guard patterns.why(path, bytes: size) == nil else {
+                left += 1
+                continue
+            }
             files.append(path)
-            bytes += (attributes[.size] as? NSNumber)?.int64Value ?? 0
+            bytes += size
             if files.count > copyLimits.maxFiles {
                 throw HQGitError.copyLimit("more than \(copyLimits.maxFiles) files")
             }
             if bytes > copyLimits.maxBytes { throw HQGitError.copyLimit("more than \(copyLimits.maxBytes) bytes") }
         }
-        return files.sorted()
+        return Walk(files: files.sorted(), leftOut: left, bytes: bytes)
     }
 
     /// SHA-256 of a file's bytes, or of a link's target; nil when nothing is there.
@@ -156,8 +177,8 @@ extension HQGit {
 
     /// A path from git, joined to the owner's folder, refused if it would land outside it.
     func ownerFile(_ path: String, in source: URL) throws -> URL {
-        let url = source.appending(path: path).standardizedFileURL
-        guard url.path.hasPrefix(source.standardizedFileURL.path + "/") else { throw HQGitError.outsideHQ(url.path) }
+        let url = source.appending(path: path)
+        guard !path.isEmpty, !path.split(separator: "/").contains("..") else { throw HQGitError.outsideHQ(url.path) }
         return url
     }
 
@@ -170,18 +191,9 @@ extension HQGit {
         }
         let manifest = try Self.load(
             CopyInManifest.self, from: repo.repo.deletingLastPathComponent().appending(path: "copy-in.json"))
-        let fields = try attempt {
-            try git.run(
-                ["diff", "--name-status", "--no-renames", "-z", repo.baseCommit, repo.goalBranch], in: repo.repo
-            )
-            .stdout.split(separator: "\0", omittingEmptySubsequences: true).map(String.init)
-        }
-        var changes: [CopyBackChange] = []
-        var conflicts: [String] = []
-        for index in stride(from: 0, to: fields.count - 1, by: 2) {
-            let path = fields[index + 1]
-            changes.append(CopyBackChange(path: path, action: fields[index].hasPrefix("D") ? .delete : .write))
-            if Self.hash(try ownerFile(path, in: source)) != manifest.files[path] { conflicts.append(path) }
+        let changes = try changes(repo)
+        let conflicts = try changes.map(\.path).filter {
+            Self.hash(try ownerFile($0, in: source)) != manifest.files[$0]
         }
         return CopyBackPreview(changes: changes, conflicts: conflicts)
     }
@@ -194,6 +206,7 @@ extension HQGit {
         guard repo.kind == .folder, let source = repo.source else {
             throw HQGitError.wrongKind(expected: .folder, actual: repo.kind)
         }
+        try requireAccess(source, toChange: true)
         // An unreconciled attempt blocks everything else: its half-copied files would otherwise look like owner
         // edits and hide the real state behind a conflict list.
         let goalBackups = paths.backups.appending(path: repo.goal)
@@ -225,7 +238,7 @@ extension HQGit {
                 let target = try ownerFile(entry.path, in: source)
                 switch entry.action {
                 case .write: try fileOps.copy(repo.goalWorktree.appending(path: entry.path), to: target)
-                case .delete: try fileOps.remove(target)
+                case .delete: try removeToTrash(target)
                 }
                 manifest.entries[index].done = true
                 try Self.save(manifest, to: manifestURL)
@@ -265,6 +278,12 @@ extension HQGit {
         manifest.state = .restored
         try Self.save(manifest, to: manifestURL)
         return restored.reversed()
+    }
+
+    /// A file the goal took away goes to the Trash, never away for good (owner change 23).
+    func removeToTrash(_ target: URL) throws {
+        guard (try? FileManager.default.attributesOfItem(atPath: target.path)) != nil else { return }
+        try trash.trash(target)
     }
 
     func attemptFolders(_ goalBackups: URL) throws -> [URL] {

@@ -10,6 +10,7 @@ extension Orchestrator {
     enum Draft {
         case plan(ValidatedPlan)
         case problem(PlanProblem)
+        case question(Card)
     }
 
     /// Plans the goal. A plan the CEO couldn't make becomes a card in the Inbox, kept in the database: until the
@@ -28,14 +29,29 @@ extension Orchestrator {
         case .problem(let problem):
             try filePlanCard(problem, goal: goal.id)
             return problem
+        case .question(let card):
+            let (now, redactor) = (store.now(), store.redactor)
+            try store.write { db in
+                try card.redacted(redactor).insert(db, goal: goal.id, task: "plan", session: "", at: now)
+            }
+            try note(goal: goal.id, task: "plan", "plan.asked", [:])
+            return PlanProblem(title: "The CEO has a question first", detail: card.text)
         }
     }
 
     /// The CEO's planning run with the repair loop: up to 2 re-asks; a refusal or empty reply ends it at once. When
     /// a bigger plan is drafted again on Large and that goes wrong, the plan HQ already had is the plan.
     func draftPlan(_ goal: GoalRecord) async throws -> Draft {
-        let directory = git.paths.scratch.appending(path: goal.id)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let directory: URL, project: String
+        do {
+            (directory, project) = (try planningFolder(goal), try projectNote(goal))
+        } catch let error as HQGitError {
+            return .problem(PlanProblem(title: "HQ can't work in this project", detail: error.description))
+        }
+        return try await draftPlan(goal, in: directory, project: project)
+    }
+
+    private func draftPlan(_ goal: GoalRecord, in directory: URL, project: String) async throws -> Draft {
         let context = try linkedContext(goal)
         let others = try store.otherGoals(than: goal)
         let executor = RunExecutor(
@@ -44,7 +60,7 @@ extension Orchestrator {
         var reask: String?
         var issues: [ValidationIssue] = []
         var spare: ValidatedPlan?
-        let prompt = goal.prompt + Prompts.otherGoals(others) + (try ownerPlanNote(goal.id))
+        let prompt = goal.prompt + project + Prompts.otherGoals(others) + (try ownerPlanNote(goal.id))
         var work = WorkClassifier.planning(prompt: goal.prompt, realProject: goal.workspaceKind != .none)
         // Runs before a relaunch count too, so planning can't start over and over (trial finding 23).
         let used = try planRuns(goal.id)
@@ -64,7 +80,9 @@ extension Orchestrator {
                     staff: config.staff),
                 workingDirectory: directory)
             request.work = config.router == nil ? nil : work
-            switch Self.read(try await executor.lead(request).outcome, context: context) {
+            let outcome = try await executor.lead(request).outcome
+            if let card = try understanding(goal, reply: outcome) { return .question(card) }
+            switch try reading(outcome, goal: goal, context: context) {
             case .problem(let problem):
                 return try kept(spare, goal: goal.id) ?? .problem(problem)
             case .plan(let validated):
@@ -84,6 +102,14 @@ extension Orchestrator {
             PlanProblem(
                 title: "The CEO's plan still didn't validate after \(PlanRepair.maxReasks) re-asks",
                 detail: issues.map(\.description).joined(separator: "\n")))
+    }
+
+    /// The plan in a reply; in a project of the owner's it must also say what was understood, and fix failing tests first.
+    private func reading(_ outcome: RunOutcome, goal: GoalRecord, context: PlanContext) throws -> Reading {
+        let reading = Self.read(outcome, context: context)
+        guard case .plan(let validated) = reading else { return reading }
+        let missing = try projectIssues(goal, validated.plan)
+        return missing.isEmpty ? reading : .issues(missing)
     }
 
     /// Planning runs since the goal was given or the owner last answered its plan card. One that HQ's quitting cut
@@ -168,8 +194,14 @@ extension Orchestrator {
 
     /// What the owner wrote on the last plan card, for the CEO's next try; nothing for a plain "Try again".
     func ownerPlanNote(_ goal: String) throws -> String {
-        guard let answer = try planCards(goal).last?.answer, !answer.hasPrefix(Card.again) else { return "" }
-        return "\n\nYour last plan didn't work out. The owner says:\n\(answer)"
+        let cards = try planCards(goal)
+        let asked = cards.last { $0.kind == Card.understandKind && $0.answer != nil }
+        let said =
+            asked.map { "\n\nYou asked the owner:\n\($0.question)\nThe owner answered:\n\($0.answer ?? "")" } ?? ""
+        guard let last = cards.last, last.kind != Card.understandKind, let answer = last.answer,
+            !answer.hasPrefix(Card.again)
+        else { return said }
+        return said + "\n\nYour last plan didn't work out. The owner says:\n\(answer)"
     }
 
     func planContext(_ goal: GoalRecord) -> PlanContext {

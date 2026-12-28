@@ -4,8 +4,6 @@ import Foundation
 public struct Route: Hashable, Sendable {
     public enum Kind: Sendable, Hashable {
         case floor, lane, stair, lift
-        /// In the lift to the roof, out of sight.
-        case hidden
     }
     public struct Step: Hashable, Sendable {
         public let point: Point
@@ -72,7 +70,7 @@ public struct Ways: Sendable {
                 let solid = used.flatMap { Ways.pods($0.cell) } + Ways.liftSides
                 solids[level] = solid
                 grids[level, default: [:]][look] = Grid(FloorPlan.west, 0, FloorPlan.east, FloorPlan.long) { spot in
-                    Ways.indoors(spot, front: 0, room) && !solid.contains { $0.covers(spot, margin: room) }
+                    Ways.onLevel(spot, room, perks) && !solid.contains { $0.covers(spot, margin: room) }
                 }
             }
         }

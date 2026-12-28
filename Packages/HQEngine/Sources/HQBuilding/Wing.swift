@@ -131,12 +131,16 @@ public enum Wing {
     public static let podcast = FloorPlan.Box(left: 24.8, near: 55.8, right: 28.0, far: 58.5)
     public static let barista = Point(18.3, 56.75)
 
-    /// The roof terrace behind the brick wall. The lift's head stands on it; people come out in front of that.
-    public static let terrace = FloorPlan.Box(left: -7, near: long + 0.5, right: 8.6, far: long + 7)
-    public static let liftHead = Point(0.5, terrace.near + 1.2), liftDoor = Point(0.5, terrace.near + 2.7)
-    /// Where the lift's platform is on a floor.
-    public static func shaft(_ deck: Deck) -> Point { deck == .roof ? liftHead : FloorPlan.Place.lift.center }
-    static let seats = [Point(-4.3, terrace.near + 3.6), Point(4.8, terrace.near + 3.6)]
+    /// The roof terrace: on the flat last bay of the roof, above the far gallery and beside the clock. The lift's tower
+    /// comes up through it, and its way out is on the far side.
+    public static let terrace = FloorPlan.Box(left: -13, near: long - 8.2, right: 4.1, far: long - 0.1)
+    /// Where the lift's platform is, on every floor.
+    public static let shaft = FloorPlan.Place.lift.center
+    public static let liftDoor = shaft + Point(0, 1.7)
+    static let seats = [-9.6, -4.4].map { Point($0, terrace.near + 4.6) }
+    static let terracePlants = [(-12.3, 7.4), (-7.0, 7.4), (-1.6, 7.4), (3.3, 7.4), (3.3, 1.0)].map {
+        Point($0.0, terrace.near + $0.1)
+    }
 
     /// The second floor of desks over the spare bay: a wood platform, its landing and its stair along the front.
     public static let upper = FloorPlan.Cell(2, 0, deck: .gallery)
@@ -255,6 +259,14 @@ extension Ways {
             || (perks.contains(.upperFloor) && onUpperFloor(spot, room))
     }
 
+    /// A further floor stops before the terrace, so that the sky stays over it; only the lift goes on up through both.
+    static func onLevel(_ spot: Point, _ room: Double, _ perks: Set<Perk>) -> Bool {
+        guard indoors(spot, front: 0, room) else { return false }
+        guard perks.contains(.terrace), spot.y > Wing.terrace.near - room else { return true }
+        let shaft = FloorPlan.Place.lift.box
+        return spot.x > shaft.left && spot.x < shaft.right && spot.y < shaft.far - room
+    }
+
     static func onTerrace(_ spot: Point, _ room: Double) -> Bool {
         let box = Wing.terrace
         return spot.x > box.left + room && spot.x < box.right - room && spot.y > box.near + room
@@ -348,11 +360,10 @@ extension Ways {
     static let terraceSolids: [Shape] =
         // Behind the sofas, between the planters, nobody walks.
         Wing.seats.map { .box($0 + Point(0, 2.3), 1.9, 0.65, turn: 0) }
-        + [-1.0, 1].map { .box(Wing.liftHead + Point($0 * 1.12, 0), 0.06, 1.1, turn: 0) }
-        + [.box(Wing.liftHead + Point(0, -1.12), 1.15, 0.06, turn: 0)]
+        + Ways.liftSides + [.box(Wing.shaft + Point(0, -1.12), 1.15, 0.06, turn: 0)]
         + Wing.seats.flatMap { group -> [Shape] in
             [.box(group + Point(0, 1.2), 1.5, 0.45, turn: 0), .circle(group, 0.5)]
                 + [-1.3, 1.3].map { .circle(group + Point($0, -0.5), 0.4) }
         }
-        + [-6.4, -2.4, 2.4, 6.9].map { .circle(Point($0, Wing.terrace.far - 0.7), 0.35) }
+        + Wing.terracePlants.map { .circle($0, 0.35) }
 }

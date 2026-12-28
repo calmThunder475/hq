@@ -106,11 +106,31 @@ import Testing
         #expect(walker.footing == .floor(.hall) && walker.point.x < 21.3)
     }
 
+    @Test func theTerraceIsOnTheRoofOverTheBackMezzanine() throws {
+        let box = Wing.terrace, shaft = FloorPlan.Place.lift.box
+        #expect(box.left > FloorPlan.west && box.right < FloorPlan.east && box.far < FloorPlan.long)
+        #expect(box.near < shaft.near && box.far > shaft.far && box.left < shaft.left && box.right > shaft.right)
+        #expect(Deck.roof.height > FloorPlan.peak && Deck.roof.height < FloorPlan.top)
+        // A colleague is seen in the lift all the way, straight up.
+        let route = try #require(
+            Self.full.route(from: FloorPlan.welcome, to: Spot(Wing.liftDoor, deck: .roof), .human))
+        let ride = try #require(route.steps.first { $0.kind == .lift })
+        #expect(ride.point == FloorPlan.Place.lift.center && ride.height == Deck.roof.height)
+    }
+
+    /// The sky stays open over the terrace, and the lift still reaches a floor above the hall.
+    @Test func aFurtherFloorStopsBeforeTheTerrace() {
+        #expect(!Ways.onLevel(Wing.terrace.center, 0.24, [.terrace]))
+        #expect(Ways.onLevel(Wing.terrace.center, 0.24, []))
+        #expect(Ways.onLevel(FloorPlan.Place.lift.center, 0.24, [.terrace]))
+        #expect(Ways.onLevel(Point(0.5, 51.2), 0.24, [.terrace]))
+    }
+
     @Test func theLiftGoesToTheRoof() {
         let ways = Self.full
         var walker = Walker(Spot(FloorPlan.Place.lift.center))
         walker.ride(to: .roof)
-        #expect(walker.isInLift && walker.point == Wing.liftHead && walker.height == Deck.roof.height)
+        #expect(walker.isInLift && walker.point == FloorPlan.Place.lift.center && walker.height == Deck.roof.height)
         walker.move(Point(0, 2.4), ways, .init(lift: Deck.roof.height))
         #expect(!walker.isInLift && walker.deck == .roof)
         for _ in 0..<40 { walker.move(Point(1, 0.4), ways) }

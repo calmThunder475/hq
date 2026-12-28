@@ -96,7 +96,9 @@ extension Stage {
 
     /// What stands above the floor on show isn't drawn.
     func isDrawn(_ deck: Deck) -> Bool {
-        if deck == .roof { return camera.view != .overview || camera.level <= .gallery }
+        if deck == .roof {
+            return camera.view != .overview || (camera.level <= .gallery && !camera.lens.isUnderTheTerrace)
+        }
         return camera.view != .overview || deck <= max(camera.level, .gallery)
     }
 }

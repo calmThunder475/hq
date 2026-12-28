@@ -115,7 +115,8 @@ struct TaskPipeline: Sendable {
             // Reviews and checks are other people's runs.
             if request.role == record.role { request.employee = record.employeeId }
             request.work = try await work(task, purpose, worktree: worktree)
-            let finished = try await executor.execute(request)
+            let asked = request
+            let finished = try await withAllowedFiles(id, worktree: worktree) { try await executor.execute(asked) }
             let wasResume = resume != nil
             resume = nil
             if let session = finished.cliSessionID { try update(id) { $0.sessionId = session } }

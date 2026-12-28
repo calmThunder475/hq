@@ -151,6 +151,8 @@ public actor Office {
     var startsWait = true
     /// The Claude plan is kept for the owner while other brains go on.
     var othersGoOn = false
+    /// When HQ last looked whether the owner's projects changed.
+    var projectsLookedAt = Date.distantPast
     var driving: Set<String> = []
     var again: Set<String> = []
     /// Callers of `settle`, resumed when their goal stops moving.
@@ -168,15 +170,20 @@ public actor Office {
         try setup.paths.createFolders()
         let redactor = Redactor()
         store = try HQStore.open(paths: setup.paths, clock: setup.clock, redactor: redactor)
-        git = HQGit(
+        var git = HQGit(
             paths: setup.paths, redactor: redactor, policy: WorkspacePolicy(environment: setup.environment),
             trash: setup.trash)
+        // The only folders of the owner's HQ may open are the ones they added in Projects.
+        git.access = { [store] in try store.projectAccess($0) }
+        self.git = git
         gate = OwnerGate(store: store, redactor: redactor)
         router = ModelRouter(store: store, mode: setup.routing)
         brains = BrainDesk(store: store)
         listener = HookListener(socket: setup.paths.hookSocket, gate: gate)
         var checks = SandboxedCommands(paths: setup.paths, home: setup.home)
         checks.clock = setup.clock
+        // HQ's own checks run in its copy; they can't read the folder it came from.
+        checks.ownersFolders = { [store] in ((try? store.projectFolders()) ?? []).map { URL(filePath: $0.path) } }
         let staff = try Self.installStaff(from: setup.staffSource, paths: setup.paths)
         library = Mutex(staff)
         var config = setup.config
@@ -235,6 +242,7 @@ public actor Office {
         repairNotice = Self.notice(of: report.repaired)
         await orchestrator.slots.setPriorities(try projects.priorities())
         try book.failInterrupted()
+        findProjects()
         watchWorkload()
         startListener()
         await refresh()

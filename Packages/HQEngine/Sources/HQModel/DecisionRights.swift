@@ -12,6 +12,8 @@ public enum DecisionTopic: String, Sendable, Codable, CaseIterable {
     case licences
     case rules
     case officeItems = "office-items"
+    case projects
+    case privateFiles = "private-files"
     // The owner's, unless they hand it to the CEO.
     case bigGoal = "big-goal"
     case web
@@ -33,7 +35,7 @@ public enum DecisionTopic: String, Sendable, Codable, CaseIterable {
     public var group: Group {
         switch self {
         case .money, .leavingOffice, .mainBranch, .irreversible, .permissions, .outsideWorkspace, .licences, .rules,
-            .officeItems:
+            .officeItems, .projects, .privateFiles:
             .always
         case .bigGoal, .web, .permanentStaff, .planScope, .trainingRules, .unsure: .important
         case .plan, .replan, .question, .meeting, .modelSize, .temporaryStaff, .trainingWording: .ceo
@@ -49,6 +51,8 @@ public enum DecisionTopic: String, Sendable, Codable, CaseIterable {
         case .officeItems: "What stands in your office"
         case .leavingOffice: "Anything leaving the office: messages, posts, pushes, pull requests, deploys"
         case .mainBranch: "Merging into your main branch"
+        case .projects: "Adding a project, what employees may do in it, and merging into it"
+        case .privateFiles: "Reading a file HQ leaves out of your projects"
         case .irreversible: "Anything that can't be undone"
         case .permissions: "Secrets, sign-ins and what an employee is allowed to do"
         case .outsideWorkspace: "Working outside the workspace, or in a new folder"

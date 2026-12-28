@@ -22,6 +22,18 @@ class Wing(unittest.TestCase):
         for y in (*W.GARAGE, *W.PLAY, *W.GYM):
             self.assertAlmostEqual(y / F.BAY, round(y / F.BAY), 6, "the zones end on whole bays")
 
+    def test_the_terrace_is_on_the_roof_over_the_far_gallery(self):
+        x0, y0, x1, y1, z = W.TERRACE
+        self.assertTrue(F.WEST < x0 and x1 < F.EAST and y1 < F.LONG, "inside the walls")
+        self.assertGreater(y1 - y0, 7.5)
+        self.assertLess(y0, F.BACK), self.assertGreater(y0, F.LONG - F.BAY - 1.5, "on the flat bay only")
+        self.assertLess(x1, F.CLOCK[0] - 2.6, "the clock stays free from above")
+        a, b, c, d = F.PLACES["lift"]
+        self.assertAlmostEqual(W.TOWER[0], (a + c) / 2), self.assertAlmostEqual(W.TOWER[1], (b + d) / 2)
+        self.assertTrue(x0 < a and c < x1 and y0 <= b and d < y1, "the lift comes up inside it")
+        for x in W.TERRACE_SEATS:
+            self.assertTrue(x0 + 1.9 < x < a - 1.9, "clear of the rail and of the lift")
+
     def test_everything_is_inside_its_zone(self):
         for name, thing in W.THINGS.items():
             x0, y0, x1, y1 = W.zone(thing[0])

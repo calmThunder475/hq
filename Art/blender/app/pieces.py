@@ -110,15 +110,9 @@ def eastwing():
     """The building around the garage, the play zone and the gym, and what every level has there."""
     deep = W.EAST - W.WEST
     with swapped(hive, WEST=W.WEST, EAST=W.EAST, WIDE=deep, MID=(W.WEST + W.EAST) / 2):
-        for i in range(hive.BAYS):
-            with hidden():
-                hive.tooth(i)
-        for i in range(1, hive.BAYS):
-            with hidden():
-                hive.girder(i * hive.BAY)
-        edge = [(0, 0), (F.LONG, 0)]
-        for i in reversed(range(hive.BAYS)):
-            edge += [((i + 1) * hive.BAY, hive.VALLEY), (hive.crest(i), hive.PEAK), (i * hive.BAY, hive.VALLEY)] if i < hive.BAYS - 1 else [(F.LONG, hive.PEAK), (i * hive.BAY, hive.VALLEY)]
+        with hidden():
+            hive.roof()
+        edge = hive.outline()
         high = [(hive.BAY * (i + 0.5), 0.95, 4.2, 9.8, 6, 11, True) for i in range(hive.BAYS)]
         with hidden(), at(W.EAST + 1.1, 0, 0, 90):
             slab(edge, [hall.arch(*p[:4]) for p in high], 0.34, paint.wall("whitewash", "y"), rot=(90, 0, 0))
@@ -208,6 +202,11 @@ def ultrawide():
     wing.curved("doc", 1, 1.0)
 
 
+def hatch():
+    x, y, _ = W.TOWER
+    return x - 1.17, y - 1.17, x + 1.17, y + 1.17
+
+
 def building():
     def floorless(size, loc, material, *a, **k):  # the app lays the floor itself, bay by bay; there is no yard outside
         if size[0] < 25 or size[1] < 25:
@@ -218,7 +217,7 @@ def building():
     def placed(x, y, *a, **k):  # the near wall is its own part: it moves out when the hall grows
         with at(x, y, *a, **k), part("front") if y == -0.9 else contextlib.nullcontext():
             yield
-    with swapped(hive, box=floorless, at=placed, EASTWALL=False):
+    with swapped(hive, box=floorless, at=placed, EASTWALL=False, SHAFT=hatch()):
         wing.PLAIN_SHELL(True)
     hive.frame(True)
     with part("walk"), hidden():
@@ -227,6 +226,9 @@ def building():
 
 
 def inside():
+    x0, y0, x1, y1 = hatch()
+    with part("noterrace"), hidden():  # the roof is whole where the lift doesn't go up to it
+        box((x1 - x0, y1 - y0, 0.16), ((x0 + x1) / 2, (y0 + y1) / 2, hive.PEAK - 0.1), plain("#8E8F8B", 0.9), bevel=0)
     for x in (F.EDGE, F.EAST - 0.3):
         with hidden(x > 0):
             box((0.16, F.LONG, 0.3), (x, F.LONG / 2, hive.RAIL), green(), bevel=0)
@@ -241,15 +243,21 @@ def inside():
 
 
 LIFT = 1.1
+HOIST = (1.0, 0.7, 0.3)
 PLATE = (2 * LIFT - 0.14, 2 * LIFT - 0.3)
 
 
 def cage():
     def still(size, *a, **k):  # the platform is its own piece: it moves
         if size[0] not in PLATE:
-            box(size, *a, **k)
+            with part("noterrace") if size == HOIST else contextlib.nullcontext():  # with the terrace it is on top of the tower
+                box(size, *a, **k)
+
+    def pulley(*a, **k):
+        with part("noterrace"):
+            cyl(*a, **k)
     x0, y0, x1, y1 = F.PLACES["lift"]
-    with at((x0 + x1) / 2, (y0 + y1) / 2, 0, 90), swapped(both, LIFT=(0, 0), CAGE=LIFT, lowsign=nothing, bot=nothing, box=still):
+    with at((x0 + x1) / 2, (y0 + y1) / 2, 0, 90), swapped(both, LIFT=(0, 0), CAGE=LIFT, lowsign=nothing, bot=nothing, box=still, cyl=pulley):
         both.lift()
 
 

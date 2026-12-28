@@ -148,6 +148,10 @@ public final class OwnerGate: ApprovalGate {
             record.ruleId = rule
             record.pattern = pattern
             record.preview = preview
+            let files = LeftOutFiles.named(
+                by: ToolCall(session: request.sessionID, tool: request.tool, input: request.input), scope: scope
+            ).map { JSONValue.string($0.path) }
+            if !files.isEmpty { record.files = JSONValue.array(files).encodedString }
             record.domains = Self.domains(rule: rule, request: request)
             try record.insert(db)
             return record

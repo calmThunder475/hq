@@ -24,7 +24,11 @@ app one; app two; app three
 
 HQ_BUILT_APP="$base/one/HQ.app" "$here/install" --dry-run >/dev/null
 check "a dry run changes nothing" "$(ls "$HQ_APPLICATIONS")" ""
+# The Dock keeps an icon by the app's date, so an old build folder must not pass its own on.
+is_new() { [ "$HQ_APPLICATIONS/HQ.app" -nt "$base/mark" ] && echo new || echo old; }
+touch -t 202601010000 "$base/one/HQ.app" "$base/two/HQ.app"; touch -t 202606010000 "$base/mark"
 install_app one >/dev/null; check "the first install" "$(name)" one
+check "an old build gets today's date" "$(is_new)" new
 check "nothing to go back to" "$(code "$here/install" --back)" HQ-INSTALL-007
 install_app two >/dev/null; check "an update" "$(name)" two
 check "the previous build is kept" "$(cat "$HQ_WORK_ROOT"/releases/*/HQ.app/Contents/Resources/name)" one
@@ -42,7 +46,9 @@ app three; chmod a-w "$HQ_WORK_ROOT/releases"
 check "no room for the old one" "$(code install_app three)" HQ-INSTALL-004
 chmod u+w "$HQ_WORK_ROOT/releases"; check "HQ is still there" "$(name)" two
 
+touch -t 202601010000 "$HQ_WORK_ROOT"/releases/*/HQ.app
 "$here/install" --back >/dev/null; check "back to the previous" "$(name)" one
+check "with today's date too" "$(is_new)" new
 "$here/install" --back >/dev/null; check "and forward again" "$(name)" two
 check "bad options" "$(code "$here/install" --back --dry-run)" HQ-USAGE-001
 check "no copies left behind" "$(ls -A "$HQ_APPLICATIONS")" HQ.app

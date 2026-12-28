@@ -65,7 +65,8 @@ struct GoalRepoTests {
             at: owner.appending(path: ".git/rebase-merge"), withIntermediateDirectories: true)
         #expect(try fixture.git.preflight(repo).problems == [.operationInProgress("rebase")])
         #expect {
-            try fixture.git.mergeIntoOwner(repo, approval: MergeApproval(approvalID: "a1", goal: "g1"))
+            try fixture.git.mergeIntoOwner(
+                repo, approval: MergeApproval(approvalID: "a1", goal: "g1"), way: .into("main"))
         } throws: { error in
             error as? HQGitError == .preflightRefused([.operationInProgress("rebase")])
         }
@@ -92,14 +93,22 @@ struct GoalRepoTests {
         #expect(check.behind == 1)
         #expect(try fixture.git.diffStats(repo) == [FileStat(path: "Sources/New.swift", added: 1, removed: 0)])
 
-        let outcome = try fixture.git.mergeIntoOwner(repo, approval: MergeApproval(approvalID: "a1", goal: "g1"))
+        let approval = MergeApproval(approvalID: "a1", goal: "g1")
+        #expect(throws: HQGitError.behind(1), "the owner's newer commit comes in first, on HQ's side") {
+            try fixture.git.mergeIntoOwner(repo, approval: approval, way: .into("main"))
+        }
+        let (caughtUp, conflicts) = try fixture.git.bringInOwnersCommits(repo)
+        #expect(conflicts.isEmpty)
+        #expect(try fixture.git.diffStats(caughtUp).map(\.path) == ["Sources/New.swift"], "only what HQ changed")
+        let outcome = try fixture.git.mergeIntoOwner(caughtUp, approval: approval, way: .into("main"))
         guard case .merged = outcome else { Issue.record("expected a merge, got \(outcome)"); return }
         #expect(fixture.read(owner.appending(path: "Sources/New.swift")) == "new\n")
         #expect(try fixture.owner(["rev-parse", "--verify", "--quiet", "hq/g1/main"], in: owner).status == 0)
         #expect(
             throws: HQGitError.invalidName("other"),
             performing: {
-                try fixture.git.mergeIntoOwner(repo, approval: MergeApproval(approvalID: "a2", goal: "other"))
+                try fixture.git.mergeIntoOwner(
+                    repo, approval: MergeApproval(approvalID: "a2", goal: "other"), way: .branch)
             })
     }
 

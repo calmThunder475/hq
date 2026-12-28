@@ -72,6 +72,8 @@ public enum GoalProgress: Sendable, Equatable {
     case budgetPaused
     case failed([String])
     case readyToMerge(Report)
+    /// HQ knows this project now, or what changed in it; the goal closed itself.
+    case onboarded(String)
     /// Database writes are failing: new starts are paused until a probe write succeeds.
     case databasePaused(StoreBanner)
     /// New starts are paused for the whole office (the CLI canary failed, the hook listener is down); running
@@ -91,7 +93,7 @@ public enum OrchestratorError: Error, Equatable, CustomStringConvertible {
     case reservedGoal(String)
     /// Merge or Discard on a goal that isn't ready for it.
     case notMergeable(String)
-    /// Merging into one of the owner's folders comes after 🛑 gate 3.
+    /// Merging into one of the owner's folders takes the choice in its own sheet (owner change 23).
     case ownerMergeLater(String)
     /// HQ's commit left changes behind in a task's worktree.
     case uncommitted(String)
@@ -111,7 +113,7 @@ public enum OrchestratorError: Error, Equatable, CustomStringConvertible {
         case .reservedGoal(let id): "HQ-ORCH-007: the goal name \(id) is reserved for the demo goal"
         case .notMergeable(let id): "HQ-ORCH-008: goal \(id) has no Report waiting for Merge or Discard"
         case .ownerMergeLater(let id):
-            "HQ-ORCH-009: goal \(id) works in one of your folders; merging there comes after gate 3"
+            "HQ-ORCH-009: goal \(id) works in one of your projects; choose in its Merge sheet how to bring it in"
         case .uncommitted(let id): "HQ-ORCH-010: task \(id) still has uncommitted changes after HQ's commit"
         case .ownersCall(let topic): "HQ-ORCH-011: only the owner decides this: \(topic.title)"
         case .tooLate: "HQ-ORCH-012: this decision has already taken effect, so it can't be overturned"
@@ -249,7 +251,11 @@ public actor Orchestrator {
     }()
 
     func goalRepo(_ goal: GoalRecord) throws -> GoalRepo {
-        if let json = goal.repoJson { return try Self.decoder.decode(GoalRepo.self, from: Data(json.utf8)) }
+        // The caller's record may be from before the repo was made.
+        if let json = try goal.repoJson ?? load(goal.id).repoJson {
+            return try Self.decoder.decode(GoalRepo.self, from: Data(json.utf8))
+        }
+        if goal.workspaceKind != .none { try git.clearLeftover(goal: goal.id) }
         let repo = try git.prepare(
             goal: goal.id, kind: goal.workspaceKind, source: goal.workspacePath.map { URL(filePath: $0) },
             workRepo: goal.id == DemoGoal.id ? git.paths.demo : nil, base: try baseRepo(goal))

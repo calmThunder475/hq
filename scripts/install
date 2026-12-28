@@ -79,6 +79,9 @@ next="$apps/.HQ-$stamp.app"
 trap '[ ! -d "$next" ] || rm -rf -- "$next"' EXIT
 ditto "$new" "$next" && codesign --verify --deep --strict "$next" 2>/dev/null \
   || hq_die HQ-INSTALL-005 "copying to $apps failed." "check $apps is writable and the disk isn't full; HQ there is as it was."
+# A copy keeps the date of the build folder, which stays that of the first build. macOS remembers an app's icon by its place and
+# date, so the Dock went on showing the blank one from before HQ had an icon.
+touch "$next"
 not_running
 kept=""
 if [ -d "$installed" ]; then
@@ -92,4 +95,8 @@ if ! mv "$next" "$installed"; then
 fi
 # What was put back is in use again, so the next --back goes one further.
 if [ "$BACK" -eq 1 ]; then mv "$new" "$(dirname "$new")/HQ-restored.app"; fi
+# Tell macOS now, so the Dock and Finder ask for the icon again. Only a look: a failure changes nothing about the install.
+if [ "$apps" = /Applications ]; then
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$installed" || true
+fi
 echo "Installed $installed.$kept"

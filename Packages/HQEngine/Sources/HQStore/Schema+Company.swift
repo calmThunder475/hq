@@ -37,6 +37,28 @@ extension Schema {
         try db.create(index: "decisions_by_goal", on: "ceo_decisions", columns: ["goal_id", "created_at"])
     }
 
+    /// v19 (owner change 23): the folders the owner granted, what a goal is for when HQ gave it itself, and the left-out
+    /// files a held call names.
+    @Sendable static func v19(_ db: Database) throws {
+        try db.create(table: "project_folders") { table in
+            table.primaryKey("project", .text)
+            table.column("path", .text).notNull().unique()
+            table.column("bookmark", .blob)
+            table.column("kind", .text).notNull()
+            table.column("access", .text).notNull()
+            table.column("left_out", .integer).notNull().defaults(to: 0)
+            table.column("added_at", .double).notNull()
+            table.column("brief_json", .text)
+            // The folder as it was at the last brief, and as it was last seen.
+            table.column("briefed", .text)
+            table.column("seen", .text)
+            table.column("seen_at", .double)
+            table.check(sql: "access IN ('read_only', 'work') AND kind IN ('git', 'folder')")
+        }
+        try db.alter(table: "goals") { $0.add(column: "purpose", .text) }
+        try db.alter(table: "approvals") { $0.add(column: "files", .text) }
+    }
+
     /// v18 (owner change 19): the brain a goal was given, a task works on and a run used.
     @Sendable static func v18(_ db: Database) throws {
         for name in ["goals", "tasks", "sessions"] {

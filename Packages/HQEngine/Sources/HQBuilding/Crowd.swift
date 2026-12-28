@@ -267,7 +267,6 @@ public struct Crowd: Sendable {
         }
         figure.spot = Spot(here.point, facing: here.facing ?? figure.spot.facing, deck: here.deck)
         figure.height = here.height
-        if here.isHidden { figure.presence = 0 }
     }
 
     private func stopsForVisitor(_ figure: Figure) -> Bool {
@@ -313,7 +312,7 @@ extension Figure {
 }
 
 extension Route {
-    struct Here { let point: Point, height: Double, deck: Deck, facing: Double?, isHidden: Bool }
+    struct Here { let point: Point, height: Double, deck: Deck, facing: Double? }
 
     /// Where the route is after so many metres; nil once it's over.
     func place(at metres: Double) -> Here? {
@@ -326,7 +325,7 @@ extension Route {
                     point: from.point.toward(next.point, share),
                     height: from.height + (next.height - from.height) * share,
                     deck: share < 0.5 ? from.deck : next.deck,
-                    facing: flat > 0.01 ? atan2(-way.x, way.y) * 180 / .pi : nil, isHidden: next.kind == .hidden)
+                    facing: flat > 0.01 ? atan2(-way.x, way.y) * 180 / .pi : nil)
             }
             left -= long
         }

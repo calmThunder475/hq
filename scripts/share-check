@@ -4,7 +4,8 @@ owner's details, key-shaped strings, data and screenshots, and art or libraries 
 
 The owner's details are read from this Mac when it runs (and from Private/details.txt, one per line, when it exists here or beside the script).
 They are never printed or kept."""
-import argparse, hashlib, os, re, subprocess, sys
+import argparse, hashlib, json, os, re, sqlite3, subprocess, sys
+from urllib.parse import quote
 
 ASSETS = (".png", ".jpg", ".jpeg", ".gif", ".heic", ".tiff", ".svg", ".icns", ".pdf", ".usdc", ".usda", ".usdz", ".blend",
           ".glb", ".gltf", ".obj", ".fbx", ".hdr", ".exr", ".ttf", ".otf", ".ttc", ".woff", ".woff2", ".wav", ".mp3",
@@ -37,6 +38,27 @@ def private_places(root):
     return {os.path.realpath(os.path.join(place, "Private")) for place in (root, here)}
 
 
+def project_details():
+    """Where the owner's projects are and what their briefs say, from HQ's own data, which is only read."""
+    data = os.environ.get("HQ_DATA_ROOT") or os.path.expanduser("~/Library/Application Support/HQ")
+    path = os.path.join(data, "hq.sqlite")
+    if not os.path.exists(path):
+        return []
+    try:
+        with sqlite3.connect("file:" + quote(path) + "?mode=ro", uri=True) as base:
+            rows = base.execute("SELECT path, brief_json FROM project_folders").fetchall()
+    except sqlite3.OperationalError as problem:
+        if "no such table" in str(problem):  # an HQ from before projects
+            return []
+        raise
+    found = [("the folder of a project of the owner's", path) for path, _ in rows]
+    for _, brief in rows:
+        what = json.loads(brief).get("what", "") if brief else ""
+        if len(what) >= 20:
+            found.append(("the brief of a project of the owner's", what))
+    return found
+
+
 def owner_details(root, author):
     """(what it is, the text): the kind is what gets printed. The name in `author` is public, as in LICENSE; its address isn't."""
     if "HQ_SHARE_DETAILS" in os.environ:  # tests bring their own
@@ -54,6 +76,8 @@ def owner_details(root, author):
             found.append(("the owner's city", zone.split("/")[-1].replace("_", " ")))
             found.append(("the owner's time zone", zone))
         source = None
+    if source is None or "HQ_DATA_ROOT" in os.environ:
+        found += project_details()
     public = (author or "").split(" <")[0]
     lists = [source] if source else [os.path.join(place, "details.txt") for place in private_places(root)]
     for path in filter(os.path.exists, lists):

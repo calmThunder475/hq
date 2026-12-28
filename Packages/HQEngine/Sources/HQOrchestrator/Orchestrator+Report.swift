@@ -25,19 +25,22 @@ extension Orchestrator {
                 Dictionary(uniqueKeysWithValues: waiting.compactMap { task in task.taskState.map { (task.id, $0) } }))
         }
         guard tasks.allSatisfy({ $0.taskState == .done }) else { return .waiting([:]) }
+        if goal.purpose == .onboarding { return try finishOnboarding(goal, repo: repo) }
         let report = try makeReport(goal, plan: plan, tasks: tasks, repo: repo)
+        try keep(report, goal: goal.id)
+        try setGoal(goal.id) { $0.state = .readyToMerge }
+        try note(goal: goal.id, "goal.ready_to_merge", [:])
+        return .readyToMerge(report)
+    }
+
+    func keep(_ report: Report, goal: String) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
         let json = String(bytes: try encoder.encode(report), encoding: .utf8)
-        try setGoal(goal.id) {
-            $0.state = .readyToMerge
-            $0.reportJson = json
-        }
+        try setGoal(goal) { $0.reportJson = json }
         try FileManager.default.createDirectory(at: git.paths.reports, withIntermediateDirectories: true)
-        try Data(ReportRenderer.markdown(report).utf8).write(to: git.paths.reports.appending(path: "\(goal.id).md"))
-        try note(goal: goal.id, "goal.ready_to_merge", [:])
-        return .readyToMerge(report)
+        try Data(ReportRenderer.markdown(report).utf8).write(to: git.paths.reports.appending(path: "\(goal).md"))
     }
 
     func makeReport(_ goal: GoalRecord, plan: Plan, tasks: [TaskRecord], repo: GoalRepo) throws -> Report {

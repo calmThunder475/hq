@@ -17,9 +17,8 @@ extension PlanValidator {
         case let other: issues.append(issue("ui", other, "must be true or false", #""ui": false"#))
         }
         issues += flagIssues(root["touches_sensitive"])
-        if let after = root["after_goal"], after.stringValue?.isEmpty != false {
-            issues.append(issue("after_goal", after, "must be a goal's id or \"none\"", #""after_goal": "none""#))
-        }
+        issues += wordIssues(root, "after_goal", "must be a goal's id or \"none\"", #""after_goal": "none""#)
+        issues += wordIssues(root, "understood", "must be a sentence or two", #""understood": "2 tests fail.""#)
         switch root["tasks"] {
         case .array(let tasks) where !tasks.isEmpty:
             for (index, task) in tasks.enumerated() {
@@ -34,6 +33,14 @@ extension PlanValidator {
             issues.append(issue("tasks", other, "must be an array of tasks", #""tasks": [{"id": "t1", ...}]"#))
         }
         return issues
+    }
+
+    /// A field that may be left out, but not empty.
+    static func wordIssues(
+        _ root: [String: JSONValue], _ key: String, _ rule: String, _ example: String
+    ) -> [ValidationIssue] {
+        guard let value = root[key], value.stringValue?.isEmpty != false else { return [] }
+        return [issue(key, value, rule, example)]
     }
 
     /// `touches_sensitive` may be left out, which means false.

@@ -438,7 +438,8 @@ app (SwiftUI, sharing HQEngine's models) for the Inbox and Reports over my priva
   Subscriptions I already have are the default brains.
 - **Nothing leaves the office without me.** Employees never send emails or messages, post anywhere, push to a
   remote, open pull requests, deploy, or buy anything. Those become drafts or Inbox requests.
-- **Never merge into my main branch** or change my files outside a worktree without my approval in the Inbox.
+- **Never merge into my main branch** or change my files outside a worktree: only by the owner's own click on Merge. HQ works
+  only in folders the owner added in Projects, at the access they chose there. *(Changed by owner change 23, gate 3.)*
 - **Stay in the workspace.** Employees work only in their worktree or HQ's scratch area. Reading or writing anywhere
   else, installing global packages, or changing system settings needs an Inbox approval.
 - **No skipping permissions.** Never run any agent with its "skip all permission checks" mode. Use allowlists per
@@ -461,6 +462,7 @@ app (SwiftUI, sharing HQEngine's models) for the Inbox and Reports over my priva
    membership for notarizing ($99 a year; until then sign with a local certificate), any paid
    3D asset pack, GitHub Actions macOS minutes, Tailscale for the phone app.
 3. **Before the first real run in one of my existing project folders** (show the plan and the permission levels).
+   *(Answered yes on 27 December 2026, under the rules of owner change 23: `docs/owner-changes-2026-12-27-existing-projects.md`.)*
 4. **Before turning on Codex or Gemini** (pressing Turn on in HQ is my yes for that tool, owner change 19), before raising the concurrency cap above 3 (hiring never raises it), and
    before raising the training budget above 10%.
 5. **Before HQ is added as a Login Item.**
@@ -582,3 +584,10 @@ Start now with **/office-hours**.
     - "Needs you" over someone's head opens that very card.
     - 60 pictures a second with 60 employees, and under 1% CPU when nothing happens.
     - `scripts/native-check` finds no hand-drawn outline, border or shadow.
+23. **My existing projects** (owner change 23, 27 December 2026; `docs/owner-changes-2026-12-27-existing-projects.md`):
+    - HQ reads only folders I added; Read only never changes one, and Work on a branch changes one only when I click Merge.
+    - Private files, build folders and files over 50 MB never reach an employee, a log, a prompt or a brief; one can be asked for in
+      the Inbox, for that file and that task.
+    - A code project and a folder of documents each get a brief, refreshed after a merged goal and after commits of my own.
+    - "Continue where I left off" says what it understood and fixes failing tests first.
+    - Merge backs up what it replaces, Discard leaves the folder exactly as it was, and uncommitted changes survive both.

@@ -152,7 +152,10 @@ struct GoalRow: View {
                 Button("Open report") { model.openReport(goal.id) }.accessibilityIdentifier("open-report-\(goal.id)")
             }
             Menu {
-                if goal.isFinished {
+                if goal.isFinished, goal.project != nil {
+                    // Merged into the owner's own project already.
+                    Button("Show the Report") { model.openReport(goal.id) }
+                } else if goal.isFinished {
                     Button("Review and bring into your project…") { isBringing = true }
                         .accessibilityIdentifier("bring-\(goal.id)")
                 } else {

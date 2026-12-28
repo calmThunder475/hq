@@ -13,6 +13,7 @@ extension TaskPipeline {
         switch purpose {
         case .work:
             if let step = try await beyondMe(task, text: text, worktree: worktree) { return step }
+            if let step = try await keepsBrief(task, text: text) { return step }
             if let step = try await asks(task, text: text, worktree: worktree) { return step }
             try await commitWork(task, worktree: worktree)
             if let step = try await emptyHanded(task, text: text, worktree: worktree) { return step }

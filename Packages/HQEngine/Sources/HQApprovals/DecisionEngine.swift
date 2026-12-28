@@ -98,7 +98,7 @@ public actor DecisionEngine {
         guard scope.tools.contains(call.tool) else {
             return .deny(.notOnRoleList(call.tool), rule: "tool:not-on-role-list")
         }
-        let verdict = rules(call, scope: scope)
+        let verdict = leftOutRule(call, scope: scope, otherwise: rules(call, scope: scope))
         if case .deny(let rule, let denial) = verdict { return .deny(denial, rule: rule) }
         if scope.offline, case .ask(let rule, _) = verdict, ["bash:ask:network", "bash:ask:install"].contains(rule) {
             return .deny(
@@ -116,7 +116,7 @@ public actor DecisionEngine {
         case .allow(let rule): return .allow(rule: rule)
         case .deny(let rule, let denial): return .deny(denial, rule: rule)
         case .ask(let rule, let reason):
-            let pattern = rule == "bash:ask:path-outside" ? nil : persistentPattern(call)
+            let pattern = ["bash:ask:path-outside", LeftOutFiles.rule].contains(rule) ? nil : persistentPattern(call)
             if let pattern, let grant = grants.first(where: { $0.kind == "persistent" && $0.match == pattern }),
                 let id = grant.id
             {

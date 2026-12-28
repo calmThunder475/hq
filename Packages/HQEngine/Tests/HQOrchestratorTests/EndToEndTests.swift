@@ -45,7 +45,9 @@ struct EndToEndTests {
         }
         let demo = try Scenario.bundled("demo").runs
         let question = try Scenario.bundled("question").runs
-        let plan = Shapes.planRun(try Shapes.planText(Shapes.mediumPlan(builds: 4)))
+        var medium = Shapes.mediumPlan(builds: 4)
+        medium.understood = "A small Swift app with one source file."
+        let plan = Shapes.planRun(try Shapes.planText(medium))
         return try Shapes.scenario(
             [plan, on("b2", demo[1]), on("b2", demo[2]), on("b3", demo[3]), on("b3", demo[6])]
                 + [on("b4", question[1]), on("b4", question[2])])
@@ -83,7 +85,7 @@ struct EndToEndTests {
         let progress = try await owner(world, orchestrator, try await orchestrator.advance("g1"))
 
         guard case .readyToMerge(let report) = progress else {
-            Issue.record("expected a Report, got \(progress)")
+            Issue.record("expected a Report, got \(progress) \(try world.store.goal("g1")?.planJson ?? "")")
             return
         }
         #expect(report.tasks.count == 10)
@@ -106,7 +108,7 @@ struct EndToEndTests {
         #expect(try onGoalBranch("work/b4.txt").hasPrefix("done by b4 (The owner answered: B"))
         #expect(try onGoalBranch("README.md") == "hello")
 
-        // Not even with Merge on the Report: their folders need a yes of their own (gate 3; trial finding 27e).
+        // The plain Merge isn't for their projects: those have a sheet that says how (owner change 23).
         await #expect(throws: OrchestratorError.ownerMergeLater("g1")) { try await orchestrator.merge(goal: "g1") }
         #expect(try world.store.goal("g1")?.state == .readyToMerge)
 

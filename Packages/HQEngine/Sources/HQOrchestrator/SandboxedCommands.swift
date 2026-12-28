@@ -15,6 +15,8 @@ public struct SandboxedCommands: CommandRunner {
     /// `PATH` for the commands (the login shell's, from the app); toolchains need it.
     public var path = "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin"
     public var timeout: Duration = .seconds(600)
+    /// The owner's projects: a check works in HQ's copy and never reads the original.
+    public var ownersFolders: @Sendable () -> [URL] = { [] }
     public var clock: any EngineClock = SystemClock()
     /// The most output kept for the Report (the tail).
     static let outputLimit = 64 * 1024
@@ -55,7 +57,9 @@ public struct SandboxedCommands: CommandRunner {
         func quoted(_ path: String) -> String { "\"" + path.replacingOccurrences(of: "\"", with: "") + "\"" }
         func quoted(_ url: URL) -> String { quoted(Self.real(url)) }
         let realHome = Self.real(home)
-        let secrets = Self.unreadable.map { "(subpath \(quoted(realHome + "/" + $0)))" }.joined(separator: " ")
+        let secrets =
+            (Self.unreadable.map { "(subpath \(quoted(realHome + "/" + $0)))" }
+            + ownersFolders().map { "(subpath \(quoted($0)))" }).joined(separator: " ")
         return """
             (version 1)
             (allow default)

@@ -41,6 +41,7 @@ public struct Camera: Equatable, Sendable {
         case ease(from: Lens, length: Double, wait: Double)
         /// Along open space, round everything.
         case glide(points: [Vec], from: Lens, length: Double)
+        /// In the lift, from this height of the eyes.
         case ride(from: Double, length: Double)
         /// Down the slide, looking ahead.
         case slide(points: [Vec], length: Double)
@@ -175,13 +176,19 @@ public struct Camera: Equatable, Sendable {
         switch view {
         case .overview: level
         case .walk: walker.deck
-        case .fly: deck(under: eye)
+        case .fly:
+            isInLift && eye.y > Float(FloorPlan.deck) && eye.y < Float(Deck.roof.height) ? .gallery : deck(under: eye)
         }
     }
 
     func deck(under place: Vec) -> Deck { Self.deck(under: place, perks) }
     static func deck(under place: Vec, _ perks: Set<Perk>) -> Deck {
-        if place.ground.y > FloorPlan.long, place.y > Float(FloorPlan.top) - 1 { return .roof }
+        let box = Wing.terrace, point = place.ground, edge = 0.6
+        if perks.contains(.terrace), place.y > Float(Deck.roof.height) - 0.3, point.x > box.left - edge,
+            point.x < box.right + edge, point.y > box.near - edge
+        {
+            return .roof
+        }
         if place.y > Float(FloorPlan.storey) - 0.5 {
             return .level(1 + Int((Double(place.y) + 0.4) / FloorPlan.storey))
         }

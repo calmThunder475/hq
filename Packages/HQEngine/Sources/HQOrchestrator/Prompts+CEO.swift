@@ -79,7 +79,8 @@ extension Prompts {
     /// What the CEO may not decide, for its prompts. HQ checks its answers for these too.
     static let ownersCalls = """
         money; anything leaving the office (messages, posts, pushes, deploys); the owner's main branch; what can't be \
-        undone; secrets, sign-ins and permissions; work outside the workspace; unclear licences; HQ's own rules
+        undone; secrets, sign-ins and permissions; work outside the workspace; the owner's projects (adding one, \
+        its access, merging into it) and any file HQ left out of a copy; unclear licences; HQ's own rules
         """
 
     // swiftlint:disable function_parameter_count

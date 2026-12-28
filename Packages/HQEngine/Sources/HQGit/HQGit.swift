@@ -17,6 +17,14 @@ public enum HQGitError: Error, Equatable, Sendable, CustomStringConvertible {
     case copyLimit(String)
     /// A copy-back attempt is unreconciled; restore it from backup (or finish it) before retrying.
     case copyBackNeedsReconcile(String)
+    /// The owner hasn't added this folder in Projects, or took it away (owner change 23).
+    case notGranted(String)
+    /// The folder is Read only: nothing is brought back into it.
+    case readOnly(String)
+    /// The owner's branch moved on since the goal started; HQ brings that in on its side first.
+    case behind(Int)
+    /// The owner's repo already has another branch with this goal's name.
+    case branchExists(String)
 
     public var description: String {
         switch self {
@@ -35,6 +43,11 @@ public enum HQGitError: Error, Equatable, Sendable, CustomStringConvertible {
         case .copyLimit(let reason): "HQ-GIT-018: the folder is too big to copy: \(reason)"
         case .copyBackNeedsReconcile(let attempt):
             "HQ-GIT-019: copy-back \(attempt) stopped partway; restore it from backup before retrying"
+        case .notGranted(let path): "HQ-GIT-020: \(path) isn't one of your projects in HQ; add it in Projects first"
+        case .readOnly(let path): "HQ-GIT-021: \(path) is Read only; change its access in Projects before you merge"
+        case .behind(let commits):
+            "HQ-GIT-022: your branch has \(commits) new \(commits == 1 ? "commit" : "commits"); bring them in first"
+        case .branchExists(let branch): "HQ-GIT-023: your project already has another branch named \(branch)"
         }
     }
 }
@@ -94,7 +107,7 @@ public struct PathGuard: Sendable {
 public struct GoalRepo: Sendable, Equatable, Codable {
     public var goal: String
     public var kind: WorkspaceKind
-    /// The repo HQ works in. For `.git` an HQ clone in `~/HQ/repos/`, for `.folder` `~/HQ/scratch/<goal>/repo`,
+    /// The repo HQ works in. For `.git` an HQ clone in `~/HQ/repos/`, for `.folder` `~/HQ/repos/<goal>/repo`,
     /// for `.none` `~/HQ/work/<goal>`.
     public var repo: URL
     /// The owner's repo or folder; nil for `.none`.
@@ -103,6 +116,11 @@ public struct GoalRepo: Sendable, Equatable, Codable {
     public var baseCommit: String
     /// The worktree on the goal branch, where task branches are merged.
     public var goalWorktree: URL
+    /// The project's own secret patterns, and how many of its files HQ left out of the copy (owner change 23).
+    public var leftOut: LeftOut?
+    public var leftOutCount: Int?
+    /// The owner's folder as it was when HQ copied it (`HQGit.fingerprint`).
+    public var fingerprint: String?
 
     public var goalBranch: String { Self.goalBranch(goal) }
     public static func goalBranch(_ goal: String) -> String { "hq/\(goal)/main" }
@@ -134,6 +152,8 @@ public struct HQGit: Sendable {
     public let git: Git
     public var policy: WorkspacePolicy
     public var copyLimits = CopyLimits.standard
+    /// What the owner allows in a folder of theirs, or nil when they never added it. The office always sets it.
+    public var access: (@Sendable (URL) throws -> ProjectAccess?)?
     let trash: any Trash
     let lockProbe: any LockProbe
     let fileOps: any FileOps
@@ -175,7 +195,10 @@ public struct HQGit: Sendable {
         goal: String, kind: WorkspaceKind, source: URL? = nil, workRepo: URL? = nil, base: GoalRepo? = nil
     ) throws -> GoalRepo {
         try Self.validate(goal)
-        if let source { try policy.check(source, paths: paths) }
+        if let source {
+            try policy.check(source, paths: paths)
+            try requireAccess(source)
+        }
         try FileManager.default.createDirectory(at: paths.emptyHooks, withIntermediateDirectories: true)
         return try attempt {
             let (repo, base) =
@@ -191,11 +214,19 @@ public struct HQGit: Sendable {
                 }
             let branch = "hq/\(goal)/main"
             try git.run(["branch", branch, base], in: repo)
+            // Before any file is written out: what is left out never reaches HQ's folders as a file.
+            var patterns: LeftOut?
+            var count: Int?
+            if kind == .git { (patterns, count) = try leaveOut(in: repo, commits: [base]) }
+            if kind == .folder, let source { (patterns, count) = try leftOut(inFolder: source) }
             let goalWorktree = paths.worktrees.appending(path: goal).appending(path: "_goal")
             try guardian.require(goalWorktree)
             try git.run(["worktree", "add", goalWorktree.path, branch], in: repo)
-            return GoalRepo(
+            var made = GoalRepo(
                 goal: goal, kind: kind, repo: repo, source: source, baseCommit: base, goalWorktree: goalWorktree)
+            (made.leftOut, made.leftOutCount) = (patterns, count)
+            made.fingerprint = kind == .git ? base : kind == .folder ? try source.map(files(fingerprint:)) : nil
+            return made
         }
     }
 

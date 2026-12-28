@@ -24,6 +24,8 @@ public struct PendingApproval: Sendable, Equatable, Identifiable {
     public var preview: String?
     /// Who asks, by name; without one the role is said instead.
     public var name: String?
+    /// For a file HQ left out of its copy of a project: which one and why.
+    public var leftOut: String?
 
     public init(
         id: String, goal: String, task: String, role: String, tool: String, summary: String, pattern: String?,
@@ -54,6 +56,7 @@ public struct PendingApproval: Sendable, Equatable, Identifiable {
     /// DESIGN.md's notification title: "Backend developer wants to run a command".
     public var headline: String {
         switch tool {
+        case _ where leftOut != nil: "\(requester) asks for a private file"
         case "Bash": "\(requester) wants to run a command"
         case "Edit", "Write", "MultiEdit", "NotebookEdit": "\(requester) wants to change a file"
         case "WebFetch", "WebSearch": "\(requester) wants to use the web"
@@ -175,6 +178,7 @@ extension Office {
                         summary: record.summary, pattern: record.pattern,
                         domains: Orchestrator.offeredDomains(record), createdAt: record.createdAt,
                         preview: record.preview)
+                    approval.leftOut = record.files == nil ? nil : record.rule
                     approval.name = task.flatMap { names[$0.who] }
                     return approval
                 }, goals: active, items: try OwnerItem.all(db))

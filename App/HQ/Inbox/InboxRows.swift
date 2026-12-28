@@ -91,6 +91,13 @@ struct PlanApprovalRow: View {
             title: "The CEO's plan for \u{201C}\(goal.title)\u{201D} is ready",
             about: goal.approvalReason ?? "It waits for you before anyone starts.", asker: "ceo"
         ) {
+            if let understood = goal.understood {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("What the CEO understood").font(.subheadline).foregroundStyle(.secondary)
+                    Text(understood).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
             if !goal.webTasks.isEmpty {
                 Text("Approving it also lets these tasks use the web: \(goal.webTasks.formatted()).")
                     .fixedSize(horizontal: false, vertical: true)

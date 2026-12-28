@@ -13,6 +13,8 @@ extension TaskPipeline {
 
     func work(_ task: PlanTask, _ purpose: RunPurpose, worktree: URL) async throws -> Work? {
         guard config.router != nil else { return nil }
+        // Getting to know a project runs on Medium at most.
+        if goal.purpose == .onboarding { return Work(kind: .research, size: .small) }
         var diff: (files: Int, lines: Int)?
         if purpose == .review { diff = try await diffSize(task, worktree: worktree) }
         return WorkClassifier.work(
@@ -37,7 +39,9 @@ extension TaskPipeline {
     /// Moves the task's own work one size up from the model that just did it. False when it's already on Large
     /// or the owner pinned it.
     func stepUp(_ task: PlanTask, why: String) throws -> Bool {
-        guard let (last, above) = try sizeAbove(task), try store.decisionRights().ceoDecides(.modelSize) else {
+        guard goal.purpose != .onboarding, let (last, above) = try sizeAbove(task),
+            try store.decisionRights().ceoDecides(.modelSize)
+        else {
             return false
         }
         // A size up changes nothing that can't be seen on the task's card, so there is nothing to put back.

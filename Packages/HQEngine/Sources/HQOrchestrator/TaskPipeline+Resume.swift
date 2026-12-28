@@ -59,7 +59,8 @@ extension TaskPipeline {
             case .qa: Prompts.qa(task, goal: goal.prompt)
             default: Prompts.work(task, goal: goal.prompt, notes: notes, routed: config.router != nil)
             }
-        return [main, handover(task, purpose)].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        return [main + ((try? projectWords(task)) ?? ""), handover(task, purpose)].filter { !$0.isEmpty }.joined(
+            separator: "\n\n")
     }
 
     func ensureWorktree(_ record: inout TaskRecord) async throws -> URL {

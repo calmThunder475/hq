@@ -44,8 +44,20 @@ extension RunExecutor {
         scope.sites = request.training
         scope.unattended = request.training != nil
         scope.offline = CompanyRules.offlineRoles.contains(request.role)
+        if let repo = try? project(of: request.goal) {
+            (scope.leftOut, scope.source) = (repo.leftOut ?? LeftOut(), repo.source)
+            scope.allowedFiles = (try? store.allowedFiles(goal: request.goal, task: request.task)) ?? []
+        }
         scope.skills = gstackLoaded ? Set(skills.map { "\(SkillMap.plugin):\($0)" }) : []
         return scope
+    }
+
+    /// HQ's copy of the owner's project, for a goal that works in one.
+    func project(of goal: String) throws -> GoalRepo? {
+        guard let record = try store.goal(goal), record.workspaceKind != .none, let json = record.repoJson else {
+            return nil
+        }
+        return try JSONDecoder().decode(GoalRepo.self, from: Data(json.utf8))
     }
 
     /// A goal's scratch folder; a training session's own folder is all it has.

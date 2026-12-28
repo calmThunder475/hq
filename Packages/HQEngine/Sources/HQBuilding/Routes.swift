@@ -93,7 +93,9 @@ extension Ways {
     private func byLift(_ begin: Spot, _ finish: Spot, _ look: Look) -> Route? {
         // The lift doesn't stop at the wing's mezzanine or at the second floor.
         func gate(_ deck: Deck) -> Point {
-            deck == .roof ? Wing.liftDoor : FloorPlan.Place.lift.center + Point(0, deck == .hall ? -1.6 : 1.7)
+            // A further floor is on the hall's side of the lift when the terrace is on the other one.
+            Wing.shaft
+                + Point(0, deck == .hall || (deck > .gallery && deck != .roof && perks.contains(.terrace)) ? -1.6 : 1.7)
         }
         func isAway(_ spot: Spot) -> Bool { spot.deck == .gallery && Ways.island(spot.point) != .hall }
         guard look == .human || !isAway(begin) && !isAway(finish) else { return nil }
@@ -101,12 +103,9 @@ extension Ways {
         guard let one = route(from: begin, to: Spot(gate(from), deck: from), look),
             let two = route(from: Spot(gate(goal), deck: goal), to: finish, look)
         else { return nil }
-        func cabin(_ deck: Deck) -> Point { deck == .roof ? Wing.liftHead : FloorPlan.Place.lift.center }
-        // The shaft ends in another place on the roof: nobody is seen on the way there.
-        let isHidden = max(from, goal) == .roof
         let ride = [
-            Route.Step(point: cabin(from), height: from.height, deck: from, kind: .floor),
-            Route.Step(point: cabin(goal), height: goal.height, deck: goal, kind: isHidden ? .hidden : .lift),
+            Route.Step(point: Wing.shaft, height: from.height, deck: from, kind: .floor),
+            Route.Step(point: Wing.shaft, height: goal.height, deck: goal, kind: .lift),
         ]
         return Route(steps: one.steps + ride + two.steps)
     }

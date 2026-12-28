@@ -27,6 +27,7 @@ extension Hall {
             perks.contains(.ledWall) ? "boards" : "led", perks.contains(.sitStandDesks) ? "plain" : "motor",
         ]
         if entity.name == "inside" { gone = [perks.contains(.vrPods) ? "plain" : "vr"] }
+        if perks.contains(.terrace) { gone.insert("noterrace") }
         if perks.contains(.aquarium) { gone.insert("noaquarium") }
         if perks.contains(.slide) { gone.insert("noslide") }
         entity.each { part in

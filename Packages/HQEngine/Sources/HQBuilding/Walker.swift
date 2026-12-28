@@ -34,7 +34,7 @@ public struct Walker: Hashable, Sendable {
     /// On the lift's platform.
     public var isInLift: Bool {
         guard case .floor(let deck) = footing else { return false }
-        let local = point - Wing.shaft(deck)
+        let local = point - Wing.shaft
         return abs(local.x) < 0.95 && abs(local.y) < 0.95
     }
 
@@ -82,7 +82,6 @@ public struct Walker: Hashable, Sendable {
     /// The lift has brought them to another floor.
     public mutating func ride(to deck: Deck) {
         guard isInLift else { return }
-        point = point - Wing.shaft(self.deck) + Wing.shaft(deck)
         footing = .floor(deck)
     }
 }
@@ -95,7 +94,7 @@ extension Ways {
         case .hall: inside = Ways.onGround(point, front: front, room)
         case .gallery: inside = Ways.isUpstairs(point, room, perks)
         case .roof: inside = perks.contains(.terrace) && Ways.onTerrace(point, room)
-        default: inside = Ways.indoors(point, front: 0, room)
+        default: inside = Ways.onLevel(point, room, perks)
         }
         return inside && solids[deck]?.contains { $0.covers(point, margin: room) } != true
     }
